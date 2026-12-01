@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Orthogonality in AI Knobs: Controls You Can Turn One at a Time | DataKnobs</title>
+<meta content="A better definition of orthogonal knobs in AI: controls engineered for separable, measurable primary effects, with interactions tested rather than assumed. Orthogonality as the property that makes an AI knob controllable and governable." name="description"/>
+<meta content="orthogonality in AI knobs, orthogonal knobs, DataKnobs, controllable AI, separable controls, guard metrics, interaction testing, AI governance, tunable AI, causal clarity, knob design pattern, why knobs" name="keywords"/>
+<meta content="index, follow, max-snippet:-1, max-image-preview:large" name="robots"/>
+<meta content="Prashant Dhingra" name="author"/>
+<meta content="article" property="og:type"/>
+<meta content="DataKnobs" property="og:site_name"/>
+<meta content="Orthogonality in AI Knobs: Controls You Can Turn One at a Time | DataKnobs" property="og:title"/>
+<meta content="A better definition of orthogonal knobs: controls with separable, measurable primary effects and tested interactions :  orthogonality as what makes an AI knob controllable and governable." property="og:description"/>
+<meta content="https://www.dataknobs.com/orthogonality-in-ai-knobs.html" property="og:url"/>
+<meta content="https://storage.googleapis.com/json_articles/dataknobs-logo-2.jpg" property="og:image"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<meta content="Orthogonality in AI Knobs: Controls You Can Turn One at a Time | DataKnobs" name="twitter:title"/>
+<meta content="Orthogonal knobs are controls with separable, measurable primary effects and tested interactions :  the property that makes an AI knob controllable." name="twitter:description"/>
+<meta content="https://storage.googleapis.com/json_articles/dataknobs-logo-2.jpg" name="twitter:image"/>
+<link href="https://www.dataknobs.com/orthogonality-in-ai-knobs.html" rel="canonical"/>
+
+<!-- Generative Engine Optimization (GEO) -->
+<meta content="In DataKnobs, an orthogonal knob is a control engineered so its primary effect is separable, observable, and governable on its own, with interactions measured rather than assumed to be zero. This is an operational design goal, not a mathematical guarantee. Orthogonal knobs are defined by four criteria: one intended outcome metric, a separable primary effect, guard metrics for what should not move, and tested interactions with other knobs. 'Orthogonal' here does not mean statistically independent :  mathematical orthogonality (zero inner product) and zero correlation are both weaker than independence. Orthogonality is the property that makes a knob controllable: you can turn it deliberately, govern it, and move fast only when its effect is isolated and its side-effects are visible." name="ai-summary"/>
+<meta content="Orthogonality in AI Knobs: Controls You Can Turn One at a Time" name="citation_title"/>
+<meta content="Prashant Dhingra" name="citation_author"/>
+<meta content="2026/11/30" name="citation_publication_date"/>
+<meta content="2026/11/30" name="citation_online_date"/>
+
+<link href="https://storage.googleapis.com/css-designs/brand-g/dataknobs-periwinkle-indigo/favicon/favicon.ico" rel="icon" sizes="any"/>
+<link href="https://storage.googleapis.com/css-designs/dataknobs-theme/dataknobs-theme.css" rel="stylesheet"/>
+<style>
+  :root{--ortho-purple:#6d28d9;--ortho-indigo:#1b41f5;--ortho-lilac:#f4ceff;--ortho-ink:#0f172a;--ortho-muted:#64748b;}
+  body{background:#fff;color:var(--ortho-ink);}
+  .ortho-wrap{width:min(1120px,calc(100% - 2rem));margin-inline:auto;}
+  .ortho-header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);backdrop-filter:blur(16px);border-bottom:1px solid #e2e8f0;}
+  .ortho-header-row{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.85rem 0;}
+  .ortho-brand{display:flex;align-items:center;gap:.65rem;text-decoration:none;color:#0f172a;font-weight:850;letter-spacing:-.03em;font-size:1.1rem;}
+  .ortho-brand-mark{display:grid;place-items:center;width:2rem;height:2rem;border-radius:.7rem;color:#fff;background:linear-gradient(135deg,var(--ortho-purple),var(--ortho-indigo));box-shadow:0 8px 22px rgba(27,65,245,.18);}
+  .ortho-nav{display:flex;gap:1rem;flex-wrap:wrap;justify-content:flex-end;align-items:center;}
+  .ortho-nav a{color:#475569;text-decoration:none;font-size:.88rem;font-weight:700;}
+  .ortho-nav a:hover{color:var(--ortho-indigo);}
+  .ortho-hero{position:relative;overflow:hidden;color:#fff;background:radial-gradient(circle at 78% 20%,rgba(244,206,255,.28),transparent 29%),radial-gradient(circle at 17% 88%,rgba(167,139,250,.22),transparent 34%),linear-gradient(135deg,#4c1d95 0%,#6d28d9 50%,#4338ca 100%);}
+  .ortho-hero-grid{display:grid;gap:2rem;align-items:center;padding:4.8rem 0;}
+  .ortho-eyebrow{display:inline-flex;width:fit-content;padding:.38rem .75rem;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);font-size:.78rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;}
+  .ortho-hero h1{margin:.95rem 0 0;color:#fff;font-size:clamp(2.3rem,5.4vw,4.8rem);line-height:1.02;letter-spacing:-.045em;}
+  .ortho-hero p{max-width:45rem;margin:1.25rem 0 0;color:rgba(255,255,255,.88);font-size:1.08rem;line-height:1.8;}
+  .ortho-actions{display:flex;gap:.8rem;flex-wrap:wrap;margin-top:1.6rem;}
+  .ortho-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:2.8rem;padding:.7rem 1.1rem;border-radius:999px;text-decoration:none;font-weight:800;font-size:.9rem;}
+  .ortho-actions .primary{background:#fff;color:#4c1d95;}.ortho-actions .ghost{border:1px solid rgba(255,255,255,.3);color:#fff;background:rgba(255,255,255,.08);}
+  .ortho-hero-panel{padding:1rem;border:1px solid rgba(255,255,255,.18);border-radius:1.7rem;background:rgba(255,255,255,.1);backdrop-filter:blur(16px);box-shadow:0 28px 70px rgba(15,23,42,.25);}
+  .ortho-panel-inner{background:#fff;color:#0f172a;border-radius:1.25rem;padding:1rem;}
+  .ortho-axis{display:grid;grid-template-columns:1fr 1fr;gap:.65rem;}
+  .ortho-axis-card{padding:1rem;border:1px solid #e2e8f0;border-radius:1rem;background:#f8fafc;}
+  .ortho-axis-card strong{display:block;font-size:.92rem}.ortho-axis-card span{display:block;margin-top:.3rem;color:#64748b;font-size:.78rem;line-height:1.5}
+  .ortho-section{padding:4.6rem 0;}.ortho-section.alt{background:#f8fafc;border-block:1px solid #e2e8f0;}
+  .ortho-kicker{color:var(--ortho-purple);font-size:.76rem;font-weight:850;letter-spacing:.13em;text-transform:uppercase;}
+  .ortho-section h2{margin:.55rem 0 0;font-size:clamp(1.8rem,3.4vw,3rem);letter-spacing:-.035em;line-height:1.12;color:#0f172a;}
+  .ortho-lead{max-width:54rem;margin:.9rem 0 0;color:#64748b;font-size:1.02rem;line-height:1.75;}
+  .ortho-grid3{display:grid;gap:1rem;margin-top:2rem}.ortho-grid2{display:grid;gap:1rem;margin-top:2rem}
+  .ortho-card{background:#fff;border:1px solid #e2e8f0;border-radius:1.35rem;padding:1.35rem;box-shadow:0 10px 30px rgba(15,23,42,.04)}
+  .ortho-card.purple{background:linear-gradient(145deg,#5b21b6,#4338ca);border-color:transparent;color:#fff}.ortho-card.purple h3,.ortho-card.purple p{color:#fff}.ortho-card.purple p{opacity:.86}
+  .ortho-card h3{margin:0;color:#0f172a;font-size:1.12rem}.ortho-card p{margin:.65rem 0 0;color:#64748b;line-height:1.68;font-size:.93rem}
+  .ortho-chip{display:inline-flex;padding:.27rem .55rem;border-radius:999px;background:#eef2ff;color:#4338ca;font-size:.7rem;font-weight:850;letter-spacing:.05em;text-transform:uppercase}
+  .ortho-flow{display:grid;gap:.8rem;margin-top:2rem}.ortho-step{display:grid;grid-template-columns:2.6rem 1fr;gap:.9rem;align-items:flex-start;padding:1.1rem;border:1px solid #e2e8f0;border-radius:1.1rem;background:#fff}.ortho-step-num{display:grid;place-items:center;width:2.4rem;height:2.4rem;border-radius:.8rem;color:#fff;background:linear-gradient(135deg,var(--ortho-purple),var(--ortho-indigo));font-weight:850}.ortho-step h3{margin:0;font-size:1rem}.ortho-step p{margin:.35rem 0 0;color:#64748b;line-height:1.6;font-size:.9rem}
+  .ortho-table-wrap{overflow:auto;margin-top:2rem;border:1px solid #e2e8f0;border-radius:1.2rem;background:#fff}.ortho-table{width:100%;border-collapse:collapse;min-width:720px}.ortho-table th,.ortho-table td{padding:.9rem 1rem;border-bottom:1px solid #e2e8f0;text-align:left;vertical-align:top;font-size:.86rem;line-height:1.55}.ortho-table th{background:#f8fafc;color:#334155;font-size:.75rem;text-transform:uppercase;letter-spacing:.06em}.ortho-table tr:last-child td{border-bottom:none}
+  .ortho-note{margin-top:1.5rem;padding:1rem 1.1rem;border-left:4px solid var(--ortho-purple);background:#faf5ff;border-radius:.8rem;color:#5b21b6;line-height:1.65;font-size:.92rem}
+  .ortho-matrix{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem;margin-top:1rem}.ortho-matrix .cell{padding:.8rem;border-radius:.9rem;border:1px solid #e2e8f0;background:#fff}.ortho-matrix .cell strong{display:block;font-size:.85rem}.ortho-matrix .cell span{display:block;margin-top:.25rem;font-size:.76rem;color:#64748b;line-height:1.45}
+  .ortho-faq details{border:1px solid #e2e8f0;border-radius:1rem;background:#fff;padding:1rem 1.1rem;margin-top:.7rem}.ortho-faq summary{cursor:pointer;font-weight:800;color:#0f172a}.ortho-faq p{margin:.7rem 0 0;color:#64748b;line-height:1.65;font-size:.92rem}
+  .ortho-sources{display:grid;gap:.65rem;margin-top:1.4rem}.ortho-sources a{color:#4338ca;text-decoration:none;font-size:.88rem;font-weight:700}.ortho-sources a:hover{text-decoration:underline}
+  .ortho-footer{background:#0f172a;color:#94a3b8}.ortho-footer-row{display:flex;flex-direction:column;gap:1rem;padding:2rem 0}.ortho-footer strong{color:#fff}.ortho-footer a{color:#cbd5e1;text-decoration:none}.ortho-footer-links{display:flex;gap:1rem;flex-wrap:wrap;font-size:.85rem}
+  @media(min-width:760px){.ortho-hero-grid{grid-template-columns:1.08fr .92fr}.ortho-grid3{grid-template-columns:repeat(3,1fr)}.ortho-grid2{grid-template-columns:repeat(2,1fr)}.ortho-flow{grid-template-columns:repeat(2,1fr)}.ortho-footer-row{flex-direction:row;align-items:center;justify-content:space-between}}
+  @media(max-width:760px){.ortho-nav{display:none}}
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Orthogonality in AI Knobs: Controls You Can Turn One at a Time","description":"A better definition of orthogonal knobs: controls engineered for separable, measurable primary effects with interactions tested rather than assumed. Orthogonality as the property that makes an AI knob controllable and governable.","url":"https://www.dataknobs.com/orthogonality-in-ai-knobs.html","datePublished":"2026-11-30","dateModified":"2026-11-30","author":{"@type":"Person","name":"Prashant Dhingra"},"publisher":{"@type":"Organization","name":"DataKnobs","logo":{"@type":"ImageObject","url":"https://storage.googleapis.com/json_articles/dataknobs-logo-2.jpg"}},"inLanguage":"en-US"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is an orthogonal knob in DataKnobs?","acceptedAnswer":{"@type":"Answer","text":"An orthogonal knob is a control engineered so its primary effect is separable, observable, and governable on its own, with interactions measured rather than assumed to be zero. It is an operational design goal :  causal clarity :  not a mathematical guarantee of independence."}},{"@type":"Question","name":"Does orthogonal mean independent?","acceptedAnswer":{"@type":"Answer","text":"No. Mathematical orthogonality (zero inner product) and zero correlation are both weaker than statistical independence. For knobs, 'orthogonal' means controls designed to have separable primary effects, not that all cross-effects are zero."}},{"@type":"Question","name":"How does orthogonality relate to controlling AI?","acceptedAnswer":{"@type":"Answer","text":"Orthogonality is what makes a knob controllable. You can turn a knob deliberately only when you know its intended effect and what to watch, you can govern it only when its effect is isolated enough to attribute and roll back, and you can move fast only when opening one control will not silently break something unrelated."}},{"@type":"Question","name":"Should every knob be perfectly orthogonal?","acceptedAnswer":{"@type":"Answer","text":"No. Perfect independence is unrealistic. A good knob has a clear primary effect, bounded secondary effects, measurable interactions, and a rollback path."}}]}]}</script>
+<link href="https://storage.googleapis.com/css-designs/brand-g/dataknobs-periwinkle-indigo/favicon/favicon-32.png" rel="icon" sizes="32x32" type="image/png"/>
+<link href="https://storage.googleapis.com/css-designs/brand-g/dataknobs-periwinkle-indigo/favicon/favicon-16.png" rel="icon" sizes="16x16" type="image/png"/>
+<link href="https://storage.googleapis.com/css-designs/brand-g/dataknobs-periwinkle-indigo/favicon/favicon-180.png" rel="apple-touch-icon" sizes="180x180"/>
+<link href="https://storage.googleapis.com/css-designs/brand-g/dataknobs-periwinkle-indigo/favicon/site.webmanifest" rel="manifest"/>
+<link href="https://storage.googleapis.com/css-designs/purple/kreatewebsites.production.css" rel="stylesheet"/>
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-JF94J1W5MC"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-JF94J1W5MC');
+</script>
+</head>
+<body>
+<header class="ortho-header"><div class="ortho-wrap ortho-header-row"><a class="ortho-brand" href="https://www.dataknobs.com/"><span class="ortho-brand-mark">K</span><span>DataKnobs</span></a><nav aria-label="Primary navigation" class="ortho-nav"><a href="#definition">Definition</a><a href="#distinction">Distinction</a><a href="#controllable">Why it matters</a><a href="#pattern">Design pattern</a><a href="why-knobs.html">Why Knobs</a></nav></div></header>
+<main>
+
+<section class="ortho-hero"><div class="ortho-wrap ortho-hero-grid"><div><span class="ortho-eyebrow">Design principle · updated 2026</span><h1>Orthogonality in AI knobs: controls you can turn one at a time</h1><p>A knob is <em>orthogonal</em> when it has one clear job :  a primary effect you can turn, measure, and govern on its own, with its side-effects on a meter rather than assumed away. Orthogonality here is an engineering goal, not a claim that the dials never touch each other.</p><div class="ortho-actions"><a class="primary" href="#definition">Start with the definition</a><a class="ghost" href="why-knobs.html">Why knobs at all</a></div></div><div class="ortho-hero-panel"><div class="ortho-panel-inner"><span class="ortho-chip">Precision first</span><div class="ortho-matrix"><div class="cell"><strong>Orthogonal vectors</strong><span>Inner product = 0</span></div><div class="cell"><strong>Uncorrelated variables</strong><span>Covariance = 0</span></div><div class="cell"><strong>Independent variables</strong><span>Joint distribution factorizes</span></div><div class="cell"><strong>Orthogonal knobs</strong><span>Primary effects are intentionally separable</span></div></div></div></div></div></section>
+
+<section class="ortho-section" id="definition"><div class="ortho-wrap"><div class="ortho-kicker">A better definition</div><h2>Orthogonality is an operational design goal, not a mathematical guarantee</h2><p class="ortho-lead">Perfect independence between controls is unrealistic, and claiming it erodes trust. The useful target is <strong>causal clarity</strong>: each knob has a clear primary effect, bounded secondary effects, tested interactions, and a rollback path. A knob is orthogonal when all four hold.</p>
+<div class="ortho-grid2">
+<article class="ortho-card"><span class="ortho-chip">1 · Intent</span><h3 style="margin-top:.7rem">One intended outcome</h3><p>The knob maps to a single primary metric it is meant to move :  groundedness, cost, latency, risk, review load, or a business result.</p></article>
+<article class="ortho-card"><span class="ortho-chip">2 · Separability</span><h3 style="margin-top:.7rem">A separable primary effect</h3><p>You can change this one control without rewriting everything around it. Its main effect is attributable to the knob itself.</p></article>
+<article class="ortho-card"><span class="ortho-chip">3 · Guards</span><h3 style="margin-top:.7rem">Guard metrics</h3><p>The knob carries metrics for what should <em>not</em> move when you turn it, so unintended effects surface instead of hiding.</p></article>
+<article class="ortho-card"><span class="ortho-chip">4 · Interactions</span><h3 style="margin-top:.7rem">Measured interactions</h3><p>Cross-effects with other knobs are detected through controlled or factorial tests :  made visible, not assumed to be zero.</p></article>
+</div>
+<div class="ortho-note"><strong>Practical rule:</strong> every knob should have one intended outcome metric and at least one guard metric. If turning a knob moves many unrelated metrics, it is not very orthogonal operationally :  even if its underlying parameterization is mathematically neat.</div>
+</div></section>
+
+<section class="ortho-section alt" id="distinction"><div class="ortho-wrap"><div class="ortho-kicker">The distinction that matters</div><h2>Orthogonal does not mean independent</h2><p class="ortho-lead">"Orthogonal," "uncorrelated," "independent," and "disentangled" are related but not interchangeable. Using the word precisely is what makes the orthogonal-knob metaphor credible to a technical reader.</p>
+<div class="ortho-table-wrap"><table class="ortho-table"><thead><tr><th>Idea</th><th>What it means</th><th>What it does not promise</th></tr></thead><tbody>
+<tr><td><strong>Orthogonal vectors</strong></td><td>Two vectors have zero inner product.</td><td>That the variables they represent are statistically independent.</td></tr>
+<tr><td><strong>Uncorrelated variables</strong></td><td>Covariance is zero.</td><td>Independence, except under special distributional conditions.</td></tr>
+<tr><td><strong>Disentangled representations</strong></td><td>Different latent directions correspond to different factors of variation.</td><td>Strict mathematical orthogonality unless the method enforces it.</td></tr>
+<tr><td><strong>Orthogonal knobs (DataKnobs)</strong></td><td>Controls designed for separable, measurable primary effects.</td><td>Zero cross-effect :  interactions are tested, not assumed away.</td></tr>
+</tbody></table></div>
+<div class="ortho-note">This is the honest version. You use the word, then immediately show you are not misusing it :  which is exactly what a technical CXO needs to see before trusting the rest of the page.</div>
+</div></section>
+
+<section class="ortho-section" id="controllable"><div class="ortho-wrap"><div class="ortho-kicker">Why this is the better version</div><h2>Orthogonality is the property that makes a knob controllable</h2><p class="ortho-lead">The weak version borrows the word from linear algebra and implies the dials do not affect each other. That is false in practice :  more retrieval context raises accuracy <em>and</em> noise and cost. The strong version reframes orthogonality as the thing that makes a knob worth having at all.</p>
+<div class="ortho-grid3">
+<article class="ortho-card"><h3>You can turn it</h3><p>A knob can be adjusted deliberately only when you know what it is supposed to do (primary metric) and what to watch (guard metric). Without that, turning it is guessing.</p></article>
+<article class="ortho-card"><h3>You can govern it</h3><p>A knob can be governed only when its effect is isolated enough to attribute, audit, and roll back. Orthogonality is what gives KONTROLS something to hold onto.</p></article>
+<article class="ortho-card purple"><h3>You can go fast</h3><p>The whole point of knobs is speed through control. You can open one throttle with confidence only when you trust it will not silently break something unrelated.</p></article>
+</div>
+<div class="ortho-note">This connects the three classic meanings of orthogonality to one product principle: the engineer's "isolate the failure, turn the narrowest control," the researcher's "separate directions in a space," and the AI-safety thesis's "separate capability from objective" all resolve into :  <strong>expose consequential choices separately, attach metrics to each, and make interactions visible enough to test.</strong></div>
+</div></section>
+
+<section class="ortho-section alt"><div class="ortho-wrap"><div class="ortho-kicker">Three traditions, one principle</div><h2>Where the word comes from :  and what DataKnobs keeps</h2>
+<div class="ortho-grid3">
+<article class="ortho-card"><span class="ortho-chip">Engineer</span><h3 style="margin-top:.7rem">Separate the diagnosis</h3><p>Change the control most directly tied to the failure you observed. A project strategy for clear iteration, not a proof of mathematical independence.</p></article>
+<article class="ortho-card"><span class="ortho-chip">Researcher</span><h3 style="margin-top:.7rem">Separate directions in a space</h3><p>Vectors are orthogonal when their inner product is zero. Useful for geometry, conditioning, and adaptation :  but not a general proof of independence.</p></article>
+<article class="ortho-card"><span class="ortho-chip">Safety</span><h3 style="margin-top:.7rem">Separate capability from goals</h3><p>The orthogonality thesis holds that capability and final goals are distinct axes :  a reminder that control must be designed in, not assumed to emerge.</p></article>
+</div>
+<p class="ortho-lead" style="margin-top:1.6rem">For the full treatment of each tradition, see the <a href="orthogonal-info.html" style="color:var(--ortho-indigo);font-weight:700;">visual guide</a> and the <a href="orthogonality-in-ai-ml.html" style="color:var(--ortho-indigo);font-weight:700;">technical guide</a>. This page is about the fourth column :  what DataKnobs means by an orthogonal knob.</p>
+</div></section>
+
+<section class="ortho-section" id="pattern"><div class="ortho-wrap"><div class="ortho-kicker">DataKnobs design pattern</div><h2>How to build an orthogonal knob in production AI</h2><p class="ortho-lead">Turning a decision into an orthogonal knob is a repeatable discipline. Each step is what moves a control from "a setting someone changed once" to "a governed dial with evidence behind it."</p>
+<div class="ortho-flow">
+<div class="ortho-step"><div class="ortho-step-num">1</div><div><h3>Name the decision</h3><p>For example: retrieval top-k, model tier, confidence threshold, tool permission, autonomy level, or how much context to use.</p></div></div>
+<div class="ortho-step"><div class="ortho-step-num">2</div><div><h3>Attach a primary metric</h3><p>Define what the knob is supposed to improve: recall, groundedness, latency, cost, review load, or business success.</p></div></div>
+<div class="ortho-step"><div class="ortho-step-num">3</div><div><h3>Attach guard metrics</h3><p>Measure the dimensions that should not degrade when the knob changes, so side-effects surface early.</p></div></div>
+<div class="ortho-step"><div class="ortho-step-num">4</div><div><h3>Test interactions</h3><p>Use controlled experiments or factorial designs to detect whether two supposedly separate knobs amplify or cancel one another.</p></div></div>
+<div class="ortho-step"><div class="ortho-step-num">5</div><div><h3>Govern promotion</h3><p>KONTROLS defines who can change the knob, allowed ranges, evidence requirements, rollout, and rollback.</p></div></div>
+<div class="ortho-step"><div class="ortho-step-num">6</div><div><h3>Keep the knob observable</h3><p>Store version, configuration, evaluation evidence, and downstream outcome so future changes stay explainable.</p></div></div>
+</div>
+</div></section>
+
+<section class="ortho-section alt"><div class="ortho-wrap"><div class="ortho-kicker">Worked example</div><h2>Real knobs, with their guards and the interaction to watch</h2><p class="ortho-lead">Orthogonality in practice means naming, for each knob, the one thing it should move and the thing most likely to move with it.</p>
+<div class="ortho-table-wrap"><table class="ortho-table"><thead><tr><th>Knob</th><th>Primary intent</th><th>Guard metrics</th><th>Interaction to watch</th></tr></thead><tbody>
+<tr><td><strong>Retrieval top-k / reranker</strong></td><td>Evidence quality</td><td>Latency, cost</td><td>More context can increase noise</td></tr>
+<tr><td><strong>Model / reasoning tier</strong></td><td>Task quality</td><td>Cost, latency</td><td>A stronger model can change tool behavior</td></tr>
+<tr><td><strong>Confidence threshold</strong></td><td>Risk control</td><td>Coverage, review load</td><td>A higher threshold shifts work to humans</td></tr>
+<tr><td><strong>Context budget</strong></td><td>Grounding per situation</td><td>Token cost, latency</td><td>More context raises both accuracy and spend</td></tr>
+<tr><td><strong>Autonomy level</strong></td><td>Workflow speed</td><td>Error severity, reversibility</td><td>Requires stronger permissions and observability</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="ortho-section"><div class="ortho-wrap"><div class="ortho-kicker">FAQ</div><h2>Common questions</h2>
+<div class="ortho-faq">
+<details open=""><summary>What is an orthogonal knob in DataKnobs?</summary><p>A control engineered so its primary effect is separable, observable, and governable on its own, with interactions measured rather than assumed to be zero. It is an operational design goal :  causal clarity :  not a mathematical guarantee of independence.</p></details>
+<details><summary>Does "orthogonal" mean "independent"?</summary><p>No. Mathematical orthogonality (zero inner product) and zero correlation are both weaker than statistical independence. For knobs, "orthogonal" means controls designed to have separable primary effects, not that all cross-effects are zero.</p></details>
+<details><summary>How does orthogonality relate to controlling AI?</summary><p>It is what makes a knob controllable. You can turn a knob deliberately only when you know its intended effect and what to watch; you can govern it only when its effect is isolated enough to attribute and roll back; and you can move fast only when opening one control will not silently break something unrelated.</p></details>
+<details><summary>Should every production knob be perfectly orthogonal?</summary><p>No. Perfect independence is unrealistic. A good knob has a clear primary effect, bounded secondary effects, measurable interactions, and a rollback path.</p></details>
+</div>
+<div class="ortho-sources"><a href="why-knobs.html">Why Knobs :  control AI, accelerate through data</a><a href="orthogonal-info.html">Orthogonality in AI: three meanings (visual guide)</a><a href="orthogonality-in-ai-ml.html">Orthogonality in AI &amp; ML: technical guide</a><a href="https://www.dataknobs.com/enterprise-knob-intelligence-platform.html">Enterprise Knob Intelligence Platform (EKIP)</a></div>
+</div></section>
+
+</main>
+<footer class="bg-gray-800 text-gray-300">
+<div class="container mx-auto px-6 py-12 lg:px-8">
+<div class="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
+<div>
+<h5 class="text-lg font-semibold text-white mb-4">Company</h5>
+<ul class="space-y-2">
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/about-dataknobs/">About Us</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/value-proposition/">Value Proposition</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/about-dataknobs/leadership/">Founder</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/dataknobs-engagement-model.html">Dataknobs Engagement Model</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/enterprise-information-memory-and-knobs.html">Enterprise Information Memory</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/knobs/what-are-knobs.html">What are knobs</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/knobs/knobs-are-levers.html">Knobs and Levers</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/knobs/knobs-for-speed-and-governance-balance.html">Knobs for Speed and Governance</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/knobs/knobs-for-high-information-region.html">Knobs for High Information Region</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/knobs/knobs-governance.html">How Knobs provide Governance</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/blog/">Blog</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="mailto:contact@dataknobs.com">Contact Email</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="tel:+14253411222">Contact Phone</a></li>
+</ul>
+</div>
+<div>
+<h5 class="text-lg font-semibold text-white mb-4">Products_and_Capabilities</h5>
+<ul class="space-y-2">
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/">Products and Capabilities Overview</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-products/stocks-ai-assistant/">Stocks AI Assistant</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/kreate/">Kreate</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/kontrols/">Kontrols</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/knobs/">Knobs</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/knobs/EKIP/">EKIP</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/knobs/examples-reference/">Knobs Examples</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://stocks-agent.dataknobs.com/">Stocks AI Agent</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/knobs/EKIP/ekip-dataset-coverage-approach.html">EKIP For Dataset Coverage</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/knobs/EKIP/enterprise-knob-intelligence-platform.html">EKIP Platform</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/knobs/EKIP/how-ekip-builds-knobs.html">EKIP For Building Knobs</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-products/designing-knobs-for-data-products.html">Data Product Knobs</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/dataknobs-for-cxo.html">Data Product for CxO</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-products/how-dataknobs-build-data-products.html">How DataKnobs Build Data Products</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/agentic-ai/agentic-ai-development-life-cycle/">Agentic Development Life Cycle</a></li>
+</ul>
+</div>
+<div>
+<h5 class="text-lg font-semibold text-white mb-4">Folders</h5>
+<ul class="space-y-2">
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/about-dataknobs/">About Dataknobs</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/agent-ai/">Agent Ai</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/agentic-ai/">Agentic Ai</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/ai/">Ai</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/ai-assistants/">Ai Assistants</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/ai-governance/">Ai Governance</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/blog/">Blog</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/capability-led-solutions/">Capability Led Solutions</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/careers/">Careers</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/causal-inference/">Causal Inference</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/consulting/">Consulting</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/customers/">Customers</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-centric-ai/">Data Centric Ai</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-governance/">Data Governance</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-products/">Data Products</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/datasets-blindspots/">Datasets Blindspots</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/demo/">Demo</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/embeddings/">Embeddings</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/explore/">Explore</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/fractional-cto-ai/">Fractional Cto Ai</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generate-datasets/">Generate Datasets</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/">Generativeai</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/industry/">Industry</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/partnership/">Partnership</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/platform/">Platform</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/pricing/">Pricing</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/privacy/">Privacy</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/">Products</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/slides/">Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/solutions/">Solutions</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/test/">Test</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/use-cases/">Use Cases</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/vector-database/">Vector Database</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/why/">Why</a></li>
+</ul>
+</div>
+<div>
+<h5 class="text-lg font-semibold text-white mb-4">Pages</h5>
+<ul class="space-y-2">
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/build-data-products-with-ai-agents.html">Build Data Products With Ai Agents</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/build-higher-level-concepts.html">Build Higher Level Concepts</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/cdo-dataknobs-partnership.html">Cdo Dataknobs Partnership</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/chocolate-bar-of-data.html">Chocolate Bar Of Data</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/cio-dataknobs-partnership.html">Cio Dataknobs Partnership</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/company_commitment.html">Company Commitment</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/company_commitment2.html">Company Commitment2</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/cpo-dataknobs-partnership.html">Cpo Dataknobs Partnership</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/create-data-products.html">Create Data Products</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-flywheel.html">Data Flywheel</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-products-for-flywheel.html">Data Products For Flywheel</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/dataknobs-capabilities.html">Dataknobs Capabilities</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/dataknobs-engagement-model.html">Dataknobs Engagement Model</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/dataknobs-finance.html">Dataknobs Finance</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/dataknobs-for-cxo.html">Dataknobs For Cxo</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/dataknobs-orthogonal-knobs.html">Dataknobs Orthogonal Knobs</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/dataknobs-overview-with-slides.html">Dataknobs Overview With Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/dataknobs-search-2.html">Dataknobs Search 2</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/dataknobs-search.html">Dataknobs Search</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/dataproduct-ai-for-cdo.html">Dataproduct Ai For Cdo</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/dataproduct-ai-for-cio.html">Dataproduct Ai For Cio</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/elephant-and-monkey-generatedai-issues.html">Elephant And Monkey Generatedai Issues</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/enterprise-information-memory-and-knobs.html">Enterprise Information Memory And Knobs</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/enterprise-knob-intelligence-platform.html">Enterprise Knob Intelligence Platform</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/examples-data-product.html">Examples Data Product</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/how-to-enable-data-flywheel.html">How To Enable Data Flywheel</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/information-geometry-for-enterprise-ai.html">Information Geometry For Enterprise Ai</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/knobs-for-data-flywheel.html">Knobs For Data Flywheel</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/knobs-purpose-and-value.html">Knobs Purpose And Value</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/kreate-kontrols-abexperiment-knobs.html">Kreate Kontrols Abexperiment Knobs</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/orthogonal-dials-info.html">Orthogonal Dials Info</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/orthogonal-dials.html">Orthogonal Dials</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/orthogonal-info.html">Orthogonal Info</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/orthogonal.html">Orthogonal</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/orthogonality-in-ai-ml.html">Orthogonality In Ai Ml</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/portfolio.html">Portfolio</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/prashant-profile.html">Prashant Profile</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/prashant-resume.html">Prashant Resume</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/privacy-policy.html">Privacy Policy</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/privacypolicy.html">Privacypolicy</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/results.html">Results</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/search-2.html">Search 2</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/search.html">Search</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/sitemap.html">Sitemap</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/sitemap.html.bak.html">Sitemap.Html.Bak</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/terms-of-use.html">Terms Of Use</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/why-dataknobs.html">Why Dataknobs</a></li>
+</ul>
+</div>
+</div>
+<div class="mt-8 text-center text-sm text-gray-400">
+<p class="text-sm text-gray-400">Data Product With AI</p>
+</div>
+<div class="mt-12 border-t border-gray-700 pt-8 flex flex-col items-center justify-between sm:flex-row">
+<p class="text-sm text-gray-400">© 2026 Data Product with Knobs. All rights reserved.</p>
+<div class="flex space-x-4 mt-4 sm:mt-0"><a class="text-gray-400 hover:text-white transition-colors duration-200" href="https://www.facebook.com/dataknobs/">Facebook</a> <a class="text-gray-400 hover:text-white transition-colors duration-200" href="https://www.twitter.com/dataknobs/">Twitter</a> <a class="text-gray-400 hover:text-white transition-colors duration-200" href="https://www.linkedin.com/company/dataknobs/">Linkedin</a></div>
+</div>
+</div>
+</footer>
+
+</body></html>

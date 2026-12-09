@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>AgentOps: Operating Reliable AI Agents in Production | Prashant Dhingra</title>
+<meta content="An operational framework for AI agents: durable jobs, safe retries, tracing, evaluations, incident response, and outcome metrics." name="description"/><meta content="Prashant Dhingra" name="author"/>
+<meta content="index,follow" name="robots"/><link href="https://www.dataknobs.com/technology/drafts/agentops-operating-reliable-ai-agents-in-production.html" rel="canonical"/>
+<meta content="article" property="og:type"/><meta content="AgentOps: Operating Reliable AI Agents in Production" property="og:title"/><meta content="An operational framework for AI agents: durable jobs, safe retries, tracing, evaluations, incident response, and outcome metrics." property="og:description"/><meta content="https://www.dataknobs.com/technology/drafts/agentops-operating-reliable-ai-agents-in-production.html" property="og:url"/><meta content="Prashant Dhingra Technology" property="og:site_name"/>
+<meta content="summary_large_image" name="twitter:card"/><meta content="AgentOps: Operating Reliable AI Agents in Production" name="twitter:title"/><meta content="An operational framework for AI agents: durable jobs, safe retries, tracing, evaluations, incident response, and outcome metrics." name="twitter:description"/><meta content="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-ops/images/Slide1000/agent-ops-1.png" property="og:image"/><meta content="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-ops/images/Slide1000/agent-ops-1.png" name="twitter:image"/>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://www.dataknobs.com/#author","name":"Prashant Dhingra","url":"https://www.dataknobs.com/"},{"@type":"WebPage","@id":"https://www.dataknobs.com/technology/drafts/agentops-operating-reliable-ai-agents-in-production.html#webpage","url":"https://www.dataknobs.com/technology/drafts/agentops-operating-reliable-ai-agents-in-production.html","name":"AgentOps: Operating Reliable AI Agents in Production","description":"An operational framework for AI agents: durable jobs, safe retries, tracing, evaluations, incident response, and outcome metrics.","inLanguage":"en"},{"@type":"TechArticle","@id":"https://www.dataknobs.com/technology/drafts/agentops-operating-reliable-ai-agents-in-production.html#article","url":"https://www.dataknobs.com/technology/drafts/agentops-operating-reliable-ai-agents-in-production.html","headline":"AgentOps: Operating Reliable AI Agents in Production","description":"An operational framework for AI agents: durable jobs, safe retries, tracing, evaluations, incident response, and outcome metrics.","inLanguage":"en","author":{"@id":"https://www.dataknobs.com/#author"},"mainEntityOfPage":{"@id":"https://www.dataknobs.com/technology/drafts/agentops-operating-reliable-ai-agents-in-production.html#webpage"},"about":"AI Agent Operations","isAccessibleForFree":true,"image":["https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-ops/images/Slide1000/agent-ops-1.png"]},{"@type":"FAQPage","@id":"https://www.dataknobs.com/technology/drafts/agentops-operating-reliable-ai-agents-in-production.html#faq","url":"https://www.dataknobs.com/technology/drafts/agentops-operating-reliable-ai-agents-in-production.html","mainEntity":[{"@type":"Question","name":"How is AgentOps different from MLOps?","acceptedAnswer":{"@type":"Answer","text":"MLOps focuses on organizing model and data development, deployment, monitoring, and retraining. AgentOps extends this to operating multi-step action workflows, authorization decisions, tool effects, durable job state, and verified business outcomes. The two overlap and should share infrastructure when appropriate."}},{"@type":"Question","name":"Is a successful tool response proof that a job succeeded?","acceptedAnswer":{"@type":"Answer","text":"No. A tool may confirm a partial operation, provide outdated data, or time out after completing a change. Verify the final state against an authoritative system and keep a receipt or version reference."}},{"@type":"Question","name":"Should every agent run log its complete prompt and documents?","acceptedAnswer":{"@type":"Answer","text":"Not by default. Prefer structured, sanitized traces with references and sensitive-data controls. Full payload capture can be restricted to approved diagnostic workflows with explicit retention."}},{"@type":"Question","name":"When should an agent be stopped automatically?","acceptedAnswer":{"@type":"Answer","text":"Halt or pause if an action exceeds authorization, required approval is absent, an irreversible action has an unknown outcome, evaluation safeguards fail, or the allocated time or cost budget is exhausted."}}]}]}</script><link href="https://css.kreatewebsites.com/css-designs/dataknobs-slide-1/dataknobs-theme.css" rel="stylesheet"/><link href="https://storage.googleapis.com/css-designs/brand-g/dataknobs-periwinkle-indigo/favicon/favicon.ico" rel="icon" sizes="any"/><link href="https://storage.googleapis.com/css-designs/brand-g/dataknobs-periwinkle-indigo/favicon/favicon-32.png" rel="icon" sizes="32x32" type="image/png"/><link href="https://storage.googleapis.com/css-designs/brand-g/dataknobs-periwinkle-indigo/favicon/favicon-16.png" rel="icon" sizes="16x16" type="image/png"/><link href="https://storage.googleapis.com/css-designs/brand-g/dataknobs-periwinkle-indigo/favicon/favicon-180.png" rel="apple-touch-icon" sizes="180x180"/><link href="https://storage.googleapis.com/css-designs/brand-g/dataknobs-periwinkle-indigo/favicon/site.webmanifest" rel="manifest"/><link href="https://storage.googleapis.com/css-designs/purple/kreatewebsites.production.css" rel="stylesheet"/>
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-JF94J1W5MC"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-JF94J1W5MC');
+</script></head>
+<body class="dk-page" id="top"><header class="dk-header"><div class="dk-container dk-header-inner"><div class="dk-header-row"><a class="dk-logo-link dk-card-title" href="https://www.dataknobs.com/">Prashant Dhingra</a><nav aria-label="Main navigation" class="dk-nav dk-nav--desktop"><a class="dk-nav-link" href="https://www.dataknobs.com/">Home</a><a class="dk-nav-link" href="https://www.dataknobs.com/technology/">Technology</a><a class="dk-nav-link" href="index.html">Article library</a></nav><button aria-controls="dk-mobile-nav" aria-expanded="false" aria-label="Toggle navigation" class="dk-menu-button" id="dk-menu-button" type="button">☰</button></div><nav aria-label="Mobile navigation" class="dk-mobile-nav" id="dk-mobile-nav"><a class="dk-mobile-link" href="https://www.dataknobs.com/">Home</a><a class="dk-mobile-link" href="https://www.dataknobs.com/technology/">Technology</a><a class="dk-mobile-link" href="index.html">Article library</a></nav></div></header><section class="dk-hero dk-hero--article"><div class="dk-container dk-hero-grid"><div class="dk-hero-copy"><span class="dk-badge dk-badge--inverse">Technology &amp; AI</span><h1 class="dk-hero-title">AgentOps: Operating Reliable AI Agents in Production</h1><p class="dk-hero-lead">An operational framework for AI agents: durable jobs, safe retries, tracing, evaluations, incident response, and outcome metrics.</p><div class="dk-topic-meta"><span class="dk-topic-meta-item">By Prashant Dhingra</span><span class="dk-topic-meta-item">10 source slides</span></div></div></div></section><main class="dk-article-shell"><div class="dk-container dk-article-layout"><article class="dk-article-content" id="main-content"><div class="dk-prose"><p class="dk-breadcrumb-inner"><a href="index.html">Batch 19</a> / AgentOps: Operating Reliable <a href="https://www.dataknobs.com/agentic-ai/">AI Agents</a> in Production</p>
+<div class="dk-callout">An operational framework for AI agents: durable jobs, safe retries, tracing, evaluations, incident response, and outcome metrics.</div>
+<p>AgentOps is the practice of operating AI agents as reliable production services. It brings together application operations, security operations, model evaluation, incident management, and business process ownership. Unlike a traditional API, an agent can plan multiple steps, consult evolving knowledge, use tools, and modify systems. A successful HTTP response is therefore not enough to monitor: operators must know whether the <em>authorized business result</em> occurred and whether the route taken was safe.</p>
+<p>A practical AgentOps program treats each run as a <strong>bounded job</strong> with an assigned owner, a defined outcome, traceable evidence, a time limit, and explicit recovery steps. The goal is not simply to keep a model online, but to ensure an automated process delivers a correct, auditable, reversible result at a sustainable cost.</p>
+<h2 class="dk-article-heading" id="define-the-operational-unit-a-verified-job">Define the operational unit: a verified job</h2>
+<p>Imagine an agent tasked with publishing an updated FAQ article. A chat response that says “published” is not the business outcome. The task may require retrieving a draft, verifying permissions, rendering HTML, saving a versioned object, running quality checks, and confirming that the correct version is available at the expected destination. Every stage introduces its own potential failures.</p>
+<p>The operational unit is therefore a job record, not a message. A useful record contains <code>job_id</code>, <code>tenant_id</code>, requested operation, actor identity, approved tool permissions, input references, artifact versions, status, deadline, retry policy, final evidence, and trace identifier. Prefer opaque references to sensitive information in logs. Store input content in governed storage with access controls and retention limits.</p>
+<p>An illustrative state machine is <code>received → validated → authorized → executing → verifying → completed</code>. An exception can move the job to <code>awaiting_approval</code>, <code>retry_scheduled</code>, <code>compensating</code>, or <code>failed_final</code>. State transitions should be persistent and idempotent, so a worker crash cannot silently lose an approval in progress or repeat a payment, publication, or deletion.</p>
+<div id="source-slides"><figure class="dk-slide-frame" id="slide-1"><a href="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-ops/images/Slide1000/agent-ops-1.png" rel="noopener" target="_blank"><img alt="Presentation slide 1 :  AgentOps: Operating Reliable AI Agents in Production" class="dk-slide-image" decoding="async" loading="lazy" src="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-ops/images/Slide1000/agent-ops-1.png"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 1 of 10</figcaption></figure>
+</div><h2 class="dk-article-heading" id="service-level-objectives-should-describe-outcomes">Service-level objectives should describe outcomes</h2>
+<p>Traditional availability and latency remain necessary. Agents additionally need <em>outcome quality</em> and <em>control compliance</em> indicators. A fast reply can be wrong, a correct answer can disclose data, and a successful tool call can leave an incomplete workflow.</p>
+<div class="dk-table-wrap"><table class="dk-table">
+<thead>
+<tr>
+<th>Signal</th>
+<th>Operational question</th>
+<th>Example measure</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Outcome success</td>
+<td>Did the requested job finish as authorized?</td>
+<td>Verified completions / eligible jobs</td>
+</tr>
+<tr>
+<td>Safety compliance</td>
+<td>Were policy, approval, and scope gates respected?</td>
+<td>Unauthorized actions executed; target zero</td>
+</tr>
+<tr>
+<td>Recovery</td>
+<td>Can a failed job resume safely?</td>
+<td>Fraction recovered within an agreed window</td>
+</tr>
+<tr>
+<td>Freshness</td>
+<td>Did the agent use current information?</td>
+<td>Evidence age against task requirement</td>
+</tr>
+<tr>
+<td>Human intervention</td>
+<td>How often was a decision escalated?</td>
+<td>Approval rate and false escalation rate</td>
+</tr>
+<tr>
+<td>Cost efficiency</td>
+<td>What did a useful result require?</td>
+<td>Total compute, model, and tool cost / verified completion</td>
+</tr>
+</tbody>
+</table></div>
+<p>Define denominators with care: report user-canceled requests, rejected unauthorized actions, and dependency outages separately, rather than folding them into a single “success” figure. For a publishing agent, a rejected unsafe publish is a <em>correct policy outcome</em>, even though the requested action was not completed.</p>
+<div><figure class="dk-slide-frame" id="slide-2"><a href="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-ops/images/Slide1000/agent-ops-2.png" rel="noopener" target="_blank"><img alt="Presentation slide 2 :  AgentOps: Operating Reliable AI Agents in Production" class="dk-slide-image" decoding="async" loading="lazy" src="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-ops/images/Slide1000/agent-ops-2.png"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 2 of 10</figcaption></figure>
+</div><h2 class="dk-article-heading" id="instrument-every-boundary-not-every-token">Instrument every boundary, not every token</h2>
+<p>A useful trace connects a job to its planning steps, retrieval queries, evidence versions, tool calls, approval decisions, retries, and final verification. Record the tool name, sanitized arguments or their schema, authorization decision, response status, latency, costs, and correlation IDs. By default, avoid storing full prompts or document contents, which may contain personal data or secrets.</p>
+<p>Distributed trace spans should be structured so operations teams can ask: <em>Which retrieval collection was utilized? Which model version? Did the tool gateway reject a call? Which person authorized the irreversible action? Which final system was queried to confirm completion?</em> Standard tracing conventions such as OpenTelemetry offer interoperable names and correlation mechanisms, but teams still need agent-specific job identifiers and outcome metrics.</p>
+<p>Trace sampling can lower storage costs, but failures, policy rejections, and high-impact transactions require dependable evidence capture. Define a data classification and retention policy for every trace. Operators must not let observability become another ungoverned source of confidential information.</p>
+<div><figure class="dk-slide-frame" id="slide-3"><a href="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-ops/images/Slide1000/agent-ops-3.png" rel="noopener" target="_blank"><img alt="Presentation slide 3 :  AgentOps: Operating Reliable AI Agents in Production" class="dk-slide-image" decoding="async" loading="lazy" src="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-ops/images/Slide1000/agent-ops-3.png"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 3 of 10</figcaption></figure>
+</div><h2 class="dk-article-heading" id="make-retries-safe-and-predictable">Make retries safe and predictable</h2>
+<p>An <a href="https://www.dataknobs.com/generativeai/10-llms/">LLM</a> request can be retried if a temporary network failure occurs. External actions are different: a timeout with an unclear outcome doesn’t mean the action failed. Before retrying a payment, ticket creation, or publication, check the destination with an idempotency key or receipt. Use exponential backoff only for genuinely transient errors, and stop when the time or attempt limit is reached.</p>
+<p>Classify tool errors as request validation, authorization rejection, business-rule rejection, rate limiting, infrastructure outage, or unknown outcome. Never ask the model to reformulate a tool call until it succeeds after an authorization rejection. Do not retry an irreversible mutation solely because the original response was missing.</p>
+<p>For multi-step tasks, define compensation measures explicitly. A published artifact can be reverted to an earlier version; an external email may be impossible to recall. When compensation cannot be made, require a stronger approval gate before proceeding. The agent should describe the uncertainty surrounding an unresolved operation and escalate it to an operator rather than improvising further actions.</p>
+<div><figure class="dk-slide-frame" id="slide-4"><a href="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-ops/images/Slide1000/agent-ops-4.png" rel="noopener" target="_blank"><img alt="Presentation slide 4 :  AgentOps: Operating Reliable AI Agents in Production" class="dk-slide-image" decoding="async" loading="lazy" src="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-ops/images/Slide1000/agent-ops-4.png"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 4 of 10</figcaption></figure>
+</div><h2 class="dk-article-heading" id="establish-an-evaluation-and-release-pipeline">Establish an evaluation and release pipeline</h2>
+<p>Treat new prompts, tools, models, retrieval configurations, and policies as changes that require deployment. Build a versioned evaluation corpus spanning routine jobs, outdated documents, ambiguous instructions, absent permissions, malformed tool outputs, adversarial retrieved text, and interrupted workflows. Compare candidate performance against the currently approved baseline.</p>
+<p>Offline evaluations should assess factual grounding, tool choice, argument validity, permission limits, refusal accuracy, and evidence quality. Integration tests should use realistic tool sandboxes. Online rollouts should start with a small, authorized cohort, defined rollback criteria, and monitoring of both latency and verified results.</p>
+<p>Do not use one aggregate LLM-as-judge score as a release gate. A strong average can mask a serious authorization failure. Enforce hard limits on prohibited behavior and break down results by tenant, task type, tool risk, and failure mode. Have experts review a sample of nuanced cases.</p>
+<div><figure class="dk-slide-frame" id="slide-5"><a href="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-ops/images/Slide1000/agent-ops-5.png" rel="noopener" target="_blank"><img alt="Presentation slide 5 :  AgentOps: Operating Reliable AI Agents in Production" class="dk-slide-image" decoding="async" loading="lazy" src="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-ops/images/Slide1000/agent-ops-5.png"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 5 of 10</figcaption></figure>
+</div><h2 class="dk-article-heading" id="own-the-incident-from-detection-through-learning">Own the incident from detection through learning</h2>
+<p>An AgentOps incident runbook should define severity levels and responsible owners in advance. An incorrect response to a customer is not the same as cross-tenant data exposure or an unauthorized financial transaction. Response actions may include disabling a tool scope, pausing a workflow type, revoking credentials, freezing affected jobs, or rolling back a model or prompt version.</p>
+<p>A practical incident sequence is to detect the anomaly, preserve the minimum necessary evidence, identify affected runs, disable risky capabilities, determine the destination system’s actual state, notify authorized owners, restore a known-good configuration, and publish corrective evaluations. Changing only the prompt during rollback will not reverse tool actions that have already been executed.</p>
+<p>Postmortems should examine control boundaries as well as model outputs. Was the tool granted excessive privileges? Could the job state be replayed? Did the verifier rely on the same untrusted source as the executor? Were alerts triggered by tool success rather than business completion? Fix these architectural weaknesses before turning to a more elaborate instruction prompt.</p>
+<div><figure class="dk-slide-frame" id="slide-6"><a href="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-ops/images/Slide1000/agent-ops-6.png" rel="noopener" target="_blank"><img alt="Presentation slide 6 :  AgentOps: Operating Reliable AI Agents in Production" class="dk-slide-image" decoding="async" loading="lazy" src="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-ops/images/Slide1000/agent-ops-6.png"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 6 of 10</figcaption></figure>
+</div><h2 class="dk-article-heading" id="operating-model-staffing-and-cost">Operating model, staffing, and cost</h2>
+<p>Production AgentOps requires shared ownership across functions: a product owner responsible for intended outcomes, an application team for orchestration, a data steward for evidence quality, security for policy limits, and an operations team for incidents and costs. Specify who may authorize an irreversible action and who may revise that authorization policy. Neither authority should be inferred from a conversation.</p>
+<p>Cost analysis should account for model tokens, retrieval requests, database reads, third-party tools, human review, tracing, retries, and remediation. A low price per token is meaningless if workflows loop or need manual correction. Report cost per <em>verified successful</em> job, then compare it with a manually executed baseline of similar quality.</p>
+<p>A phased rollout can start in read-only advisory mode, then introduce low-risk, reversible actions, followed by mutations gated by approval. Use production shadow runs to observe proposed tool calls without carrying them out. Increase autonomy only when the evidence justifies it.</p>
+<div><figure class="dk-slide-frame" id="slide-7"><a href="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-ops/images/Slide1000/agent-ops-7.png" rel="noopener" target="_blank"><img alt="Presentation slide 7 :  AgentOps: Operating Reliable AI Agents in Production" class="dk-slide-image" decoding="async" loading="lazy" src="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-ops/images/Slide1000/agent-ops-7.png"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 7 of 10</figcaption></figure>
+</div><h2 class="dk-article-heading" id="worked-example-a-website-maintenance-agent">Worked example: a website maintenance agent</h2>
+<p><em>Illustrative scenario.</em> A site owner asks an agent to revise an outdated pricing FAQ. The task is validated against an approved domain, retrieves the current article and pricing source, drafts proposed HTML, and generates a preview. An evaluator verifies factual consistency and links. An authorized owner approves the update, and the publish tool writes version <code>v32</code>, and a verifier independently fetches the rendered site.</p>
+<p>If the verification fetch finds an older cached version, the run stays <code>verifying</code>; it must not claim completion. If the approval token expires, it moves to <code>awaiting_approval</code>, not to an automatic override. If publishing occurs but the acknowledgment times out, the worker checks for <code>v32</code> before replaying the action. The dashboard shows outcome, pending steps, elapsed time, and references to evidence: not just model text.</p>
+<p>This illustrates why job state, tool policies, and final verification are the core AgentOps controls. Good observability reveals <em>why</em> a workflow failed; good AgentOps also prevents the failure from becoming a repeated or hidden action.</p>
+<div><figure class="dk-slide-frame" id="slide-8"><a href="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-ops/images/Slide1000/agent-ops-8.png" rel="noopener" target="_blank"><img alt="Presentation slide 8 :  AgentOps: Operating Reliable AI Agents in Production" class="dk-slide-image" decoding="async" loading="lazy" src="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-ops/images/Slide1000/agent-ops-8.png"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 8 of 10</figcaption></figure>
+</div><h2 class="dk-article-heading" id="common-questions">Common questions</h2>
+<h3 class="dk-card-title" id="how-is-agentops-different-from-mlops">How is AgentOps different from MLOps?</h3>
+<p>MLOps focuses on organizing model and data development, deployment, monitoring, and retraining. AgentOps extends this to operating multi-step action workflows, authorization decisions, tool effects, durable job state, and verified business outcomes. The two overlap and should share infrastructure when appropriate.</p>
+<h3 class="dk-card-title" id="is-a-successful-tool-response-proof-that-a-job-succeeded">Is a successful tool response proof that a job succeeded?</h3>
+<p>No. A tool may confirm a partial operation, provide outdated data, or time out after completing a change. Verify the final state against an authoritative system and keep a receipt or version reference.</p>
+<h3 class="dk-card-title" id="should-every-agent-run-log-its-complete-prompt-and-documents">Should every agent run log its complete prompt and documents?</h3>
+<p>Not by default. Prefer structured, sanitized traces with references and sensitive-data controls. Full payload capture can be restricted to approved diagnostic workflows with explicit retention.</p>
+<h3 class="dk-card-title" id="when-should-an-agent-be-stopped-automatically">When should an agent be stopped automatically?</h3>
+<p>Halt or pause if an action exceeds authorization, required approval is absent, an irreversible action has an unknown outcome, evaluation safeguards fail, or the allocated time or cost budget is exhausted.</p>
+<div><figure class="dk-slide-frame" id="slide-9"><a href="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-ops/images/Slide1000/agent-ops-9.png" rel="noopener" target="_blank"><img alt="Presentation slide 9 :  AgentOps: Operating Reliable AI Agents in Production" class="dk-slide-image" decoding="async" loading="lazy" src="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-ops/images/Slide1000/agent-ops-9.png"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 9 of 10</figcaption></figure>
+</div><h2 class="dk-article-heading" id="conclusion">Conclusion</h2>
+<p>AgentOps makes agent behavior operational through durable jobs, clear permission boundaries, verifiable outcomes, measurable reliability, and practiced incident recovery. The most meaningful operational metric isn’t how often the model responds, but how often the service safely completes the right work and leaves sufficient evidence to prove it.</p>
+<h2 class="dk-article-heading" id="further-reading">Further reading</h2>
+<ul>
+<li><a href="https://opentelemetry.io/docs/">OpenTelemetry documentation</a> :  tracing and observability concepts.</li>
+<li><a href="https://www.nist.gov/itl/ai-risk-management-framework">NIST AI Risk Management Framework</a> :  risk governance and measurement.</li>
+<li><a href="https://owasp.org/www-project-top-10-for-large-language-model-applications/">OWASP Top 10 for LLM Applications</a> :  security risks relevant to action-oriented agents.</li>
+</ul>
+<div><figure class="dk-slide-frame" id="slide-10"><a href="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-ops/images/Slide1000/agent-ops-10.png" rel="noopener" target="_blank"><img alt="Presentation slide 10 :  AgentOps: Operating Reliable AI Agents in Production" class="dk-slide-image" decoding="async" loading="lazy" src="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-ops/images/Slide1000/agent-ops-10.png"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 10 of 10</figcaption></figure></div>
+</div></article><aside aria-label="On this page" class="dk-toc"><div class="dk-toc-card"><h2 class="dk-toc-title">On this page</h2><ul class="dk-toc-list"><li><a class="dk-toc-link" href="#define-the-operational-unit-a-verified-job">Define the operational unit: a verified job</a></li><li><a class="dk-toc-link" href="#service-level-objectives-should-describe-outcomes">Service-level objectives should describe outcomes</a></li><li><a class="dk-toc-link" href="#instrument-every-boundary-not-every-token">Instrument every boundary, not every token</a></li><li><a class="dk-toc-link" href="#make-retries-safe-and-predictable">Make retries safe and predictable</a></li><li><a class="dk-toc-link" href="#establish-an-evaluation-and-release-pipeline">Establish an evaluation and release pipeline</a></li><li><a class="dk-toc-link" href="#own-the-incident-from-detection-through-learning">Own the incident from detection through learning</a></li><li><a class="dk-toc-link" href="#operating-model-staffing-and-cost">Operating model, staffing, and cost</a></li><li><a class="dk-toc-link" href="#worked-example-a-website-maintenance-agent">Worked example: a website maintenance agent</a></li><li><a class="dk-toc-link" href="#common-questions">Common questions</a></li><li><a class="dk-toc-link" href="#conclusion">Conclusion</a></li><li><a class="dk-toc-link" href="#further-reading">Further reading</a></li><li><a class="dk-toc-link" href="#source-slides">Original slides (10)</a></li></ul></div></aside></div></main><footer class="bg-gray-800 text-gray-300">
+<div class="container mx-auto px-6 py-12 lg:px-8">
+<div class="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
+<div>
+<h5 class="text-lg font-semibold text-white mb-4">Company</h5>
+<ul class="space-y-2">
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/about-dataknobs/">About Us</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/value-proposition/">Value Proposition</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/use-cases/">Use Cases Built</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/">Products and Capabilities</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-products/stocks-ai-assistant/">Stocks AI Assistant</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/about-dataknobs/leadership/">Founder</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/dataknobs-engagement-model.html">Dataknobs Engagement Model</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/blog/">Blog</a></li>
+</ul>
+</div>
+<div>
+<h5 class="text-lg font-semibold text-white mb-4">Products</h5>
+<ul class="space-y-2">
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/kreate/">Kreate</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/kontrols/">Kontrols</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/knobs/">Knobs</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/knobs/EKIP/">Knobs Platform</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-products/designing-knobs-for-data-products.html">Data Product Knobs</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/dataknobs-for-cxo.html">Data Product for CxO</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-products/how-dataknobs-build-data-products.html">How DataKnobs Build Data Products</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/use-cases/">Case Studies</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://stocks-agent.dataknobs.com/">Stocks AI Agent for trading</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/knobs/examples-reference/">Knobs Example</a></li>
+</ul>
+</div>
+<div>
+<h5 class="text-lg font-semibold text-white mb-4">Slides Tutorials</h5>
+<ul class="space-y-2">
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/generative-ai-101-slides.html">GenAI Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/ai-assistants/tutorials.html">AI Assistant AI Tutorial</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/agent-ai/tutorials.html">Agent AI Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/agentic-ai/agent-engineering-guide.html">Agent AI Engineering Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/agentic-ai/">Agentic AI Course</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/vector-database/">Vector DB Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/10-llms/">LLM Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-products/">Data Product Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-products/guide.html">Data Product Guide</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-products/tutorial.html">Data Product Tutorial</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/10-llms/rag/">RAG Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/52-toon-tutorial/toon-slides.html">Toon Slides and Tutorial</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/10-llms/llm-models/">LLM Models List </a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/8-tpu-gpu/google-tpus-vs-nvidia-amd-gpus.html">GPU vs TPU</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/pdf-slides/anthropic-models/">Anthropic models</a></li>
+</ul>
+</div>
+<div>
+<h5 class="text-lg font-semibold text-white mb-4">Contact Us</h5>
+<div class="space-y-2">
+<p>Redmond<br/>WA, USA</p>
+<p>
+<a class="hover:text-white hover:underline transition-colors duration-200" href="mailto:contact@dataknobs.com">contact@dataknobs.com</a>
+</p>
+<p>
+<a class="hover:text-white hover:underline transition-colors duration-200" href="tel:+14253411222">+1 (425) 341-1222</a>
+</p>
+<p>
+</p>
+<p>
+</p>
+</div>
+<ul class="space-y-2">
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/cto/">GenAI for CTO and IT</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/chief-compliance-officer/">GenAI for Compliance Officer</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/vector-database/embeddings/embeddings-tutorial.html">Embeddings Tutorial</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-governance/data-quality-tutorial.html">Data Quality Tutorial</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-governance/data-lineage-tutorial.html">Data Lineage Tutorial</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/ai-twin/ai-twin-for-industrial-systems.html">AI Twin for Industrial Systems</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/use-cases/predictive-maintenance/predictive-maintenance-with-ai-for-cnc-machines.html">AI Predictive Maintenance -Dataknobs</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/agent-ai/use-cases/agent-ai-use-cases-for-real-impact.html">Agent AI Use Cases For Real Impact</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/agent-ai/agent-engineering-exec-deck.html">Agent Engineering Exec Deck</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/agent-ai/agent-engineering-guide.html">Agent Engineering Guide</a></li>
+</ul>
+</div>
+</div>
+<div class="mt-12 border-t border-gray-700 pt-8 flex flex-col items-center justify-between sm:flex-row">
+<p class="text-sm text-gray-400">© 2025 Dataknobs, Inc. All rights reserved.</p>
+<div class="flex space-x-4 mt-4 sm:mt-0">
+<a class="text-gray-400 hover:text-white transition-colors duration-200" href="https://www.facebook.com/dataknobs/">
+<span class="sr-only">Facebook</span>
+<svg aria-hidden="true" class="h-6 w-6" fill="currentColor" viewbox="0 0 24 24">
+<path clip-rule="evenodd" d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.772-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z" fill-rule="evenodd"></path>
+</svg>
+</a>
+<a class="text-gray-400 hover:text-white transition-colors duration-200" href="https://www.twitter.com/dataknobs/">
+<span class="sr-only">Twitter</span>
+<svg aria-hidden="true" class="h-6 w-6" fill="currentColor" viewbox="0 0 24 24">
+<path d="M8.29 20.251c7.547 0 11.675-6.253 11.675-11.675 0-.178 0-.355-.012-.53A8.348 8.348 0 0022 5.92a8.19 8.19 0 01-2.357.646 4.118 4.118 0 001.804-2.27 8.224 8.224 0 01-2.605.996 4.107 4.107 0 00-6.993 3.743 11.65 11.65 0 01-8.457-4.287 4.106 4.106 0 001.27 5.477A4.072 4.072 0 012.8 9.713v.052a4.105 4.105 0 003.292 4.022 4.095 4.095 0 01-1.853.07 4.108 4.108 0 003.834 2.85A8.233 8.233 0 012 18.407a11.616 11.616 0 006.29 1.84"></path>
+</svg>
+</a>
+<a class="text-gray-400 hover:text-white transition-colors duration-200" href="https://www.linkedin.com/company/dataknobs/">
+<span class="sr-only">LinkedIn</span>
+<svg aria-hidden="true" class="h-6 w-6" fill="currentColor" viewbox="0 0 24 24">
+<path clip-rule="evenodd" d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.783-1.75-1.75s.784-1.75 1.75-1.75 1.75.783 1.75 1.75-.784 1.75-1.75 1.75zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" fill-rule="evenodd"></path>
+</svg>
+</a>
+</div>
+</div>
+</div>
+</footer><script>(()=>{const b=document.getElementById('dk-menu-button'),n=document.getElementById('dk-mobile-nav');b.addEventListener('click',()=>{const open=n.classList.toggle('is-open');b.setAttribute('aria-expanded',String(open));});})();</script></body></html>

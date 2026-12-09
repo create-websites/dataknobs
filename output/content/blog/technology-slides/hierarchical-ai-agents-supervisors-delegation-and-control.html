@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><meta content="index,follow" name="robots"/><meta content="A practical engineering guide to hierarchical AI agent systems: supervisors, delegation contracts, worker isolation, evaluation, and failure recovery." name="description"/><meta content="Prashant Dhingra" name="author"/><link href="https://www.dataknobs.com/technology/drafts/hierarchical-ai-agents-supervisors-delegation-and-control.html" rel="canonical"/><meta content="Hierarchical AI Agents: Supervisors, Delegation, and Control" property="og:title"/><meta content="A practical engineering guide to hierarchical AI agent systems: supervisors, delegation contracts, worker isolation, evaluation, and failure recovery." property="og:description"/><meta content="article" property="og:type"/><meta content="https://www.dataknobs.com/technology/drafts/hierarchical-ai-agents-supervisors-delegation-and-control.html" property="og:url"/><meta content="Prashant Dhingra" property="og:site_name"/><meta content="summary_large_image" name="twitter:card"/><meta content="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-agent/hierarchical-agents-slides/images/Slide1000/hierarchical-agents-slides-1.png" property="og:image"/><title>Hierarchical AI Agents: Supervisors, Delegation, and Control | Prashant Dhingra</title><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://www.dataknobs.com/#person","name":"Prashant Dhingra","url":"https://www.dataknobs.com/"},{"@type":"WebPage","@id":"https://www.dataknobs.com/technology/drafts/hierarchical-ai-agents-supervisors-delegation-and-control.html#webpage","url":"https://www.dataknobs.com/technology/drafts/hierarchical-ai-agents-supervisors-delegation-and-control.html","name":"Hierarchical AI Agents: Supervisors, Delegation, and Control","inLanguage":"en","description":"A practical engineering guide to hierarchical AI agent systems: supervisors, delegation contracts, worker isolation, evaluation, and failure recovery."},{"@type":"TechArticle","@id":"https://www.dataknobs.com/technology/drafts/hierarchical-ai-agents-supervisors-delegation-and-control.html#article","url":"https://www.dataknobs.com/technology/drafts/hierarchical-ai-agents-supervisors-delegation-and-control.html","headline":"Hierarchical AI Agents: Supervisors, Delegation, and Control","description":"A practical engineering guide to hierarchical AI agent systems: supervisors, delegation contracts, worker isolation, evaluation, and failure recovery.","mainEntityOfPage":{"@id":"https://www.dataknobs.com/technology/drafts/hierarchical-ai-agents-supervisors-delegation-and-control.html#webpage"},"author":{"@id":"https://www.dataknobs.com/#person"},"inLanguage":"en","image":["https://d18xoaprxtbsb1.cloudfront.net/slides/ai-agent/hierarchical-agents-slides/images/Slide1000/hierarchical-agents-slides-1.png","https://d18xoaprxtbsb1.cloudfront.net/slides/ai-agent/hierarchical-agents-slides/images/Slide1000/hierarchical-agents-slides-2.png","https://d18xoaprxtbsb1.cloudfront.net/slides/ai-agent/hierarchical-agents-slides/images/Slide1000/hierarchical-agents-slides-3.png"]}]}</script><link href="https://css.kreatewebsites.com/css-designs/dataknobs-slide-1/dataknobs-theme.css" rel="stylesheet"/><link href="https://storage.googleapis.com/css-designs/brand-g/dataknobs-periwinkle-indigo/favicon/favicon.ico" rel="icon" sizes="any"/><link href="https://storage.googleapis.com/css-designs/brand-g/dataknobs-periwinkle-indigo/favicon/favicon-32.png" rel="icon" sizes="32x32" type="image/png"/><link href="https://storage.googleapis.com/css-designs/brand-g/dataknobs-periwinkle-indigo/favicon/favicon-16.png" rel="icon" sizes="16x16" type="image/png"/><link href="https://storage.googleapis.com/css-designs/brand-g/dataknobs-periwinkle-indigo/favicon/favicon-180.png" rel="apple-touch-icon" sizes="180x180"/><link href="https://storage.googleapis.com/css-designs/brand-g/dataknobs-periwinkle-indigo/favicon/site.webmanifest" rel="manifest"/><link href="https://storage.googleapis.com/css-designs/purple/kreatewebsites.production.css" rel="stylesheet"/>
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-JF94J1W5MC"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-JF94J1W5MC');
+</script></head><body class="dk-page" id="top"><header class="dk-header"><div class="dk-container dk-header-inner"><div class="dk-header-row"><a class="dk-logo-link dk-card-title" href="https://www.dataknobs.com/">Prashant Dhingra</a><nav aria-label="Main navigation" class="dk-nav dk-nav--desktop"><a class="dk-nav-link" href="https://www.dataknobs.com/">Home</a><a class="dk-nav-link" href="https://www.dataknobs.com/technology/">Technology</a><a class="dk-nav-link" href="index.html">Article library</a></nav><button aria-controls="dk-mobile-nav" aria-expanded="false" aria-label="Toggle navigation" class="dk-menu-button" id="dk-menu-button" type="button">☰</button></div><nav aria-label="Mobile navigation" class="dk-mobile-nav" id="dk-mobile-nav"><a class="dk-mobile-link" href="https://www.dataknobs.com/">Home</a><a class="dk-mobile-link" href="https://www.dataknobs.com/technology/">Technology</a><a class="dk-mobile-link" href="index.html">Article library</a></nav></div></header><section class="dk-hero dk-hero--article"><div class="dk-container dk-hero-grid"><div class="dk-hero-copy"><span class="dk-badge dk-badge--inverse">Technology &amp; AI</span><h1 class="dk-hero-title">Hierarchical AI Agents: Supervisors, Delegation, and Control</h1><p class="dk-hero-lead">A practical engineering guide to hierarchical AI agent systems: supervisors, delegation contracts, worker isolation, evaluation, and failure recovery.</p><div class="dk-topic-meta"><span class="dk-topic-meta-item">By Prashant Dhingra</span><span class="dk-topic-meta-item">3 source slides</span></div></div></div></section><main class="dk-article-shell"><div class="dk-container dk-article-layout"><article class="dk-article-content" id="article"><div class="dk-prose"><div class="dk-callout">A practical engineering guide to hierarchical AI agent systems: supervisors, delegation contracts, worker isolation, evaluation, and failure recovery.</div><p>A hierarchical AI-agent system breaks a complex task into decisions assigned to different layers. A supervisor interprets the user’s goal, selects a plan, delegates limited subtasks, and verifies that the results meet the original requirements. Worker agents perform more focused operations, such as retrieving a document, analyzing a dataset, or drafting a section. This structure is useful when decomposition improves reliability, clarity, or reuse: not simply because a demonstration seems more impressive with multiple agents.</p>
+<p>A well-designed hierarchy separates <strong>who may decide</strong>, <strong>who may execute</strong>, and <strong>who verifies</strong>. Without those boundaries, a supervisor can become a conversational go-between, relaying unclear instructions to specialists and calling the task successful when they produce plausible text. This independent engineering guide explores hierarchical agents; the original source slides are shown separately for review and have not been visually interpreted.</p>
+<h2 class="dk-article-heading" id="section-1">What makes an agent hierarchy different?</h2>
+<p>A linear chain executes steps in a predetermined order. A flat multi-agent team may allow multiple specialists to negotiate as equals. A hierarchy establishes explicit authority: an orchestration layer controls the task contract, subordinate workers operate under limited instructions and capabilities, and a validation layer decides whether outputs are acceptable. This hierarchy need not mirror organizational job titles. It is an architectural structure of permissions, responsibilities, and evidence.</p>
+<p>Consider a website migration. A coordinator is asked to move a domain while keeping its existing URLs intact. A crawl specialist catalogs the pages, a content specialist suggests updated copy, a build specialist produces a deployable site, and a QA specialist tests redirects and links. The coordinator cannot safely declare the work complete simply because every worker says “done.” It must reconcile their outputs, perform acceptance checks, and report any unresolved defects.</p>
+<div id="source-slides"><figure class="dk-slide-frame" id="slide-1"><a href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-agent/hierarchical-agents-slides/images/Slide1000/hierarchical-agents-slides-1.png" rel="noopener noreferrer" target="_blank"><img alt="Presentation slide 1 :  Hierarchical AI Agents: Supervisors, Delegation, and Control" class="dk-slide-image" decoding="async" loading="lazy" src="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-agent/hierarchical-agents-slides/images/Slide1000/hierarchical-agents-slides-1.png"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 1 of 3</figcaption></figure></div><h2 class="dk-article-heading" id="section-2">The supervisor's four responsibilities</h2>
+<p>First, the supervisor converts the user’s objective into an executable task contract specifying inputs, authorized outputs, constraints, expected artifacts, success criteria, and a stop condition. Second, it breaks the task into subtasks with explicit dependencies. Third, it delegates work to capabilities that are both necessary and permitted. Fourth, it combines the results and checks them against the original requirements. Each responsibility should be separately observable in execution traces.</p>
+<p>The supervisor should not have unrestricted access to every tool just to simplify development. In a high-stakes workflow, the orchestration service may decide <em>which</em> worker to invoke, while still lacking permission to execute a payment, publish a site, or modify customer records without a separate policy check. Routing authority and action authority are distinct controls.</p>
+<h2 class="dk-article-heading" id="section-3">Delegation contracts are executable interfaces</h2>
+<p>Each delegation request should provide the minimum context needed to complete the subtask without guesswork. A useful contract specifies a job ID, parent task, input references, precise deliverable, schema version, evidence requirements, time limit, allowed tools, and permitted side effects. Clarify whether the worker should propose an action or carry out an approved one.</p>
+<div class="dk-table-wrap"><table class="dk-table">
+<thead>
+<tr>
+<th>Contract field</th>
+<th>Why it matters</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Task and parent IDs</td>
+<td>Correlates traces and retries</td>
+<td><code>crawl_014</code> under <code>migration_003</code></td>
+</tr>
+<tr>
+<td>Scope</td>
+<td>Prevents unbounded exploration</td>
+<td>Crawl only the approved domain</td>
+</tr>
+<tr>
+<td>Input references</td>
+<td>Avoids copying large or sensitive context</td>
+<td>Versioned sitemap URL</td>
+</tr>
+<tr>
+<td>Output schema</td>
+<td>Supports mechanical integration</td>
+<td>Page inventory with canonical URL</td>
+</tr>
+<tr>
+<td>Permission set</td>
+<td>Limits tool use</td>
+<td>HTTP GET, no deployment</td>
+</tr>
+<tr>
+<td>Deadline and budget</td>
+<td>Prevents runaway work</td>
+<td>Maximum requests and runtime</td>
+</tr>
+<tr>
+<td>Acceptance rule</td>
+<td>Separates completion from success</td>
+<td>Every URL recorded or marked blocked</td>
+</tr>
+</tbody>
+</table></div>
+<p>A worker should return machine-readable status such as <code>completed</code>, <code>needs_input</code>, <code>blocked</code>, or <code>failed</code>, together with artifact references and validation results. Do not equate a fluent paragraph with successful task execution.</p>
+<h2 class="dk-article-heading" id="section-4">Three common hierarchy patterns</h2>
+<p><strong>Supervisor–specialist</strong> delegates to purpose-built agents and aggregates results. It works well when domains are distinct, such as compliance review, data extraction, and report composition. <strong>Planner–executor–verifier</strong> separates plan construction, tool execution, and independent checking; this is useful for consequential actions. <strong>Tree of subplans</strong> recursively decomposes a large task into smaller jobs; it can scale to many subtasks but introduces additional coordination overhead and more failure states.</p>
+<p>Choose a pattern according to the task’s actual decomposition and verification requirements. When the sequence is known, a deterministic workflow may be more effective than a multi-agent hierarchy. Using multiple agents does not guarantee independent judgment when they share the same information, prompts, and blind spots.</p>
+<h2 class="dk-article-heading" id="section-5">Avoid the context telephone game</h2>
+<p>Repeatedly restating the user’s request at each level of the hierarchy can strip away qualifiers, dates, numbers, source provenance, or authorization constraints. Keep the original task contract in a stable record, and pass references to evidence instead of repeatedly paraphrasing excerpts. When a child returns a derived claim, require its source, how it was transformed, and any limits on confidence.</p>
+<p>Use structured artifacts for handoffs, such as a crawl inventory, validated data table, patch, or test results. Explanatory text may accompany them, but should not be the sole record of the work. This lets a verifier inspect the output instead of relying on a worker’s self-report.</p>
+<div><figure class="dk-slide-frame" id="slide-2"><a href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-agent/hierarchical-agents-slides/images/Slide1000/hierarchical-agents-slides-2.png" rel="noopener noreferrer" target="_blank"><img alt="Presentation slide 2 :  Hierarchical AI Agents: Supervisors, Delegation, and Control" class="dk-slide-image" decoding="async" loading="lazy" src="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-agent/hierarchical-agents-slides/images/Slide1000/hierarchical-agents-slides-2.png"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 2 of 3</figcaption></figure></div><h2 class="dk-article-heading" id="section-6">Plan dependencies and parallel work</h2>
+<p>A task graph shows which jobs may run simultaneously. Independent document retrieval and policy lookup can proceed concurrently. Publication must wait until build and validation checks are complete. Workers modifying the same files or records need locking, optimistic concurrency, or exclusive ownership. If these relationships are not encoded, an otherwise efficient parallel plan may create conflicting changes.</p>
+<p>Set limits on depth, child count, concurrent calls, and total spending. A recursive planner must not be able to spawn agents without limit. The coordinator should account for partial results: if a specialist fails, which findings remain usable, and which outputs are invalid until that dependency succeeds?</p>
+<h2 class="dk-article-heading" id="section-7">Worked example: enterprise data-product creation</h2>
+<p><strong>Illustrative design:</strong> A data-product owner requests a customer-retention dashboard. The supervisor sets up four work packages: source discovery, metric-definition review, transformation development, and quality verification. The source worker provides table references and access classifications. The metric worker specifies retention cohorts and denominators. Once the metrics are approved, the transformation worker builds a versioned pipeline. A verifier checks cohort membership, missing periods, and row-level access rules.</p>
+<p>The supervisor’s final report documents the deployed artifact, lineage references, metrics tested, and any outstanding caveats. If systems disagree on the definition of active customers, the process pauses for a business decision instead of silently selecting one. This shows how hierarchical design can strengthen governance, not just increase task throughput.</p>
+<h2 class="dk-article-heading" id="section-8">Failure recovery and checkpoints</h2>
+<p>Store state outside the models so jobs can resume after restarts. A checkpoint should capture completed subtasks, artifact locations, the plan version, unresolved dependencies, and permissions already granted. Retrying a read may be safe; retrying a write requires idempotency or status reconciliation. If a worker times out during publication, check the deployment receipt before resubmitting.</p>
+<p>A supervisor should distinguish <strong>worker failure</strong>, <strong>invalid output</strong>, <strong>missing evidence</strong>, and <strong>unverified action outcome</strong>. Each requires a different response: retry, reassign, request input, escalate, or reconcile with the authoritative system. Do not let the supervisor fabricate success merely to make the final answer appear complete.</p>
+<h2 class="dk-article-heading" id="section-9">Evaluate the system, not the conversation</h2>
+<p>Assess end-to-end verified task completion, accuracy, latency, cost, and compliance with security policies. At the worker level, monitor schema validity, evidence coverage, retries, stale inputs, and attempts to use unauthorized tools. Determine whether delegation improved quality compared with a single-agent or deterministic baseline. A more complex agent topology is not automatically a better design.</p>
+<p>Use representative test cases: ambiguous input, conflicting documents, rate limits, missing permissions, partial failures, and duplicate requests. Check traces for unnecessary delegation and repeated model calls. If three workers keep running the same search, the design may have unclear task boundaries or lack shared evidence references.</p>
+<h2 class="dk-article-heading" id="section-10">Governance questions before production</h2>
+<ul>
+<li>Who owns the canonical task contract and acceptance criteria?</li>
+<li>Can workers access only data and tools required for their subtasks?</li>
+<li>Is each action traceable to an authorizing user and a policy decision?</li>
+<li>Are checkpoints durable and restarts safe?</li>
+<li>Can the hierarchy be bounded by budget, depth, and elapsed time?</li>
+<li>Does an independent verifier check actual outputs rather than summaries?</li>
+<li>Can operators cancel or pause the workflow and inspect partial state?</li>
+</ul>
+<div><figure class="dk-slide-frame" id="slide-3"><a href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-agent/hierarchical-agents-slides/images/Slide1000/hierarchical-agents-slides-3.png" rel="noopener noreferrer" target="_blank"><img alt="Presentation slide 3 :  Hierarchical AI Agents: Supervisors, Delegation, and Control" class="dk-slide-image" decoding="async" loading="lazy" src="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-agent/hierarchical-agents-slides/images/Slide1000/hierarchical-agents-slides-3.png"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 3 of 3</figcaption></figure></div><h2 class="dk-article-heading" id="section-11">Frequently asked questions</h2>
+<h3 class="dk-card-title" id="do-hierarchical-agents-require-multiple-models">Do hierarchical agents require multiple models?</h3>
+<p>No. Different workers may use the same model behind distinct tool and context boundaries. Some specialist roles should be deterministic services rather than language models.</p>
+<h3 class="dk-card-title" id="when-should-a-supervisor-use-a-human-reviewer">When should a supervisor use a human reviewer?</h3>
+<p>When requirements are unclear, evidence conflicts, or the next step could have a major impact, the reviewer should receive the evidence and a specific decision request: not an unexplained recommendation.</p>
+<h3 class="dk-card-title" id="is-a-hierarchy-always-more-reliable-than-one-agent">Is a hierarchy always more reliable than one agent?</h3>
+<p>No. It adds coordination, cost, and new failure modes. Reliability improves only when decomposition, permissions, and verification address genuine task complexity.</p>
+<h3 class="dk-card-title" id="how-can-we-prevent-runaway-delegation">How can we prevent runaway delegation?</h3>
+<p>Enforce maximum recursion depth, worker count, tool calls, elapsed time, and budget in code outside the model. Return explicit partial status when limits are reached.</p>
+<h2 class="dk-article-heading" id="section-12">Conclusion</h2>
+<p>Use agent hierarchies to make authority and evidence flow clear. The supervisor should own the task contract and verification logic, while workers should have limited capabilities and provide structured outputs. Begin with the simplest topology that meets the requirements, adding levels only when experiments demonstrate a quality or operational benefit.</p>
+</div></article><aside aria-label="On this page" class="dk-toc"><div class="dk-toc-card"><h2 class="dk-toc-title">On this page</h2><ul class="dk-toc-list"><li><a class="dk-toc-link" href="#section-1">What makes an agent hierarchy different?</a></li><li><a class="dk-toc-link" href="#section-2">The supervisor's four responsibilities</a></li><li><a class="dk-toc-link" href="#section-3">Delegation contracts are executable interfaces</a></li><li><a class="dk-toc-link" href="#section-4">Three common hierarchy patterns</a></li><li><a class="dk-toc-link" href="#section-5">Avoid the context telephone game</a></li><li><a class="dk-toc-link" href="#section-6">Plan dependencies and parallel work</a></li><li><a class="dk-toc-link" href="#section-7">Worked example: enterprise data-product creation</a></li><li><a class="dk-toc-link" href="#section-8">Failure recovery and checkpoints</a></li><li><a class="dk-toc-link" href="#section-9">Evaluate the system, not the conversation</a></li><li><a class="dk-toc-link" href="#section-10">Governance questions before production</a></li><li><a class="dk-toc-link" href="#section-11">Frequently asked questions</a></li><li><a class="dk-toc-link" href="#section-12">Conclusion</a></li></ul></div></aside></div></main><footer class="bg-gray-800 text-gray-300">
+<div class="container mx-auto px-6 py-12 lg:px-8">
+<div class="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
+<div>
+<h5 class="text-lg font-semibold text-white mb-4">Company</h5>
+<ul class="space-y-2">
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/about-dataknobs/">About Us</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/value-proposition/">Value Proposition</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/use-cases/">Use Cases Built</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/">Products and Capabilities</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-products/stocks-ai-assistant/">Stocks AI Assistant</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/about-dataknobs/leadership/">Founder</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/dataknobs-engagement-model.html">Dataknobs Engagement Model</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/blog/">Blog</a></li>
+</ul>
+</div>
+<div>
+<h5 class="text-lg font-semibold text-white mb-4">Products</h5>
+<ul class="space-y-2">
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/kreate/">Kreate</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/kontrols/">Kontrols</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/knobs/">Knobs</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/knobs/EKIP/">Knobs Platform</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-products/designing-knobs-for-data-products.html">Data Product Knobs</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/dataknobs-for-cxo.html">Data Product for CxO</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-products/how-dataknobs-build-data-products.html">How DataKnobs Build Data Products</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/use-cases/">Case Studies</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://stocks-agent.dataknobs.com/">Stocks AI Agent for trading</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/knobs/examples-reference/">Knobs Example</a></li>
+</ul>
+</div>
+<div>
+<h5 class="text-lg font-semibold text-white mb-4">Slides Tutorials</h5>
+<ul class="space-y-2">
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/generative-ai-101-slides.html">GenAI Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/ai-assistants/tutorials.html">AI Assistant AI Tutorial</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/agent-ai/tutorials.html">Agent AI Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/agentic-ai/agent-engineering-guide.html">Agent AI Engineering Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/agentic-ai/">Agentic AI Course</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/vector-database/">Vector DB Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/10-llms/">LLM Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-products/">Data Product Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-products/guide.html">Data Product Guide</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-products/tutorial.html">Data Product Tutorial</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/10-llms/rag/">RAG Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/52-toon-tutorial/toon-slides.html">Toon Slides and Tutorial</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/10-llms/llm-models/">LLM Models List </a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/8-tpu-gpu/google-tpus-vs-nvidia-amd-gpus.html">GPU vs TPU</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/pdf-slides/anthropic-models/">Anthropic models</a></li>
+</ul>
+</div>
+<div>
+<h5 class="text-lg font-semibold text-white mb-4">Contact Us</h5>
+<div class="space-y-2">
+<p>Redmond<br/>WA, USA</p>
+<p>
+<a class="hover:text-white hover:underline transition-colors duration-200" href="mailto:contact@dataknobs.com">contact@dataknobs.com</a>
+</p>
+<p>
+<a class="hover:text-white hover:underline transition-colors duration-200" href="tel:+14253411222">+1 (425) 341-1222</a>
+</p>
+<p>
+</p>
+<p>
+</p>
+</div>
+<ul class="space-y-2">
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/cto/">GenAI for CTO and IT</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/chief-compliance-officer/">GenAI for Compliance Officer</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/vector-database/embeddings/embeddings-tutorial.html">Embeddings Tutorial</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-governance/data-quality-tutorial.html">Data Quality Tutorial</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-governance/data-lineage-tutorial.html">Data Lineage Tutorial</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/ai-twin/ai-twin-for-industrial-systems.html">AI Twin for Industrial Systems</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/use-cases/predictive-maintenance/predictive-maintenance-with-ai-for-cnc-machines.html">AI Predictive Maintenance -Dataknobs</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/agent-ai/use-cases/agent-ai-use-cases-for-real-impact.html">Agent AI Use Cases For Real Impact</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/agent-ai/agent-engineering-exec-deck.html">Agent Engineering Exec Deck</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/agent-ai/agent-engineering-guide.html">Agent Engineering Guide</a></li>
+</ul>
+</div>
+</div>
+<div class="mt-12 border-t border-gray-700 pt-8 flex flex-col items-center justify-between sm:flex-row">
+<p class="text-sm text-gray-400">© 2025 Dataknobs, Inc. All rights reserved.</p>
+<div class="flex space-x-4 mt-4 sm:mt-0">
+<a class="text-gray-400 hover:text-white transition-colors duration-200" href="https://www.facebook.com/dataknobs/">
+<span class="sr-only">Facebook</span>
+<svg aria-hidden="true" class="h-6 w-6" fill="currentColor" viewbox="0 0 24 24">
+<path clip-rule="evenodd" d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.772-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z" fill-rule="evenodd"></path>
+</svg>
+</a>
+<a class="text-gray-400 hover:text-white transition-colors duration-200" href="https://www.twitter.com/dataknobs/">
+<span class="sr-only">Twitter</span>
+<svg aria-hidden="true" class="h-6 w-6" fill="currentColor" viewbox="0 0 24 24">
+<path d="M8.29 20.251c7.547 0 11.675-6.253 11.675-11.675 0-.178 0-.355-.012-.53A8.348 8.348 0 0022 5.92a8.19 8.19 0 01-2.357.646 4.118 4.118 0 001.804-2.27 8.224 8.224 0 01-2.605.996 4.107 4.107 0 00-6.993 3.743 11.65 11.65 0 01-8.457-4.287 4.106 4.106 0 001.27 5.477A4.072 4.072 0 012.8 9.713v.052a4.105 4.105 0 003.292 4.022 4.095 4.095 0 01-1.853.07 4.108 4.108 0 003.834 2.85A8.233 8.233 0 012 18.407a11.616 11.616 0 006.29 1.84"></path>
+</svg>
+</a>
+<a class="text-gray-400 hover:text-white transition-colors duration-200" href="https://www.linkedin.com/company/dataknobs/">
+<span class="sr-only">LinkedIn</span>
+<svg aria-hidden="true" class="h-6 w-6" fill="currentColor" viewbox="0 0 24 24">
+<path clip-rule="evenodd" d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.783-1.75-1.75s.784-1.75 1.75-1.75 1.75.783 1.75 1.75-.784 1.75-1.75 1.75zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" fill-rule="evenodd"></path>
+</svg>
+</a>
+</div>
+</div>
+</div>
+</footer><script>(()=>{const b=document.getElementById('dk-menu-button'),n=document.getElementById('dk-mobile-nav');b.addEventListener('click',()=>{const open=n.classList.toggle('is-open');b.setAttribute('aria-expanded',String(open));});})();</script></body></html>

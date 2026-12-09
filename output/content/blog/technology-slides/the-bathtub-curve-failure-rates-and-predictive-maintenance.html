@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>The Bathtub Curve: Failure Rates and Predictive Maintenance | Prashant Dhingra</title>
+<meta content="Explain the reliability bathtub curve, hazard rates, Weibull shape parameters, censored data, predictive maintenance, and practical asset monitoring." name="description"/><meta content="Prashant Dhingra" name="author"/>
+<meta content="bathtub curve, reliability engineering, hazard rate, Weibull, predictive maintenance, wear out, equipment failures" name="keywords"/><meta content="index,follow" name="robots"/><meta content="noindex,follow" name="googlebot"/>
+<link href="https://www.dataknobs.com/technology/drafts/the-bathtub-curve-failure-rates-and-predictive-maintenance.html" rel="canonical"/><meta content="article" property="og:type"/>
+<meta content="The Bathtub Curve: Failure Rates and Predictive Maintenance" property="og:title"/><meta content="Explain the reliability bathtub curve, hazard rates, Weibull shape parameters, censored data, predictive maintenance, and practical asset monitoring." property="og:description"/>
+<meta content="https://www.dataknobs.com/technology/drafts/the-bathtub-curve-failure-rates-and-predictive-maintenance.html" property="og:url"/><meta content="Prashant Dhingra" property="og:site_name"/>
+<meta content="summary" name="twitter:card"/><meta content="The Bathtub Curve: Failure Rates and Predictive Maintenance" name="twitter:title"/><meta content="Explain the reliability bathtub curve, hazard rates, Weibull shape parameters, censored data, predictive maintenance, and practical asset monitoring." name="twitter:description"/>
+<meta content="Explain the reliability bathtub curve, hazard rates, Weibull shape parameters, censored data, predictive maintenance, and practical asset monitoring." name="ai-summary"/>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://www.dataknobs.com/#author","name":"Prashant Dhingra","url":"https://www.dataknobs.com/"},{"@type":"WebPage","@id":"https://www.dataknobs.com/technology/drafts/the-bathtub-curve-failure-rates-and-predictive-maintenance.html#webpage","url":"https://www.dataknobs.com/technology/drafts/the-bathtub-curve-failure-rates-and-predictive-maintenance.html","name":"The Bathtub Curve: Failure Rates and Predictive Maintenance","description":"Explain the reliability bathtub curve, hazard rates, Weibull shape parameters, censored data, predictive maintenance, and practical asset monitoring.","inLanguage":"en"},{"@type":"TechArticle","@id":"https://www.dataknobs.com/technology/drafts/the-bathtub-curve-failure-rates-and-predictive-maintenance.html#article","url":"https://www.dataknobs.com/technology/drafts/the-bathtub-curve-failure-rates-and-predictive-maintenance.html","headline":"The Bathtub Curve: Failure Rates and Predictive Maintenance","description":"Explain the reliability bathtub curve, hazard rates, Weibull shape parameters, censored data, predictive maintenance, and practical asset monitoring.","inLanguage":"en","author":{"@id":"https://www.dataknobs.com/#author"},"mainEntityOfPage":{"@id":"https://www.dataknobs.com/technology/drafts/the-bathtub-curve-failure-rates-and-predictive-maintenance.html#webpage"},"about":"Reliability Engineering","isAccessibleForFree":true,"image":["https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide1000/slide-1.png"]},{"@type":"FAQPage","@id":"https://www.dataknobs.com/technology/drafts/the-bathtub-curve-failure-rates-and-predictive-maintenance.html#faq","url":"https://www.dataknobs.com/technology/drafts/the-bathtub-curve-failure-rates-and-predictive-maintenance.html","mainEntity":[{"@type":"Question","name":"Do all products follow a bathtub-shaped failure rate?","acceptedAnswer":{"@type":"Answer","text":"No. It is a common conceptual pattern for certain equipment populations, but individual products and failure modes may exhibit decreasing, constant, increasing, or irregular hazards. Validate it against observed data."}},{"@type":"Question","name":"Is a Weibull distribution the same thing as a bathtub curve?","acceptedAnswer":{"@type":"Answer","text":"No. A two-parameter Weibull model has a monotonic or constant hazard, depending on its shape parameter. A full bathtub-shaped hazard may require multiple failure modes or a different model."}},{"@type":"Question","name":"What is the difference between failure probability and hazard?","acceptedAnswer":{"@type":"Answer","text":"Cumulative failure probability is the chance of failure by a specified age. Hazard is the instantaneous failure rate at that age, conditional on having survived until then."}},{"@type":"Question","name":"Can predictive AI determine when equipment must be replaced?","acceptedAnswer":{"@type":"Answer","text":"It can inform risk estimates, but decisions also depend on physical evidence, costs, safety limits, inspection capacity, and human engineering judgment. Validate the prediction horizon and model calibration."}},{"@type":"Question","name":"What data matters most when estimating failure rates?","acceptedAnswer":{"@type":"Answer","text":"Failure events, the population at risk, consistent exposure durations, censoring status, asset histories, operating conditions, and repair records are essential. Failure logs that exclude surviving assets cannot reliably establish rates."}}]}]}</script><link href="https://css.kreatewebsites.com/css-designs/dataknobs-slide-1/dataknobs-theme.css" rel="stylesheet"/><link href="https://storage.googleapis.com/css-designs/brand-g/dataknobs-periwinkle-indigo/favicon/favicon.ico" rel="icon" sizes="any"/><link href="https://storage.googleapis.com/css-designs/brand-g/dataknobs-periwinkle-indigo/favicon/favicon-32.png" rel="icon" sizes="32x32" type="image/png"/><link href="https://storage.googleapis.com/css-designs/brand-g/dataknobs-periwinkle-indigo/favicon/favicon-16.png" rel="icon" sizes="16x16" type="image/png"/><link href="https://storage.googleapis.com/css-designs/brand-g/dataknobs-periwinkle-indigo/favicon/favicon-180.png" rel="apple-touch-icon" sizes="180x180"/><link href="https://storage.googleapis.com/css-designs/brand-g/dataknobs-periwinkle-indigo/favicon/site.webmanifest" rel="manifest"/><link href="https://storage.googleapis.com/css-designs/purple/kreatewebsites.production.css" rel="stylesheet"/>
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-JF94J1W5MC"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-JF94J1W5MC');
+</script></head>
+<body class="dk-page" id="top"><header class="dk-header"><div class="dk-container dk-header-inner"><div class="dk-header-row"><a class="dk-logo-link dk-card-title" href="https://www.dataknobs.com/">Prashant Dhingra</a><nav aria-label="Main navigation" class="dk-nav dk-nav--desktop"><a class="dk-nav-link" href="https://www.dataknobs.com/">Home</a><a class="dk-nav-link" href="https://www.dataknobs.com/technology/">Technology</a><a class="dk-nav-link" href="index.html">Article library</a></nav><button aria-controls="dk-mobile-nav" aria-expanded="false" aria-label="Toggle navigation" class="dk-menu-button" id="dk-menu-button" type="button">☰</button></div><nav aria-label="Mobile navigation" class="dk-mobile-nav" id="dk-mobile-nav"><a class="dk-mobile-link" href="https://www.dataknobs.com/">Home</a><a class="dk-mobile-link" href="https://www.dataknobs.com/technology/">Technology</a><a class="dk-mobile-link" href="index.html">Article library</a></nav></div></header><section class="dk-hero dk-hero--article"><div class="dk-container dk-hero-grid"><div class="dk-hero-copy"><span class="dk-badge dk-badge--inverse">Technology &amp; AI</span><h1 class="dk-hero-title" id="article-title">The Bathtub Curve: Failure Rates and Predictive Maintenance</h1><p class="dk-hero-lead">Understand early failures, useful life and wear-out; distinguish hazard from cumulative failure probability and choose evidence-based maintenance policies.</p><div class="dk-topic-meta"><span class="dk-topic-meta-item">By Prashant Dhingra</span><span class="dk-topic-meta-item">17 source slides</span></div></div></div></section><main class="dk-article-shell"><span id="main-content"></span><div class="dk-container dk-article-layout"><article class="dk-article-content" id="article"><div class="dk-prose"><div class="dk-breadcrumb-inner"><a href="index.html">Batch 14</a><span>/</span><span>Reliability Engineering</span></div>
+<div class="dk-callout">Explain the reliability bathtub curve, hazard rates, Weibull shape parameters, censored data, predictive maintenance, and practical asset monitoring.</div>
+<div class="dk-callout"><strong>Central takeaway</strong><p>Use the failure-rate curve to identify mechanisms and intervention windows; do not treat an illustrative lifecycle shape as a universal replacement schedule.</p></div>
+<p>The <strong>bathtub curve</strong> is a conceptual representation of how failure rates change as equipment or product populations age. Its familiar shape has three phases: a high rate that falls as early defects are eliminated, a relatively stable period of random failures, and a later rise linked to wear or degradation. It helps engineers distinguish <strong>why something fails</strong> from <strong>when a maintenance action is likely to be useful</strong>. The curve is a diagnostic framework, not a promise that every asset will follow the same lifecycle.</p>
+<p>The <a href="https://www.itl.nist.gov/div898/handbook/apr/section1/apr124.htm">NIST/SEMATECH Engineering Statistics Handbook</a> outlines the early, intrinsic and wear-out failure periods, and explains that similar reasoning can be applied to repairable systems through a rate of occurrence of failures. This article extends the framework with independently developed maintenance examples, statistical definitions and an AI implementation checklist. The 17 related source-slide images were not visually accessible in this environment; the following analysis should <strong>not</strong> be read as a description of unseen slide diagrams or results.</p>
+<h2 class="dk-article-heading" id="first-distinguish-failure-probability-from-failure-rate">First distinguish failure probability from failure rate</h2>
+<p>Reliability is often summarized by the survival function <code>R(t)</code>, the probability that an item survives past age <code>t</code> under the stated operating conditions. The cumulative distribution function <code>F(t) = 1 - R(t)</code> describes the probability that failure has occurred by that age. The <strong>hazard rate</strong> <code>h(t)</code> is different: it is the instantaneous failure tendency at age <code>t</code>, conditional on the item having survived to <code>t</code>.</p>
+<p>For a nonrepairable population, the hazard has a formal definition:</p>
+<pre><code>h(t) = f(t) / R(t)
+R(t) = 1 - F(t)
+</code></pre>
+<p>Here <code>f(t)</code> is the probability density of failure time. The hazard is measured in inverse time units, such as failures per operating hour, and should not be described simply as a percentage of the original population. A rising cumulative percentage of failed items does not show that the hazard itself is increasing. Confusing these measures can lead to poor maintenance decisions.</p>
+<p><strong>Illustrative exposure calculation:</strong> Suppose 900 devices are operating at the start of a 30-day observation window and three fail. A rough constant-exposure estimate is <code>3 / (900 × 30)</code>, or about <code>0.000111</code> failures per device-day. This overlooks the slight reduction in time at risk when the three devices fail and assumes the cohort is otherwise comparable. A production analysis would calculate actual device-days at risk, entry and exit times, operating conditions, and confidence intervals.</p>
+<p>For repairable assets, a machine may fail, be repaired and return to service. NIST distinguishes the appropriate <strong>repair rate or rate of occurrence of failures (ROCOF)</strong> from the lifetime hazard associated with a nonrepairable item. In maintenance datasets, researchers should not combine these two units of analysis without specifying whether repairs reset, partially reset, or leave an asset’s effective age unchanged.</p>
+<div id="source-slides"><figure class="dk-slide-frame" id="source-slide-1"><a aria-label="Open original slide 1 in new tab" href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide1000/slide-1.png" rel="noopener noreferrer" target="_blank"><img alt="Presentation slide 1 :  The Bathtub Curve: Failure Rates and Predictive Maintenance" class="dk-slide-image" decoding="async" height="563" loading="eager" sizes="(min-width:1000px) 360px, (min-width:590px) 48vw, 100vw" src="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide1000/slide-1.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide600/slide-1.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide700/slide-1.png 700w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide900/slide-1.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide1000/slide-1.png 1000w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide1200/slide-1.png 1200w" width="1000"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 1 of 17</figcaption></figure>
+<figure class="dk-slide-frame" id="source-slide-2"><a aria-label="Open original slide 2 in new tab" href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide1000/slide-2.png" rel="noopener noreferrer" target="_blank"><img alt="Presentation slide 2 :  The Bathtub Curve: Failure Rates and Predictive Maintenance" class="dk-slide-image" decoding="async" height="563" loading="lazy" sizes="(min-width:1000px) 360px, (min-width:590px) 48vw, 100vw" src="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide1000/slide-2.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide600/slide-2.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide700/slide-2.png 700w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide900/slide-2.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide1000/slide-2.png 1000w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide1200/slide-2.png 1200w" width="1000"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 2 of 17</figcaption></figure>
+<figure class="dk-slide-frame" id="source-slide-3"><a aria-label="Open original slide 3 in new tab" href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide1000/slide-3.png" rel="noopener noreferrer" target="_blank"><img alt="Presentation slide 3 :  The Bathtub Curve: Failure Rates and Predictive Maintenance" class="dk-slide-image" decoding="async" height="563" loading="lazy" sizes="(min-width:1000px) 360px, (min-width:590px) 48vw, 100vw" src="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide1000/slide-3.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide600/slide-3.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide700/slide-3.png 700w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide900/slide-3.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide1000/slide-3.png 1000w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide1200/slide-3.png 1200w" width="1000"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 3 of 17</figcaption></figure>
+</div><h2 class="dk-article-heading" id="understand-the-three-lifecycle-regions">Understand the three lifecycle regions</h2>
+<div aria-label="Scrollable comparison table" class="dk-table-wrap" role="region" tabindex="0"><table class="dk-table">
+<thead>
+<tr>
+<th>Lifecycle region</th>
+<th>Typical observed pattern</th>
+<th>Likely contributors</th>
+<th>Useful operational response</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Early failure</td>
+<td>Hazard declines with exposure</td>
+<td>Manufacturing defects, installation faults, weak components, commissioning issues</td>
+<td>Acceptance testing, root-cause fixes, supplier feedback</td>
+</tr>
+<tr>
+<td>Intrinsic or useful life</td>
+<td>Hazard approximately stable</td>
+<td>Random shocks, independent defects, environmental stress</td>
+<td>Condition monitoring, inspections, spare parts and response plans</td>
+</tr>
+<tr>
+<td>Wear-out</td>
+<td>Hazard rises with age or accumulated stress</td>
+<td>Fatigue, corrosion, bearing degradation, insulation aging</td>
+<td>Targeted replacement, overhaul, condition-based maintenance</td>
+</tr>
+</tbody>
+</table></div>
+<p>The table is a heuristic. Some electronics experience high failure rates early in their life, while some assets have multiple failure mechanisms with overlapping rates. Changes in the operating environment can affect the apparent hazard even when physical age remains unchanged. Many industrial systems have varied maintenance histories, upgrades and component replacements, so a seemingly smooth bathtub curve may conceal several distinct populations.</p>
+<p><strong>Early failure</strong> does not indicate that a product is inherently unreliable. A cluster of failures soon after commissioning may point to a correctable installation process, configuration mistake or supplier batch problem. When the cause is systematic, screening and engineering changes can reduce future incidents more effectively than increasing the frequency of preventive replacements.</p>
+<p><strong>Useful life</strong> is often the extended period during which failures appear irregular. Replacing items preventively at a set age may do little to prevent failures caused by random external disturbances. Monitoring, environmental controls and rapid incident response may be more cost-effective. An analyst should determine whether an apparently flat rate comes from a mix of different age groups rather than a genuinely constant-rate process.</p>
+<p><strong>Wear-out</strong> It arises when accumulated damage or aging significantly increases the likelihood of failure. Planned replacement, refurbishment, and condition monitoring can be useful at this stage. However, replacement may reintroduce early-life risk if the new part or installation process is defective. A sound program weighs the risk across the full lifecycle, not just the wear-out hazard it avoids.</p>
+<div><figure class="dk-slide-frame" id="source-slide-4"><a aria-label="Open original slide 4 in new tab" href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide1000/slide-4.png" rel="noopener noreferrer" target="_blank"><img alt="Presentation slide 4 :  The Bathtub Curve: Failure Rates and Predictive Maintenance" class="dk-slide-image" decoding="async" height="563" loading="lazy" sizes="(min-width:1000px) 360px, (min-width:590px) 48vw, 100vw" src="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide1000/slide-4.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide600/slide-4.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide700/slide-4.png 700w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide900/slide-4.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide1000/slide-4.png 1000w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide1200/slide-4.png 1200w" width="1000"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 4 of 17</figcaption></figure>
+<figure class="dk-slide-frame" id="source-slide-5"><a aria-label="Open original slide 5 in new tab" href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide1000/slide-5.png" rel="noopener noreferrer" target="_blank"><img alt="Presentation slide 5 :  The Bathtub Curve: Failure Rates and Predictive Maintenance" class="dk-slide-image" decoding="async" height="563" loading="lazy" sizes="(min-width:1000px) 360px, (min-width:590px) 48vw, 100vw" src="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide1000/slide-5.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide600/slide-5.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide700/slide-5.png 700w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide900/slide-5.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide1000/slide-5.png 1000w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide1200/slide-5.png 1200w" width="1000"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 5 of 17</figcaption></figure>
+</div><h2 class="dk-article-heading" id="connect-the-curve-to-statistical-lifetime-models">Connect the curve to statistical lifetime models</h2>
+<p>The Weibull distribution is commonly used because its shape parameter can represent decreasing, constant or increasing hazard. Using scale <code>eta</code> and shape <code>beta</code>, a two-parameter Weibull model has survival function <code>R(t) = exp[-(t/eta)^beta]</code> and hazard <code>h(t) = (beta/eta) (t/eta)^(beta-1)</code> for positive time. The <a href="https://www.itl.nist.gov/div898/handbook/apr/section1/apr162.htm">NIST Weibull chapter</a> gives its formal definitions.</p>
+<div aria-label="Scrollable comparison table" class="dk-table-wrap" role="region" tabindex="0"><table class="dk-table">
+<thead>
+<tr>
+<th>Shape parameter</th>
+<th>Hazard pattern</th>
+<th>Common interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>beta &lt; 1</code></td>
+<td>Decreasing</td>
+<td>Early-failure-like pattern</td>
+</tr>
+<tr>
+<td><code>beta = 1</code></td>
+<td>Constant</td>
+<td>Exponential lifetime model</td>
+</tr>
+<tr>
+<td><code>beta &gt; 1</code></td>
+<td>Increasing</td>
+<td>Wear-out-like pattern</td>
+</tr>
+</tbody>
+</table></div>
+<p>A <strong>single two-parameter Weibull distribution does not generate the complete bathtub shape</strong> because its hazard is either monotonic or constant. To represent a complete bathtub curve, analysts might combine failure modes, use a mixture model, or fit a more flexible hazard model. This distinction matters when someone claims that a Weibull fit “proves the bathtub curve.” A fit to a single mechanism or phase cannot automatically establish the entire lifecycle.</p>
+<p>Model choice should follow both statistics and physics. NIST's <a href="https://itl.nist.gov/div898/handbook/apr/section2/apr21.htm">guidance on life-distribution selection</a> Emphasizes plausible failure mechanisms and goodness-of-fit checks. Have subject-matter experts review assumptions about corrosion, heat cycles, vibration, and loading. A distribution with excellent in-sample fit may produce unreliable predictions when extrapolated beyond the observed ages.</p>
+<div><figure class="dk-slide-frame" id="source-slide-6"><a aria-label="Open original slide 6 in new tab" href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide1000/slide-6.png" rel="noopener noreferrer" target="_blank"><img alt="Presentation slide 6 :  The Bathtub Curve: Failure Rates and Predictive Maintenance" class="dk-slide-image" decoding="async" height="563" loading="lazy" sizes="(min-width:1000px) 360px, (min-width:590px) 48vw, 100vw" src="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide1000/slide-6.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide600/slide-6.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide700/slide-6.png 700w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide900/slide-6.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide1000/slide-6.png 1000w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide1200/slide-6.png 1200w" width="1000"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 6 of 17</figcaption></figure>
+<figure class="dk-slide-frame" id="source-slide-7"><a aria-label="Open original slide 7 in new tab" href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide1000/slide-7.png" rel="noopener noreferrer" target="_blank"><img alt="Presentation slide 7 :  The Bathtub Curve: Failure Rates and Predictive Maintenance" class="dk-slide-image" decoding="async" height="563" loading="lazy" sizes="(min-width:1000px) 360px, (min-width:590px) 48vw, 100vw" src="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide1000/slide-7.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide600/slide-7.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide700/slide-7.png 700w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide900/slide-7.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide1000/slide-7.png 1000w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide1200/slide-7.png 1200w" width="1000"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 7 of 17</figcaption></figure>
+</div><h2 class="dk-article-heading" id="build-an-asset-dataset-that-supports-the-question">Build an asset dataset that supports the question</h2>
+<p>A failure-event table alone is insufficient. Engineers also need the population that <strong>did not fail</strong> and its time at risk. Otherwise, the numerator is observable, but the denominator remains unknown. Asset start dates, total operating hours, duty cycle, operating environment, maintenance actions, and sensor calibration history should be documented using consistent identifiers.</p>
+<p>An illustrative minimal dataset can include:</p>
+<pre><code>asset_id | installation_date | observation_start | observation_end
+asset_type | site_id | operating_hours | duty_cycle | sensor_version
+failure_time | failure_mode | repair_time | replaced_component
+censored | maintenance_action | data_quality_flags
+</code></pre>
+<p>A unit still functioning when the study ends is <strong>right-censored</strong>, rather than a unit that has “never failed” over its entire lifetime. Units entering service late, being taken out of service, or having incomplete logs need careful treatment. Excluding equipment that remains operational biases failure estimates. Combining a newer machine type with an older design can also produce misleading patterns when their failure mechanisms differ.</p>
+<p>Normalize exposure using an appropriate clock. Calendar days may suit infrastructure that operates continuously, while running hours or cycles may better reflect intermittent machines. For a vehicle fleet, mileage, load, and climate may explain more than age alone. State the measurement policy clearly so model scores can be interpreted consistently.</p>
+<div><figure class="dk-slide-frame" id="source-slide-8"><a aria-label="Open original slide 8 in new tab" href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide1000/slide-8.png" rel="noopener noreferrer" target="_blank"><img alt="Presentation slide 8 :  The Bathtub Curve: Failure Rates and Predictive Maintenance" class="dk-slide-image" decoding="async" height="563" loading="lazy" sizes="(min-width:1000px) 360px, (min-width:590px) 48vw, 100vw" src="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide1000/slide-8.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide600/slide-8.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide700/slide-8.png 700w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide900/slide-8.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide1000/slide-8.png 1000w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide1200/slide-8.png 1200w" width="1000"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 8 of 17</figcaption></figure>
+<figure class="dk-slide-frame" id="source-slide-9"><a aria-label="Open original slide 9 in new tab" href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide1000/slide-9.png" rel="noopener noreferrer" target="_blank"><img alt="Presentation slide 9 :  The Bathtub Curve: Failure Rates and Predictive Maintenance" class="dk-slide-image" decoding="async" height="563" loading="lazy" sizes="(min-width:1000px) 360px, (min-width:590px) 48vw, 100vw" src="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide1000/slide-9.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide600/slide-9.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide700/slide-9.png 700w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide900/slide-9.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide1000/slide-9.png 1000w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide1200/slide-9.png 1200w" width="1000"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 9 of 17</figcaption></figure>
+</div><h2 class="dk-article-heading" id="use-the-bathtub-curve-to-choose-maintenance-policies">Use the bathtub curve to choose maintenance policies</h2>
+<p>A practical maintenance plan should start with the failure mode and its consequences, not the curve’s appearance. For an inexpensive, replaceable item that could cause serious downstream damage, scheduled replacement before the high-hazard period may be warranted. If a component’s failures occur mostly at random during its useful life, early replacement may raise costs without lowering risk. Safety-critical assets need case-specific engineering and regulatory review, not a generic threshold.</p>
+<p>A decision matrix can compare <strong>run to failure</strong>, planned inspections, age-based replacement, condition monitoring and redesign. Each approach carries costs related to downtime, repairs, spare inventory, interventions and false alarms. Reliability engineers should also consider inspection risks and disruptions caused by maintenance itself.</p>
+<p>For a pump fleet, an example policy might call for commissioning checks during the first 100 operating hours, vibration and temperature monitoring in normal operation, and targeted bearing replacement once degradation indicators exceed a calibrated threshold. The 100-hour figure is a hypothetical design placeholder, <strong>not</strong> a recommended industry interval. Actual thresholds depend on field data, manufacturer guidance and the specific failure physics.</p>
+<div><figure class="dk-slide-frame" id="source-slide-10"><a aria-label="Open original slide 10 in new tab" href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide1000/slide-10.png" rel="noopener noreferrer" target="_blank"><img alt="Presentation slide 10 :  The Bathtub Curve: Failure Rates and Predictive Maintenance" class="dk-slide-image" decoding="async" height="563" loading="lazy" sizes="(min-width:1000px) 360px, (min-width:590px) 48vw, 100vw" src="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide1000/slide-10.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide600/slide-10.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide700/slide-10.png 700w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide900/slide-10.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide1000/slide-10.png 1000w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide1200/slide-10.png 1200w" width="1000"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 10 of 17</figcaption></figure>
+<figure class="dk-slide-frame" id="source-slide-11"><a aria-label="Open original slide 11 in new tab" href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide1000/slide-11.png" rel="noopener noreferrer" target="_blank"><img alt="Presentation slide 11 :  The Bathtub Curve: Failure Rates and Predictive Maintenance" class="dk-slide-image" decoding="async" height="563" loading="lazy" sizes="(min-width:1000px) 360px, (min-width:590px) 48vw, 100vw" src="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide1000/slide-11.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide600/slide-11.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide700/slide-11.png 700w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide900/slide-11.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide1000/slide-11.png 1000w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide1200/slide-11.png 1200w" width="1000"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 11 of 17</figcaption></figure>
+</div><h2 class="dk-article-heading" id="where-machine-learning-adds-value">Where machine learning adds value</h2>
+<p>Machine learning can detect unusual sensor behavior, prioritize assets for inspection, predict near-term failure risk, and uncover patterns across duty cycles. Its inputs must reflect what is available. <strong>information at prediction time</strong>. Future repair notes, post-failure temperature peaks and retrospectively assigned failure codes must not leak into the model's training features.</p>
+<p>A useful pipeline separates several problems:</p>
+<pre><code>Asset registry + time-at-risk ledger
+             |
+  Events, repairs, sensors, operating context
+             |
+      Time-aligned feature generation
+             |
+   Baseline reliability model + ML candidate
+             |
+     Calibrated risk / uncertainty output
+             |
+    Maintenance recommendation policy
+             |
+  Engineer approval + work order + outcome log
+</code></pre>
+<p>A sensor anomaly does not necessarily mean failure is imminent. The model should state the time horizon, its confidence, the relevant conditions and a traceable account of the evidence behind the alert. An operations policy can then determine whether to inspect the equipment, monitor it more closely or replace it. Automatically stopping industrial equipment based on an unverified model score may create more risk than it prevents.</p>
+<p>Data leakage is particularly easy when equipment histories are recorded after an incident. Split training and evaluation by <strong>time and asset groups</strong> as warranted. Randomly placing sensor windows from the same failure event in both training and test sets during cross-validation can produce a misleadingly high score. Try a simple age-and-exposure baseline before adopting a complex neural model.</p>
+<div><figure class="dk-slide-frame" id="source-slide-12"><a aria-label="Open original slide 12 in new tab" href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide1000/slide-12.png" rel="noopener noreferrer" target="_blank"><img alt="Presentation slide 12 :  The Bathtub Curve: Failure Rates and Predictive Maintenance" class="dk-slide-image" decoding="async" height="563" loading="lazy" sizes="(min-width:1000px) 360px, (min-width:590px) 48vw, 100vw" src="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide1000/slide-12.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide600/slide-12.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide700/slide-12.png 700w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide900/slide-12.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide1000/slide-12.png 1000w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide1200/slide-12.png 1200w" width="1000"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 12 of 17</figcaption></figure>
+<figure class="dk-slide-frame" id="source-slide-13"><a aria-label="Open original slide 13 in new tab" href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide1000/slide-13.png" rel="noopener noreferrer" target="_blank"><img alt="Presentation slide 13 :  The Bathtub Curve: Failure Rates and Predictive Maintenance" class="dk-slide-image" decoding="async" height="563" loading="lazy" sizes="(min-width:1000px) 360px, (min-width:590px) 48vw, 100vw" src="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide1000/slide-13.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide600/slide-13.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide700/slide-13.png 700w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide900/slide-13.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide1000/slide-13.png 1000w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide1200/slide-13.png 1200w" width="1000"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 13 of 17</figcaption></figure>
+</div><h2 class="dk-article-heading" id="evaluate-maintenance-decisions-rather-than-model-scores-alone">Evaluate maintenance decisions rather than model scores alone</h2>
+<p>Precision and recall are important, but they alone cannot guide operational decisions. A model might achieve high recall by flagging every asset, overwhelming technicians and eroding trust. Track how far in advance failures are predicted, the calibrated probability of failure within a defined time horizon, critical failures missed, unnecessary work orders, downtime, and intervention costs.</p>
+<div aria-label="Scrollable comparison table" class="dk-table-wrap" role="region" tabindex="0"><table class="dk-table">
+<thead>
+<tr>
+<th>Metric</th>
+<th>What it tells the operations team</th>
+<th>Important caveat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Failure recall at horizon</td>
+<td>Fraction of relevant future failures warned in advance</td>
+<td>Must define asset eligibility and warning window</td>
+</tr>
+<tr>
+<td>Precision of work-order alerts</td>
+<td>Fraction of alerts tied to a verified actionable issue</td>
+<td>Label quality and inspections affect the denominator</td>
+</tr>
+<tr>
+<td>Warning lead time</td>
+<td>Time available between useful warning and actual event</td>
+<td>Early warnings can be too vague to act on</td>
+</tr>
+<tr>
+<td>Calibration</td>
+<td>Whether predicted risk aligns with observed outcomes</td>
+<td>Needs enough events and appropriate censoring methods</td>
+</tr>
+<tr>
+<td>Avoided downtime</td>
+<td>Operational value of successfully timed interventions</td>
+<td>Requires a credible counterfactual</td>
+</tr>
+<tr>
+<td>Cost per useful intervention</td>
+<td>Monitoring and labor cost per warranted action</td>
+<td>Include false positives and sensor upkeep</td>
+</tr>
+</tbody>
+</table></div>
+<p>To assess business value, compare comparable assets over a period with consistent maintenance policies, or conduct a carefully planned controlled rollout. When equipment is replaced before it fails, the observed outcome does not reflect its untreated failure risk. This intervention bias can undermine simplistic before-and-after conclusions. Keep a complete record of maintenance decisions and the triggers behind them.</p>
+<div><figure class="dk-slide-frame" id="source-slide-14"><a aria-label="Open original slide 14 in new tab" href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide1000/slide-14.png" rel="noopener noreferrer" target="_blank"><img alt="Presentation slide 14 :  The Bathtub Curve: Failure Rates and Predictive Maintenance" class="dk-slide-image" decoding="async" height="563" loading="lazy" sizes="(min-width:1000px) 360px, (min-width:590px) 48vw, 100vw" src="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide1000/slide-14.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide600/slide-14.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide700/slide-14.png 700w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide900/slide-14.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide1000/slide-14.png 1000w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide1200/slide-14.png 1200w" width="1000"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 14 of 17</figcaption></figure>
+<figure class="dk-slide-frame" id="source-slide-15"><a aria-label="Open original slide 15 in new tab" href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide1000/slide-15.png" rel="noopener noreferrer" target="_blank"><img alt="Presentation slide 15 :  The Bathtub Curve: Failure Rates and Predictive Maintenance" class="dk-slide-image" decoding="async" height="563" loading="lazy" sizes="(min-width:1000px) 360px, (min-width:590px) 48vw, 100vw" src="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide1000/slide-15.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide600/slide-15.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide700/slide-15.png 700w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide900/slide-15.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide1000/slide-15.png 1000w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide1200/slide-15.png 1200w" width="1000"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 15 of 17</figcaption></figure>
+</div><h2 class="dk-article-heading" id="common-mistakes-and-responsible-conclusions">Common mistakes and responsible conclusions</h2>
+<p>Frequent mistakes include fitting a curve without exposure denominators, describing cumulative failure percentages as a hazard, disregarding censored units, combining repairable and nonrepairable events, and assuming all assets should be replaced on a set schedule. Another pitfall is presenting a model’s risk score as a diagnosis of the underlying defect. Maintenance engineers need evidence of the failure mechanism, not merely a statistical association.</p>
+<p>The bathtub curve is most useful as a <strong>question generator</strong>Do early failures cluster by supplier or installation team? Are failures during useful life caused by random stress? Is wear-out linked to operating hours or material degradation? Should we intervene at commissioning, during routine monitoring, or close to the expected end of life? The best approach often combines engineering investigation, statistical modeling, and a controlled maintenance policy.</p>
+<h2 class="dk-article-heading" id="frequently-asked-questions">Frequently asked questions</h2>
+<h3 class="dk-card-title" id="do-all-products-follow-a-bathtub-shaped-failure-rate">Do all products follow a bathtub-shaped failure rate?</h3>
+<p>No. It is a common conceptual pattern for certain equipment populations, but individual products and failure modes may exhibit decreasing, constant, increasing, or irregular hazards. Validate it against observed data.</p>
+<h3 class="dk-card-title" id="is-a-weibull-distribution-the-same-thing-as-a-bathtub-curve">Is a Weibull distribution the same thing as a bathtub curve?</h3>
+<p>No. A two-parameter Weibull model has a monotonic or constant hazard, depending on its shape parameter. A full bathtub-shaped hazard may require multiple failure modes or a different model.</p>
+<h3 class="dk-card-title" id="what-is-the-difference-between-failure-probability-and-hazard">What is the difference between failure probability and hazard?</h3>
+<p>Cumulative failure probability is the chance of failure by a specified age. Hazard is the instantaneous failure rate at that age, conditional on having survived until then.</p>
+<h3 class="dk-card-title" id="can-predictive-ai-determine-when-equipment-must-be-replaced">Can predictive AI determine when equipment must be replaced?</h3>
+<p>It can inform risk estimates, but decisions also depend on physical evidence, costs, safety limits, inspection capacity, and human engineering judgment. Validate the prediction horizon and model calibration.</p>
+<h3 class="dk-card-title" id="what-data-matters-most-when-estimating-failure-rates">What data matters most when estimating failure rates?</h3>
+<p>Failure events, the population at risk, consistent exposure durations, censoring status, asset histories, operating conditions, and repair records are essential. Failure logs that exclude surviving assets cannot reliably establish rates.</p>
+<h2 class="dk-article-heading" id="further-reading">Further reading</h2>
+<ul>
+<li><a href="https://www.itl.nist.gov/div898/handbook/apr/section1/apr124.htm">NIST/SEMATECH Engineering Statistics Handbook: Bathtub curve</a></li>
+<li><a href="https://www.itl.nist.gov/div898/handbook/apr/section1/apr162.htm">NIST/SEMATECH Weibull distribution and failure-rate formula</a></li>
+<li><a href="https://itl.nist.gov/div898/handbook/apr/section2/apr21.htm">NIST guidance for choosing a lifetime distribution</a></li>
+</ul>
+
+
+<div><figure class="dk-slide-frame" id="source-slide-16"><a aria-label="Open original slide 16 in new tab" href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide1000/slide-16.png" rel="noopener noreferrer" target="_blank"><img alt="Presentation slide 16 :  The Bathtub Curve: Failure Rates and Predictive Maintenance" class="dk-slide-image" decoding="async" height="563" loading="lazy" sizes="(min-width:1000px) 360px, (min-width:590px) 48vw, 100vw" src="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide1000/slide-16.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide600/slide-16.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide700/slide-16.png 700w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide900/slide-16.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide1000/slide-16.png 1000w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide1200/slide-16.png 1200w" width="1000"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 16 of 17</figcaption></figure>
+<figure class="dk-slide-frame" id="source-slide-17"><a aria-label="Open original slide 17 in new tab" href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide1000/slide-17.png" rel="noopener noreferrer" target="_blank"><img alt="Presentation slide 17 :  The Bathtub Curve: Failure Rates and Predictive Maintenance" class="dk-slide-image" decoding="async" height="563" loading="lazy" sizes="(min-width:1000px) 360px, (min-width:590px) 48vw, 100vw" src="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide1000/slide-17.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide600/slide-17.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide700/slide-17.png 700w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide900/slide-17.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide1000/slide-17.png 1000w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bathtub-curve/images/Slide1200/slide-17.png 1200w" width="1000"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 17 of 17</figcaption></figure></div>
+</div></article><aside aria-label="On this page" class="dk-toc"><div class="dk-toc-card"><h2 class="dk-toc-title">On this page</h2><ul class="dk-toc-list"><li><a class="dk-toc-link" href="#first-distinguish-failure-probability-from-failure-rate">First distinguish failure probability from failure rate</a></li><li><a class="dk-toc-link" href="#understand-the-three-lifecycle-regions">Understand the three lifecycle regions</a></li><li><a class="dk-toc-link" href="#connect-the-curve-to-statistical-lifetime-models">Connect the curve to statistical lifetime models</a></li><li><a class="dk-toc-link" href="#build-an-asset-dataset-that-supports-the-question">Build an asset dataset that supports the question</a></li><li><a class="dk-toc-link" href="#use-the-bathtub-curve-to-choose-maintenance-policies">Use the bathtub curve to choose maintenance policies</a></li><li><a class="dk-toc-link" href="#where-machine-learning-adds-value">Where machine learning adds value</a></li><li><a class="dk-toc-link" href="#evaluate-maintenance-decisions-rather-than-model-scores-alone">Evaluate maintenance decisions rather than model scores alone</a></li><li><a class="dk-toc-link" href="#common-mistakes-and-responsible-conclusions">Common mistakes and responsible conclusions</a></li><li><a class="dk-toc-link" href="#frequently-asked-questions">Frequently asked questions</a></li><li><a class="dk-toc-link" href="#further-reading">Further reading</a></li><li><a class="dk-toc-link" href="#source-slides">Presentation slides</a></li></ul></div></aside></div></main><footer class="bg-gray-800 text-gray-300">
+<div class="container mx-auto px-6 py-12 lg:px-8">
+<div class="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
+<div>
+<h5 class="text-lg font-semibold text-white mb-4">Company</h5>
+<ul class="space-y-2">
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/about-dataknobs/">About Us</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/value-proposition/">Value Proposition</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/use-cases/">Use Cases Built</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/">Products and Capabilities</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-products/stocks-ai-assistant/">Stocks AI Assistant</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/about-dataknobs/leadership/">Founder</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/dataknobs-engagement-model.html">Dataknobs Engagement Model</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/blog/">Blog</a></li>
+</ul>
+</div>
+<div>
+<h5 class="text-lg font-semibold text-white mb-4">Products</h5>
+<ul class="space-y-2">
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/kreate/">Kreate</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/kontrols/">Kontrols</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/knobs/">Knobs</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/knobs/EKIP/">Knobs Platform</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-products/designing-knobs-for-data-products.html">Data Product Knobs</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/dataknobs-for-cxo.html">Data Product for CxO</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-products/how-dataknobs-build-data-products.html">How DataKnobs Build Data Products</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/use-cases/">Case Studies</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://stocks-agent.dataknobs.com/">Stocks AI Agent for trading</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/knobs/examples-reference/">Knobs Example</a></li>
+</ul>
+</div>
+<div>
+<h5 class="text-lg font-semibold text-white mb-4">Slides Tutorials</h5>
+<ul class="space-y-2">
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/generative-ai-101-slides.html">GenAI Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/ai-assistants/tutorials.html">AI Assistant AI Tutorial</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/agent-ai/tutorials.html">Agent AI Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/agentic-ai/agent-engineering-guide.html">Agent AI Engineering Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/agentic-ai/">Agentic AI Course</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/vector-database/">Vector DB Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/10-llms/">LLM Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-products/">Data Product Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-products/guide.html">Data Product Guide</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-products/tutorial.html">Data Product Tutorial</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/10-llms/rag/">RAG Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/52-toon-tutorial/toon-slides.html">Toon Slides and Tutorial</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/10-llms/llm-models/">LLM Models List </a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/8-tpu-gpu/google-tpus-vs-nvidia-amd-gpus.html">GPU vs TPU</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/pdf-slides/anthropic-models/">Anthropic models</a></li>
+</ul>
+</div>
+<div>
+<h5 class="text-lg font-semibold text-white mb-4">Contact Us</h5>
+<div class="space-y-2">
+<p>Redmond<br/>WA, USA</p>
+<p>
+<a class="hover:text-white hover:underline transition-colors duration-200" href="mailto:contact@dataknobs.com">contact@dataknobs.com</a>
+</p>
+<p>
+<a class="hover:text-white hover:underline transition-colors duration-200" href="tel:+14253411222">+1 (425) 341-1222</a>
+</p>
+<p>
+</p>
+<p>
+</p>
+</div>
+<ul class="space-y-2">
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/cto/">GenAI for CTO and IT</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/chief-compliance-officer/">GenAI for Compliance Officer</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/vector-database/embeddings/embeddings-tutorial.html">Embeddings Tutorial</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-governance/data-quality-tutorial.html">Data Quality Tutorial</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-governance/data-lineage-tutorial.html">Data Lineage Tutorial</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/ai-twin/ai-twin-for-industrial-systems.html">AI Twin for Industrial Systems</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/use-cases/predictive-maintenance/predictive-maintenance-with-ai-for-cnc-machines.html">AI Predictive Maintenance -Dataknobs</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/agent-ai/use-cases/agent-ai-use-cases-for-real-impact.html">Agent AI Use Cases For Real Impact</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/agent-ai/agent-engineering-exec-deck.html">Agent Engineering Exec Deck</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/agent-ai/agent-engineering-guide.html">Agent Engineering Guide</a></li>
+</ul>
+</div>
+</div>
+<div class="mt-12 border-t border-gray-700 pt-8 flex flex-col items-center justify-between sm:flex-row">
+<p class="text-sm text-gray-400">© 2025 Dataknobs, Inc. All rights reserved.</p>
+<div class="flex space-x-4 mt-4 sm:mt-0">
+<a class="text-gray-400 hover:text-white transition-colors duration-200" href="https://www.facebook.com/dataknobs/">
+<span class="sr-only">Facebook</span>
+<svg aria-hidden="true" class="h-6 w-6" fill="currentColor" viewbox="0 0 24 24">
+<path clip-rule="evenodd" d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.772-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z" fill-rule="evenodd"></path>
+</svg>
+</a>
+<a class="text-gray-400 hover:text-white transition-colors duration-200" href="https://www.twitter.com/dataknobs/">
+<span class="sr-only">Twitter</span>
+<svg aria-hidden="true" class="h-6 w-6" fill="currentColor" viewbox="0 0 24 24">
+<path d="M8.29 20.251c7.547 0 11.675-6.253 11.675-11.675 0-.178 0-.355-.012-.53A8.348 8.348 0 0022 5.92a8.19 8.19 0 01-2.357.646 4.118 4.118 0 001.804-2.27 8.224 8.224 0 01-2.605.996 4.107 4.107 0 00-6.993 3.743 11.65 11.65 0 01-8.457-4.287 4.106 4.106 0 001.27 5.477A4.072 4.072 0 012.8 9.713v.052a4.105 4.105 0 003.292 4.022 4.095 4.095 0 01-1.853.07 4.108 4.108 0 003.834 2.85A8.233 8.233 0 012 18.407a11.616 11.616 0 006.29 1.84"></path>
+</svg>
+</a>
+<a class="text-gray-400 hover:text-white transition-colors duration-200" href="https://www.linkedin.com/company/dataknobs/">
+<span class="sr-only">LinkedIn</span>
+<svg aria-hidden="true" class="h-6 w-6" fill="currentColor" viewbox="0 0 24 24">
+<path clip-rule="evenodd" d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.783-1.75-1.75s.784-1.75 1.75-1.75 1.75.783 1.75 1.75-.784 1.75-1.75 1.75zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" fill-rule="evenodd"></path>
+</svg>
+</a>
+</div>
+</div>
+</div>
+</footer><script>(()=>{const b=document.getElementById('dk-menu-button'),n=document.getElementById('dk-mobile-nav');b.addEventListener('click',()=>{const open=n.classList.toggle('is-open');b.setAttribute('aria-expanded',String(open));});})();</script></body></html>

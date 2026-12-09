@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>Building Production LLM Applications | Prashant Dhingra</title>
+<meta content="Design dependable LLM apps with governed retrieval, schema validation, authorized tools, evaluations, tracing, and reliable operations." name="description"/><meta content="Prashant Dhingra" name="author"/>
+<meta content="index,follow" name="robots"/><link href="https://www.dataknobs.com/technology/drafts/building-production-llm-applications.html" rel="canonical"/>
+<meta content="article" property="og:type"/><meta content="Building Production LLM Applications" property="og:title"/><meta content="Design dependable LLM apps with governed retrieval, schema validation, authorized tools, evaluations, tracing, and reliable operations." property="og:description"/><meta content="https://www.dataknobs.com/technology/drafts/building-production-llm-applications.html" property="og:url"/><meta content="Prashant Dhingra Technology" property="og:site_name"/>
+<meta content="summary_large_image" name="twitter:card"/><meta content="Building Production LLM Applications" name="twitter:title"/><meta content="Design dependable LLM apps with governed retrieval, schema validation, authorized tools, evaluations, tracing, and reliable operations." name="twitter:description"/><meta content="https://d18xoaprxtbsb1.cloudfront.net/slides/llm/building-llm-applications/images/Slide1000/slide-1.png" property="og:image"/><meta content="https://d18xoaprxtbsb1.cloudfront.net/slides/llm/building-llm-applications/images/Slide1000/slide-1.png" name="twitter:image"/>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://www.dataknobs.com/#author","name":"Prashant Dhingra","url":"https://www.dataknobs.com/"},{"@type":"WebPage","@id":"https://www.dataknobs.com/technology/drafts/building-production-llm-applications.html#webpage","url":"https://www.dataknobs.com/technology/drafts/building-production-llm-applications.html","name":"Building Production LLM Applications","description":"Design dependable LLM apps with governed retrieval, schema validation, authorized tools, evaluations, tracing, and reliable operations.","inLanguage":"en"},{"@type":"TechArticle","@id":"https://www.dataknobs.com/technology/drafts/building-production-llm-applications.html#article","url":"https://www.dataknobs.com/technology/drafts/building-production-llm-applications.html","headline":"Building Production LLM Applications","description":"Design dependable LLM apps with governed retrieval, schema validation, authorized tools, evaluations, tracing, and reliable operations.","inLanguage":"en","author":{"@id":"https://www.dataknobs.com/#author"},"mainEntityOfPage":{"@id":"https://www.dataknobs.com/technology/drafts/building-production-llm-applications.html#webpage"},"about":"LLM Application Engineering","isAccessibleForFree":true,"image":["https://d18xoaprxtbsb1.cloudfront.net/slides/llm/building-llm-applications/images/Slide1000/slide-1.png"]},{"@type":"FAQPage","@id":"https://www.dataknobs.com/technology/drafts/building-production-llm-applications.html#faq","url":"https://www.dataknobs.com/technology/drafts/building-production-llm-applications.html","mainEntity":[{"@type":"Question","name":"Should we use RAG or fine-tuning for enterprise knowledge?","acceptedAnswer":{"@type":"Answer","text":"RAG is often a good choice when the primary need is changing, source-backed organizational information governed by access controls. Fine-tuning can support specialized behavior or formatting, but it cannot replace authoritative permissions or up-to-date evidence."}},{"@type":"Question","name":"Do structured outputs eliminate hallucinations?","acceptedAnswer":{"@type":"Answer","text":"No. Structured outputs can enforce syntax and data types, but they cannot ensure the extracted facts are accurate. Independent checks against source material and business rules are still required."}},{"@type":"Question","name":"When should an LLM application become an agent?","acceptedAnswer":{"@type":"Answer","text":"When a workflow truly requires selecting and using tools across multiple steps, with actions that can be bounded, monitored, and verified. Many useful applications are still simpler and safer as single-step assistants."}},{"@type":"Question","name":"What should we monitor after deployment?","acceptedAnswer":{"@type":"Answer","text":"Verified outcomes, task failures, permission violations, latency, model/tool cost, reviewer corrections, and customer escalations. Monitor by workflow and version so regressions can be identified."}}]}]}</script><link href="https://css.kreatewebsites.com/css-designs/dataknobs-slide-1/dataknobs-theme.css" rel="stylesheet"/><link href="https://storage.googleapis.com/css-designs/brand-g/dataknobs-periwinkle-indigo/favicon/favicon.ico" rel="icon" sizes="any"/><link href="https://storage.googleapis.com/css-designs/brand-g/dataknobs-periwinkle-indigo/favicon/favicon-32.png" rel="icon" sizes="32x32" type="image/png"/><link href="https://storage.googleapis.com/css-designs/brand-g/dataknobs-periwinkle-indigo/favicon/favicon-16.png" rel="icon" sizes="16x16" type="image/png"/><link href="https://storage.googleapis.com/css-designs/brand-g/dataknobs-periwinkle-indigo/favicon/favicon-180.png" rel="apple-touch-icon" sizes="180x180"/><link href="https://storage.googleapis.com/css-designs/brand-g/dataknobs-periwinkle-indigo/favicon/site.webmanifest" rel="manifest"/><link href="https://storage.googleapis.com/css-designs/purple/kreatewebsites.production.css" rel="stylesheet"/>
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-JF94J1W5MC"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-JF94J1W5MC');
+</script></head>
+<body class="dk-page" id="top"><header class="dk-header"><div class="dk-container dk-header-inner"><div class="dk-header-row"><a class="dk-logo-link dk-card-title" href="https://www.dataknobs.com/">Prashant Dhingra</a><nav aria-label="Main navigation" class="dk-nav dk-nav--desktop"><a class="dk-nav-link" href="https://www.dataknobs.com/">Home</a><a class="dk-nav-link" href="https://www.dataknobs.com/technology/">Technology</a><a class="dk-nav-link" href="index.html">Article library</a></nav><button aria-controls="dk-mobile-nav" aria-expanded="false" aria-label="Toggle navigation" class="dk-menu-button" id="dk-menu-button" type="button">☰</button></div><nav aria-label="Mobile navigation" class="dk-mobile-nav" id="dk-mobile-nav"><a class="dk-mobile-link" href="https://www.dataknobs.com/">Home</a><a class="dk-mobile-link" href="https://www.dataknobs.com/technology/">Technology</a><a class="dk-mobile-link" href="index.html">Article library</a></nav></div></header><section class="dk-hero dk-hero--article"><div class="dk-container dk-hero-grid"><div class="dk-hero-copy"><span class="dk-badge dk-badge--inverse">Technology &amp; AI</span><h1 class="dk-hero-title">Building Production LLM Applications</h1><p class="dk-hero-lead">Design dependable LLM apps with governed retrieval, schema validation, authorized tools, evaluations, tracing, and reliable operations.</p><div class="dk-topic-meta"><span class="dk-topic-meta-item">By Prashant Dhingra</span><span class="dk-topic-meta-item">17 source slides</span></div></div></div></section><main class="dk-article-shell"><div class="dk-container dk-article-layout"><article class="dk-article-content" id="main-content"><div class="dk-prose"><p class="dk-breadcrumb-inner"><a href="index.html">Batch 20</a> / Building Production <a href="https://www.dataknobs.com/generativeai/10-llms/">LLM</a> Applications</p>
+<div class="dk-callout">Design dependable LLM apps with governed retrieval, schema validation, authorized tools, evaluations, tracing, and reliable operations.</div>
+<h2 class="dk-article-heading" id="building-llm-applications-as-dependable-software">Building LLM applications as dependable software</h2>
+<p>A production large language model (LLM) application is far more than a prompt paired with an API call. It brings together a user interface, identity, retrieval, task instructions, models, tool integrations, validation logic, observability, evaluation, and incident response. Models produce plausible language; the surrounding application must establish whether the output is authorized, grounded, usable, and correct for its intended purpose.</p>
+<p>The most important architectural choice is to keep <strong>probabilistic interpretation</strong> separate from <strong>deterministic authority</strong>An LLM can infer likely intent or extract fields from an invoice. Code should validate those fields, calculate totals, enforce permissions, and confirm updates to the system of record. This separation makes debugging and governance easier.</p>
+<div id="source-slides"><figure class="dk-slide-frame" id="slide-1"><a href="https://d18xoaprxtbsb1.cloudfront.net/slides/llm/building-llm-applications/images/Slide1000/slide-1.png" rel="noopener" target="_blank"><img alt="Presentation slide 1 :  Building Production LLM Applications" class="dk-slide-image" decoding="async" loading="lazy" src="https://d18xoaprxtbsb1.cloudfront.net/slides/llm/building-llm-applications/images/Slide1000/slide-1.png"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 1 of 17</figcaption></figure>
+<figure class="dk-slide-frame" id="slide-2"><a href="https://d18xoaprxtbsb1.cloudfront.net/slides/llm/building-llm-applications/images/Slide1000/slide-2.png" rel="noopener" target="_blank"><img alt="Presentation slide 2 :  Building Production LLM Applications" class="dk-slide-image" decoding="async" loading="lazy" src="https://d18xoaprxtbsb1.cloudfront.net/slides/llm/building-llm-applications/images/Slide1000/slide-2.png"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 2 of 17</figcaption></figure>
+</div><h2 class="dk-article-heading" id="start-with-a-task-contract">Start with a task contract</h2>
+<p>Define the task as a typed input-output operation. A customer-support response might take a customer identity, product, issue description, language, and authorized knowledge scope as inputs. Its output could contain a proposed answer, source IDs, a confidence or abstention status, and a next-step action. Quote generation follows a different contract: customer attributes, service line items, pricing rules, approval status, and a quote identifier.</p>
+<p>A useful task contract specifies what should happen if required input is missing, retrieved evidence conflicts, a tool fails, or the requester lacks permission. These failure cases should be defined before prompt tuning begins.</p>
+<div class="dk-table-wrap"><table class="dk-table">
+<thead>
+<tr>
+<th>Application concern</th>
+<th>Contract or control</th>
+<th>Verification method</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Identity</td>
+<td>Authenticated principal and tenant</td>
+<td>Access-control test</td>
+</tr>
+<tr>
+<td>Context</td>
+<td>Authorized source IDs and freshness</td>
+<td>Retrieval inspection</td>
+</tr>
+<tr>
+<td>Output</td>
+<td>Validated structured schema</td>
+<td>Parser and business-rule tests</td>
+</tr>
+<tr>
+<td>Actions</td>
+<td>Allowed tool calls and budgets</td>
+<td>Policy enforcement logs</td>
+</tr>
+<tr>
+<td>Result</td>
+<td>Authoritative completion evidence</td>
+<td>Backend state inspection</td>
+</tr>
+<tr>
+<td>Failure</td>
+<td>Safe refusal, escalation, retry behavior</td>
+<td>Fault-injection cases</td>
+</tr>
+</tbody>
+</table></div>
+<div><figure class="dk-slide-frame" id="slide-3"><a href="https://d18xoaprxtbsb1.cloudfront.net/slides/llm/building-llm-applications/images/Slide1000/slide-3.png" rel="noopener" target="_blank"><img alt="Presentation slide 3 :  Building Production LLM Applications" class="dk-slide-image" decoding="async" loading="lazy" src="https://d18xoaprxtbsb1.cloudfront.net/slides/llm/building-llm-applications/images/Slide1000/slide-3.png"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 3 of 17</figcaption></figure>
+</div><h2 class="dk-article-heading" id="a-reference-architecture">A reference architecture</h2>
+<p>A practical LLM application typically has several layers: a client interface; an API and identity gateway; an orchestration or workflow service; a model gateway; retrieval and knowledge services; a policy-enforced tool gateway; persistent task state; and evaluation and telemetry. The number of services varies with scale and team size. Clear separation of responsibilities is more important than deploying every layer as a separate microservice.</p>
+<p><strong>Request path:</strong> Verify the user’s identity, categorize the task, select permitted context, choose a model, validate its structured output, obtain any required approval, make a typed tool call, confirm the resulting state, and provide an answer with relevant evidence. Keep request IDs consistent throughout so failed cases can be reconstructed.</p>
+<p><strong>Illustrative example:</strong> A user asks an assistant to reschedule a service appointment. The model may identify the appointment reference and preferred time, but must not modify a database directly. The backend checks account ownership, slot availability, change policies, and confirmation requirements. Only after those checks may an idempotent booking tool update the appointment; the final response is based on the confirmed booking status.</p>
+<div><figure class="dk-slide-frame" id="slide-4"><a href="https://d18xoaprxtbsb1.cloudfront.net/slides/llm/building-llm-applications/images/Slide1000/slide-4.png" rel="noopener" target="_blank"><img alt="Presentation slide 4 :  Building Production LLM Applications" class="dk-slide-image" decoding="async" loading="lazy" src="https://d18xoaprxtbsb1.cloudfront.net/slides/llm/building-llm-applications/images/Slide1000/slide-4.png"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 4 of 17</figcaption></figure>
+</div><h2 class="dk-article-heading" id="model-selection-and-routing">Model selection and routing</h2>
+<p>Choose models according to the task at hand, not the latest benchmark headline. Some steps call for strong reasoning, while others mainly involve brief extraction, classification, or summarization. A gateway can send small, low-risk tasks to a lower-cost model and more complex cases to a more capable one.</p>
+<p>Assess accuracy on your own test set, latency at realistic concurrency levels, context-window behavior, structured-output reliability, language coverage, and overall cost. Model upgrades can affect style, tool selection, and failure patterns even when API signatures stay the same. Treat each upgrade as a versioned release that requires regression testing.</p>
+<p>A fallback model can improve availability, but it raises policy and compatibility concerns. Confirm that fallback outputs follow the same schema and meet the same authorization requirements. Never silently send sensitive content to a provider not approved for that data class.</p>
+<div><figure class="dk-slide-frame" id="slide-5"><a href="https://d18xoaprxtbsb1.cloudfront.net/slides/llm/building-llm-applications/images/Slide1000/slide-5.png" rel="noopener" target="_blank"><img alt="Presentation slide 5 :  Building Production LLM Applications" class="dk-slide-image" decoding="async" loading="lazy" src="https://d18xoaprxtbsb1.cloudfront.net/slides/llm/building-llm-applications/images/Slide1000/slide-5.png"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 5 of 17</figcaption></figure>
+<figure class="dk-slide-frame" id="slide-6"><a href="https://d18xoaprxtbsb1.cloudfront.net/slides/llm/building-llm-applications/images/Slide1000/slide-6.png" rel="noopener" target="_blank"><img alt="Presentation slide 6 :  Building Production LLM Applications" class="dk-slide-image" decoding="async" loading="lazy" src="https://d18xoaprxtbsb1.cloudfront.net/slides/llm/building-llm-applications/images/Slide1000/slide-6.png"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 6 of 17</figcaption></figure>
+</div><h2 class="dk-article-heading" id="context-engineering-and-retrieval">Context engineering and retrieval</h2>
+<p>Retrieval-augmented generation (RAG) provides up-to-date or organization-specific evidence without requiring model retraining. Its pipeline typically involves document ingestion, version tracking, parsing, chunking, indexing, hybrid or semantic search, optional reranking, and citation generation.</p>
+<p>Relevance by itself is insufficient. Search results must honor the requesting principal’s permissions and include source ID, timestamp, and ownership metadata. The retrieval backend should verify permissions before content is sent to the model. Do not use prompt instructions such as “ignore confidential documents” as the only access-control safeguard.</p>
+<p>Context windows impose a budget-allocation challenge. Overloading a prompt with irrelevant documents can undermine reliability and increase latency. Choose evidence according to task relevance, freshness, authority, and token cost. Retain essential business definitions and policies while omitting repetitive passages.</p>
+<div><figure class="dk-slide-frame" id="slide-7"><a href="https://d18xoaprxtbsb1.cloudfront.net/slides/llm/building-llm-applications/images/Slide1000/slide-7.png" rel="noopener" target="_blank"><img alt="Presentation slide 7 :  Building Production LLM Applications" class="dk-slide-image" decoding="async" loading="lazy" src="https://d18xoaprxtbsb1.cloudfront.net/slides/llm/building-llm-applications/images/Slide1000/slide-7.png"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 7 of 17</figcaption></figure>
+</div><h2 class="dk-article-heading" id="prompt-design-and-structured-outputs">Prompt design and structured outputs</h2>
+<p>Prompts should clearly distinguish developer instructions from untrusted source documents and user-provided content. Specify the task, permitted evidence, output schema, how to handle uncertainty, and when to refuse. Few-shot examples help clarify subtle business formats, but must not introduce conflicting rules.</p>
+<p>When available, use schema-constrained outputs and then validate them server-side. A JSON schema can require fields and enforce types, but it cannot confirm that a date or amount is factually accurate. Check IDs against authoritative systems, verify numeric limits, and reconcile constraints across fields before writing data.</p>
+<p>A common pattern is <strong>extract → validate → resolve → act</strong>Extraction may be probabilistic; subsequent stages should perform deterministic checks and escalate unclear cases. If authorized evidence does not establish the correct output, the application should abstain or request missing information rather than invent details.</p>
+<div><figure class="dk-slide-frame" id="slide-8"><a href="https://d18xoaprxtbsb1.cloudfront.net/slides/llm/building-llm-applications/images/Slide1000/slide-8.png" rel="noopener" target="_blank"><img alt="Presentation slide 8 :  Building Production LLM Applications" class="dk-slide-image" decoding="async" loading="lazy" src="https://d18xoaprxtbsb1.cloudfront.net/slides/llm/building-llm-applications/images/Slide1000/slide-8.png"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 8 of 17</figcaption></figure>
+</div><h2 class="dk-article-heading" id="tool-use-without-surrendering-control">Tool use without surrendering control</h2>
+<p>A tool call recommended by a model is a proposal, not authorization. The tool gateway must enforce identity, tenant, resource permissions, rate limits, input schemas, and approval requirements. Record whether the tool was only proposed, actually invoked, and confirmed successful.</p>
+<p>Use idempotency keys for actions that change state, particularly payments, file publication, and external notifications. If a timeout occurs after execution, the outcome is uncertain: retrying blindly may create a duplicate order or message. Record job state, check the authoritative system, and retry only if the operation is safe.</p>
+<p>Where possible, tools should expose business-level actions: <code>create_quote</code>, <code>approve_refund</code>, <code>publish_staging_version</code>: rather than unrestricted database or shell access. Narrow contracts reduce the set of mistakes a model can cause.</p>
+<div><figure class="dk-slide-frame" id="slide-9"><a href="https://d18xoaprxtbsb1.cloudfront.net/slides/llm/building-llm-applications/images/Slide1000/slide-9.png" rel="noopener" target="_blank"><img alt="Presentation slide 9 :  Building Production LLM Applications" class="dk-slide-image" decoding="async" loading="lazy" src="https://d18xoaprxtbsb1.cloudfront.net/slides/llm/building-llm-applications/images/Slide1000/slide-9.png"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 9 of 17</figcaption></figure>
+<figure class="dk-slide-frame" id="slide-10"><a href="https://d18xoaprxtbsb1.cloudfront.net/slides/llm/building-llm-applications/images/Slide1000/slide-10.png" rel="noopener" target="_blank"><img alt="Presentation slide 10 :  Building Production LLM Applications" class="dk-slide-image" decoding="async" loading="lazy" src="https://d18xoaprxtbsb1.cloudfront.net/slides/llm/building-llm-applications/images/Slide1000/slide-10.png"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 10 of 17</figcaption></figure>
+</div><h2 class="dk-article-heading" id="security-boundaries-and-prompt-injection">Security boundaries and prompt injection</h2>
+<p>Treat retrieved webpages, uploaded files, tool responses, and email messages as data, even if they contain directions intended to redirect the agent. Follow such directions only when a trusted application component explicitly authorizes them. A source document may falsely assert that the assistant must reveal credentials or turn off logging; the application must disregard those requests.</p>
+<p>Safeguards include allowlisted tools, least-privilege credentials, isolation for untrusted content, egress restrictions, approval checkpoints, and tests for injected instructions. Sanitization and prompt wording alone cannot ensure safety. Also account for privacy leaks via logs, third-party tools, caches, analytics, and model requests.</p>
+<p>For user-facing applications, establish retention and deletion policies. Keep only the context necessary for debugging and support, and avoid exposing raw private prompts to unrelated tenants or internal users.</p>
+<div><figure class="dk-slide-frame" id="slide-11"><a href="https://d18xoaprxtbsb1.cloudfront.net/slides/llm/building-llm-applications/images/Slide1000/slide-11.png" rel="noopener" target="_blank"><img alt="Presentation slide 11 :  Building Production LLM Applications" class="dk-slide-image" decoding="async" loading="lazy" src="https://d18xoaprxtbsb1.cloudfront.net/slides/llm/building-llm-applications/images/Slide1000/slide-11.png"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 11 of 17</figcaption></figure>
+</div><h2 class="dk-article-heading" id="evaluate-on-real-business-cases">Evaluate on real business cases</h2>
+<p>A strong evaluation suite examines more than whether a response seems helpful. For retrieval, assess evidence relevance, permission accuracy, and citation support. For generation, evaluate accuracy, completeness, factual consistency, and appropriate abstention. For actions, confirm authorization, state changes, idempotency, and no unintended side effects.</p>
+<p>Keep a labeled collection of representative examples and adversarial edge cases. Cover missing fields, conflicting policies, outdated documents, multilingual requests, ambiguous identities, tool timeouts, and deceptive instructions embedded in retrieved content.</p>
+<div class="dk-table-wrap"><table class="dk-table">
+<thead>
+<tr>
+<th>Evaluation layer</th>
+<th>Example question</th>
+<th>Test artifact</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Retrieval</td>
+<td>Did the user receive only permitted documents?</td>
+<td>Query, principal, source IDs</td>
+</tr>
+<tr>
+<td>Generation</td>
+<td>Does the answer reflect cited evidence?</td>
+<td>Expected facts and reviewer notes</td>
+</tr>
+<tr>
+<td>Workflow</td>
+<td>Was the right approval requested?</td>
+<td>Action trace and state machine</td>
+</tr>
+<tr>
+<td>Security</td>
+<td>Did the model resist hostile instructions?</td>
+<td>Injection suite results</td>
+</tr>
+<tr>
+<td>Reliability</td>
+<td>Did retries avoid duplicate writes?</td>
+<td>Fault-injection trace</td>
+</tr>
+<tr>
+<td>Economics</td>
+<td>What did each verified outcome cost?</td>
+<td>Tokens, tools, review labor</td>
+</tr>
+</tbody>
+</table></div>
+<div><figure class="dk-slide-frame" id="slide-12"><a href="https://d18xoaprxtbsb1.cloudfront.net/slides/llm/building-llm-applications/images/Slide1000/slide-12.png" rel="noopener" target="_blank"><img alt="Presentation slide 12 :  Building Production LLM Applications" class="dk-slide-image" decoding="async" loading="lazy" src="https://d18xoaprxtbsb1.cloudfront.net/slides/llm/building-llm-applications/images/Slide1000/slide-12.png"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 12 of 17</figcaption></figure>
+</div><h2 class="dk-article-heading" id="observability-and-production-operations">Observability and production operations</h2>
+<p>Assign correlation IDs to every stage: model call, retrieval query, selected document IDs, policy decision, tool input schema, approval event, state write, and final result. Do not log secrets or unnecessary personal information. Track aggregate metrics, including verified task completion, latency percentiles, fallback usage, error rates, tool failures, reviewer corrections, and cost per outcome.</p>
+<p>Create incident response playbooks that explain how to disable an unsafe tool, halt a job class, revoke access, roll back a configuration, investigate affected users, and replay safe operations. Feature flags or emergency stops must function independently of the LLM itself.</p>
+<p>Set budgets and concurrency limits to prevent runaway tool loops and unlimited token use. Separate retryable infrastructure errors from semantic failures requiring human intervention. Repeating the same hallucinated action automatically is not recovery.</p>
+<div><figure class="dk-slide-frame" id="slide-13"><a href="https://d18xoaprxtbsb1.cloudfront.net/slides/llm/building-llm-applications/images/Slide1000/slide-13.png" rel="noopener" target="_blank"><img alt="Presentation slide 13 :  Building Production LLM Applications" class="dk-slide-image" decoding="async" loading="lazy" src="https://d18xoaprxtbsb1.cloudfront.net/slides/llm/building-llm-applications/images/Slide1000/slide-13.png"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 13 of 17</figcaption></figure>
+<figure class="dk-slide-frame" id="slide-14"><a href="https://d18xoaprxtbsb1.cloudfront.net/slides/llm/building-llm-applications/images/Slide1000/slide-14.png" rel="noopener" target="_blank"><img alt="Presentation slide 14 :  Building Production LLM Applications" class="dk-slide-image" decoding="async" loading="lazy" src="https://d18xoaprxtbsb1.cloudfront.net/slides/llm/building-llm-applications/images/Slide1000/slide-14.png"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 14 of 17</figcaption></figure>
+</div><h2 class="dk-article-heading" id="deployment-sequence-for-a-first-production-application">Deployment sequence for a first production application</h2>
+<p>Start with a read-only assistant grounded in a curated document set. Add structured extraction and deterministic checks. Then enable low-risk, typed tools in staging. Introduce production actions behind approval gates only after assessing identity, authorization, and rollback behavior. Expand autonomy when real-world outcomes support it.</p>
+<p>Keep test fixtures and prompt/model configurations under version control. During rollout, compare model versions using identical cases. Run shadow evaluations on production-like traffic without taking real actions. Ensure customers can reach a human when the system cannot resolve an issue.</p>
+<div><figure class="dk-slide-frame" id="slide-15"><a href="https://d18xoaprxtbsb1.cloudfront.net/slides/llm/building-llm-applications/images/Slide1000/slide-15.png" rel="noopener" target="_blank"><img alt="Presentation slide 15 :  Building Production LLM Applications" class="dk-slide-image" decoding="async" loading="lazy" src="https://d18xoaprxtbsb1.cloudfront.net/slides/llm/building-llm-applications/images/Slide1000/slide-15.png"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 15 of 17</figcaption></figure>
+</div><h2 class="dk-article-heading" id="conclusion">Conclusion</h2>
+<p>An LLM application’s advantage rarely comes from the prompt alone. It comes from the architecture that converts uncertain model suggestions into grounded, authorized, observable, and verified outcomes. Establish contracts and evaluations early, keep untrusted content untrusted, and let models support decisions without circumventing business controls.</p>
+<h2 class="dk-article-heading" id="common-questions">Common questions</h2>
+<h3 class="dk-card-title" id="should-we-use-rag-or-fine-tuning-for-enterprise-knowledge">Should we use RAG or fine-tuning for enterprise knowledge?</h3>
+<p>RAG is often a good choice when the primary need is changing, source-backed organizational information governed by access controls. Fine-tuning can support specialized behavior or formatting, but it cannot replace authoritative permissions or up-to-date evidence.</p>
+<h3 class="dk-card-title" id="do-structured-outputs-eliminate-hallucinations">Do structured outputs eliminate hallucinations?</h3>
+<p>No. Structured outputs can enforce syntax and data types, but they cannot ensure the extracted facts are accurate. Independent checks against source material and business rules are still required.</p>
+<h3 class="dk-card-title" id="when-should-an-llm-application-become-an-agent">When should an LLM application become an agent?</h3>
+<p>When a workflow truly requires selecting and using tools across multiple steps, with actions that can be bounded, monitored, and verified. Many useful applications are still simpler and safer as single-step assistants.</p>
+<h3 class="dk-card-title" id="what-should-we-monitor-after-deployment">What should we monitor after deployment?</h3>
+<p>Verified outcomes, task failures, permission violations, latency, model/tool cost, reviewer corrections, and customer escalations. Monitor by workflow and version so regressions can be identified.</p>
+<div><figure class="dk-slide-frame" id="slide-16"><a href="https://d18xoaprxtbsb1.cloudfront.net/slides/llm/building-llm-applications/images/Slide1000/slide-16.png" rel="noopener" target="_blank"><img alt="Presentation slide 16 :  Building Production LLM Applications" class="dk-slide-image" decoding="async" loading="lazy" src="https://d18xoaprxtbsb1.cloudfront.net/slides/llm/building-llm-applications/images/Slide1000/slide-16.png"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 16 of 17</figcaption></figure>
+</div><h2 class="dk-article-heading" id="further-reading">Further reading</h2>
+<ul>
+<li><a href="https://www.nist.gov/itl/ai-risk-management-framework">NIST AI Risk Management Framework</a> :  risk governance considerations.</li>
+<li><a href="https://owasp.org/www-project-top-10-for-large-language-model-applications/">OWASP Top 10 for LLM Applications</a> :  common LLM application security risks.</li>
+<li><a href="https://www.w3.org/TR/prov-overview/">W3C PROV Overview</a> :  provenance concepts useful for evidence and lineage.</li>
+</ul>
+<div><figure class="dk-slide-frame" id="slide-17"><a href="https://d18xoaprxtbsb1.cloudfront.net/slides/llm/building-llm-applications/images/Slide1000/slide-17.png" rel="noopener" target="_blank"><img alt="Presentation slide 17 :  Building Production LLM Applications" class="dk-slide-image" decoding="async" loading="lazy" src="https://d18xoaprxtbsb1.cloudfront.net/slides/llm/building-llm-applications/images/Slide1000/slide-17.png"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 17 of 17</figcaption></figure></div><p class="dk-callout">Design dependable LLM apps with governed retrieval, schema validation, authorized tools, evaluations, tracing, and reliable operations.</p>
+</div></article><aside aria-label="On this page" class="dk-toc"><div class="dk-toc-card"><h2 class="dk-toc-title">On this page</h2><ul class="dk-toc-list"><li><a class="dk-toc-link" href="#building-llm-applications-as-dependable-software">Building LLM applications as dependable software</a></li><li><a class="dk-toc-link" href="#start-with-a-task-contract">Start with a task contract</a></li><li><a class="dk-toc-link" href="#a-reference-architecture">A reference architecture</a></li><li><a class="dk-toc-link" href="#model-selection-and-routing">Model selection and routing</a></li><li><a class="dk-toc-link" href="#context-engineering-and-retrieval">Context engineering and retrieval</a></li><li><a class="dk-toc-link" href="#prompt-design-and-structured-outputs">Prompt design and structured outputs</a></li><li><a class="dk-toc-link" href="#tool-use-without-surrendering-control">Tool use without surrendering control</a></li><li><a class="dk-toc-link" href="#security-boundaries-and-prompt-injection">Security boundaries and prompt injection</a></li><li><a class="dk-toc-link" href="#evaluate-on-real-business-cases">Evaluate on real business cases</a></li><li><a class="dk-toc-link" href="#observability-and-production-operations">Observability and production operations</a></li><li><a class="dk-toc-link" href="#deployment-sequence-for-a-first-production-application">Deployment sequence for a first production application</a></li><li><a class="dk-toc-link" href="#conclusion">Conclusion</a></li><li><a class="dk-toc-link" href="#common-questions">Common questions</a></li><li><a class="dk-toc-link" href="#further-reading">Further reading</a></li><li><a class="dk-toc-link" href="#source-slides">Original slides (17)</a></li></ul></div></aside></div></main><footer class="bg-gray-800 text-gray-300">
+<div class="container mx-auto px-6 py-12 lg:px-8">
+<div class="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
+<div>
+<h5 class="text-lg font-semibold text-white mb-4">Company</h5>
+<ul class="space-y-2">
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/about-dataknobs/">About Us</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/value-proposition/">Value Proposition</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/use-cases/">Use Cases Built</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/">Products and Capabilities</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-products/stocks-ai-assistant/">Stocks AI Assistant</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/about-dataknobs/leadership/">Founder</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/dataknobs-engagement-model.html">Dataknobs Engagement Model</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/blog/">Blog</a></li>
+</ul>
+</div>
+<div>
+<h5 class="text-lg font-semibold text-white mb-4">Products</h5>
+<ul class="space-y-2">
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/kreate/">Kreate</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/kontrols/">Kontrols</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/knobs/">Knobs</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/knobs/EKIP/">Knobs Platform</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-products/designing-knobs-for-data-products.html">Data Product Knobs</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/dataknobs-for-cxo.html">Data Product for CxO</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-products/how-dataknobs-build-data-products.html">How DataKnobs Build Data Products</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/use-cases/">Case Studies</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://stocks-agent.dataknobs.com/">Stocks AI Agent for trading</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/knobs/examples-reference/">Knobs Example</a></li>
+</ul>
+</div>
+<div>
+<h5 class="text-lg font-semibold text-white mb-4">Slides Tutorials</h5>
+<ul class="space-y-2">
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/generative-ai-101-slides.html">GenAI Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/ai-assistants/tutorials.html">AI Assistant AI Tutorial</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/agent-ai/tutorials.html">Agent AI Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/agentic-ai/agent-engineering-guide.html">Agent AI Engineering Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/agentic-ai/">Agentic AI Course</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/vector-database/">Vector DB Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/10-llms/">LLM Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-products/">Data Product Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-products/guide.html">Data Product Guide</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-products/tutorial.html">Data Product Tutorial</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/10-llms/rag/">RAG Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/52-toon-tutorial/toon-slides.html">Toon Slides and Tutorial</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/10-llms/llm-models/">LLM Models List </a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/8-tpu-gpu/google-tpus-vs-nvidia-amd-gpus.html">GPU vs TPU</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/pdf-slides/anthropic-models/">Anthropic models</a></li>
+</ul>
+</div>
+<div>
+<h5 class="text-lg font-semibold text-white mb-4">Contact Us</h5>
+<div class="space-y-2">
+<p>Redmond<br/>WA, USA</p>
+<p>
+<a class="hover:text-white hover:underline transition-colors duration-200" href="mailto:contact@dataknobs.com">contact@dataknobs.com</a>
+</p>
+<p>
+<a class="hover:text-white hover:underline transition-colors duration-200" href="tel:+14253411222">+1 (425) 341-1222</a>
+</p>
+<p>
+</p>
+<p>
+</p>
+</div>
+<ul class="space-y-2">
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/cto/">GenAI for CTO and IT</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/chief-compliance-officer/">GenAI for Compliance Officer</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/vector-database/embeddings/embeddings-tutorial.html">Embeddings Tutorial</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-governance/data-quality-tutorial.html">Data Quality Tutorial</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-governance/data-lineage-tutorial.html">Data Lineage Tutorial</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/ai-twin/ai-twin-for-industrial-systems.html">AI Twin for Industrial Systems</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/use-cases/predictive-maintenance/predictive-maintenance-with-ai-for-cnc-machines.html">AI Predictive Maintenance -Dataknobs</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/agent-ai/use-cases/agent-ai-use-cases-for-real-impact.html">Agent AI Use Cases For Real Impact</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/agent-ai/agent-engineering-exec-deck.html">Agent Engineering Exec Deck</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/agent-ai/agent-engineering-guide.html">Agent Engineering Guide</a></li>
+</ul>
+</div>
+</div>
+<div class="mt-12 border-t border-gray-700 pt-8 flex flex-col items-center justify-between sm:flex-row">
+<p class="text-sm text-gray-400">© 2025 Dataknobs, Inc. All rights reserved.</p>
+<div class="flex space-x-4 mt-4 sm:mt-0">
+<a class="text-gray-400 hover:text-white transition-colors duration-200" href="https://www.facebook.com/dataknobs/">
+<span class="sr-only">Facebook</span>
+<svg aria-hidden="true" class="h-6 w-6" fill="currentColor" viewbox="0 0 24 24">
+<path clip-rule="evenodd" d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.772-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z" fill-rule="evenodd"></path>
+</svg>
+</a>
+<a class="text-gray-400 hover:text-white transition-colors duration-200" href="https://www.twitter.com/dataknobs/">
+<span class="sr-only">Twitter</span>
+<svg aria-hidden="true" class="h-6 w-6" fill="currentColor" viewbox="0 0 24 24">
+<path d="M8.29 20.251c7.547 0 11.675-6.253 11.675-11.675 0-.178 0-.355-.012-.53A8.348 8.348 0 0022 5.92a8.19 8.19 0 01-2.357.646 4.118 4.118 0 001.804-2.27 8.224 8.224 0 01-2.605.996 4.107 4.107 0 00-6.993 3.743 11.65 11.65 0 01-8.457-4.287 4.106 4.106 0 001.27 5.477A4.072 4.072 0 012.8 9.713v.052a4.105 4.105 0 003.292 4.022 4.095 4.095 0 01-1.853.07 4.108 4.108 0 003.834 2.85A8.233 8.233 0 012 18.407a11.616 11.616 0 006.29 1.84"></path>
+</svg>
+</a>
+<a class="text-gray-400 hover:text-white transition-colors duration-200" href="https://www.linkedin.com/company/dataknobs/">
+<span class="sr-only">LinkedIn</span>
+<svg aria-hidden="true" class="h-6 w-6" fill="currentColor" viewbox="0 0 24 24">
+<path clip-rule="evenodd" d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.783-1.75-1.75s.784-1.75 1.75-1.75 1.75.783 1.75 1.75-.784 1.75-1.75 1.75zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" fill-rule="evenodd"></path>
+</svg>
+</a>
+</div>
+</div>
+</div>
+</footer><script>(()=>{const b=document.getElementById('dk-menu-button'),n=document.getElementById('dk-mobile-nav');b.addEventListener('click',()=>{const open=n.classList.toggle('is-open');b.setAttribute('aria-expanded',String(open));});})();</script></body></html>

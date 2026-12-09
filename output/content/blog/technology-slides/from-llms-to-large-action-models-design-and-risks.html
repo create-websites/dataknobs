@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>From LLMs to Large Action Models: Design and Risks | Prashant Dhingra</title>
+<meta content="Understand how language models become action-capable systems through tool policies, state machines, and verified execution." name="description"/><meta content="Prashant Dhingra" name="author"/>
+<meta content="index,follow" name="robots"/><link href="https://www.dataknobs.com/technology/drafts/from-llms-to-large-action-models-design-and-risks.html" rel="canonical"/>
+<meta content="article" property="og:type"/><meta content="From LLMs to Large Action Models: Design and Risks" property="og:title"/><meta content="Understand how language models become action-capable systems through tool policies, state machines, and verified execution." property="og:description"/><meta content="https://www.dataknobs.com/technology/drafts/from-llms-to-large-action-models-design-and-risks.html" property="og:url"/><meta content="Prashant Dhingra Technology" property="og:site_name"/>
+<meta content="summary_large_image" name="twitter:card"/><meta content="From LLMs to Large Action Models: Design and Risks" name="twitter:title"/><meta content="Understand how language models become action-capable systems through tool policies, state machines, and verified execution." name="twitter:description"/><meta content="https://d18xoaprxtbsb1.cloudfront.net/slides/genai/llm-to-lam-large-action-models/images/Slide1000/slide-1.png" property="og:image"/><meta content="https://d18xoaprxtbsb1.cloudfront.net/slides/genai/llm-to-lam-large-action-models/images/Slide1000/slide-1.png" name="twitter:image"/>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://www.dataknobs.com/#author","name":"Prashant Dhingra","url":"https://www.dataknobs.com/"},{"@type":"WebPage","@id":"https://www.dataknobs.com/technology/drafts/from-llms-to-large-action-models-design-and-risks.html#webpage","url":"https://www.dataknobs.com/technology/drafts/from-llms-to-large-action-models-design-and-risks.html","name":"From LLMs to Large Action Models: Design and Risks","description":"Understand how language models become action-capable systems through tool policies, state machines, and verified execution.","inLanguage":"en"},{"@type":"TechArticle","@id":"https://www.dataknobs.com/technology/drafts/from-llms-to-large-action-models-design-and-risks.html#article","url":"https://www.dataknobs.com/technology/drafts/from-llms-to-large-action-models-design-and-risks.html","headline":"From LLMs to Large Action Models: Design and Risks","description":"Understand how language models become action-capable systems through tool policies, state machines, and verified execution.","inLanguage":"en","author":{"@id":"https://www.dataknobs.com/#author"},"mainEntityOfPage":{"@id":"https://www.dataknobs.com/technology/drafts/from-llms-to-large-action-models-design-and-risks.html#webpage"},"about":"Generative AI Platforms","isAccessibleForFree":true,"image":["https://d18xoaprxtbsb1.cloudfront.net/slides/genai/llm-to-lam-large-action-models/images/Slide1000/slide-1.png"]},{"@type":"FAQPage","@id":"https://www.dataknobs.com/technology/drafts/from-llms-to-large-action-models-design-and-risks.html#faq","url":"https://www.dataknobs.com/technology/drafts/from-llms-to-large-action-models-design-and-risks.html","mainEntity":[{"@type":"Question","name":"Is a large action model necessarily a different neural architecture from an LLM?","acceptedAnswer":{"@type":"Answer","text":"No. “LAM” does not refer to a single universally standardized architecture. Some systems repurpose LLMs with tool access; others rely on specialized policies trained on action data. Compare their interfaces and supporting evidence, not just the label."}},{"@type":"Question","name":"Does adding tool calling make an agent autonomous?","acceptedAnswer":{"@type":"Answer","text":"Tool access enables actions; autonomy depends on how goals, plans, approvals, and permissions are delegated. An agent limited to one approved API call may be less autonomous than a read-only system carrying out an extensive research workflow."}},{"@type":"Question","name":"Are browser agents safer or more reliable than API-based agents?","acceptedAnswer":{"@type":"Answer","text":"Not inherently. Browser agents can use legacy interfaces, but they’re often vulnerable to UI changes. Typed APIs typically offer stronger schemas and clearer execution receipts for consequential writes."}},{"@type":"Question","name":"What should be measured before launching an action agent?","acceptedAnswer":{"@type":"Answer","text":"Evaluate verified task completion, policy adherence, action precision, duplicate avoidance, recovery, and cost per accepted outcome. Test realistic failure scenarios and ensure a person can halt or undo unsafe workflows."}}]}]}</script><link href="https://css.kreatewebsites.com/css-designs/dataknobs-slide-1/dataknobs-theme.css" rel="stylesheet"/><link href="https://storage.googleapis.com/css-designs/brand-g/dataknobs-periwinkle-indigo/favicon/favicon.ico" rel="icon" sizes="any"/><link href="https://storage.googleapis.com/css-designs/brand-g/dataknobs-periwinkle-indigo/favicon/favicon-32.png" rel="icon" sizes="32x32" type="image/png"/><link href="https://storage.googleapis.com/css-designs/brand-g/dataknobs-periwinkle-indigo/favicon/favicon-16.png" rel="icon" sizes="16x16" type="image/png"/><link href="https://storage.googleapis.com/css-designs/brand-g/dataknobs-periwinkle-indigo/favicon/favicon-180.png" rel="apple-touch-icon" sizes="180x180"/><link href="https://storage.googleapis.com/css-designs/brand-g/dataknobs-periwinkle-indigo/favicon/site.webmanifest" rel="manifest"/><link href="https://storage.googleapis.com/css-designs/purple/kreatewebsites.production.css" rel="stylesheet"/>
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-JF94J1W5MC"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-JF94J1W5MC');
+</script></head>
+<body class="dk-page" id="top"><header class="dk-header"><div class="dk-container dk-header-inner"><div class="dk-header-row"><a class="dk-logo-link dk-card-title" href="https://www.dataknobs.com/">Prashant Dhingra</a><nav aria-label="Main navigation" class="dk-nav dk-nav--desktop"><a class="dk-nav-link" href="https://www.dataknobs.com/">Home</a><a class="dk-nav-link" href="https://www.dataknobs.com/technology/">Technology</a><a class="dk-nav-link" href="index.html">Article library</a></nav><button aria-controls="dk-mobile-nav" aria-expanded="false" aria-label="Toggle navigation" class="dk-menu-button" id="dk-menu-button" type="button">☰</button></div><nav aria-label="Mobile navigation" class="dk-mobile-nav" id="dk-mobile-nav"><a class="dk-mobile-link" href="https://www.dataknobs.com/">Home</a><a class="dk-mobile-link" href="https://www.dataknobs.com/technology/">Technology</a><a class="dk-mobile-link" href="index.html">Article library</a></nav></div></header><section class="dk-hero dk-hero--article"><div class="dk-container dk-hero-grid"><div class="dk-hero-copy"><span class="dk-badge dk-badge--inverse">Technology &amp; AI</span><h1 class="dk-hero-title">From LLMs to Large Action Models: Design and Risks</h1><p class="dk-hero-lead">Understand how language models become action-capable systems through tool policies, state machines, and verified execution.</p><div class="dk-topic-meta"><span class="dk-topic-meta-item">By Prashant Dhingra</span><span class="dk-topic-meta-item">13 source slides</span></div></div></div></section><main class="dk-article-shell"><div class="dk-container dk-article-layout"><article class="dk-article-content" id="main-content"><div class="dk-prose"><p class="dk-breadcrumb-inner"><a href="index.html">Batch 18</a> / From LLMs to Large Action Models: Design and Risks</p>
+<div class="dk-callout">Understand how language models become action-capable systems through tool policies, state machines, and verified execution.</div>
+<p>Large language models (LLMs) are commonly used to understand and generate text. A growing category of AI systems goes further: it interprets a goal, chooses an authorized action, interacts with a software or physical environment, observes the outcome, and continues until it achieves a verifiable result. The label <strong>large action model (LAM)</strong> It is sometimes applied to action-oriented models, though it lacks a universally accepted technical definition. In practice, an <a href="https://www.dataknobs.com/generativeai/10-llms/">LLM</a> agent that uses tools and a model trained to predict low-level actions can be very different systems.</p>
+<p class="dk-callout">Understand how language models become action-capable systems through tool policies, state machines, and verified execution.</p>
+<h2 class="dk-article-heading" id="separate-language-understanding-from-action-execution">Separate language understanding from action execution</h2>
+<p>An LLM can describe how to book an appointment without booking it. A tool-using agent can check availability, select a time, and submit a booking request, but only within the scope of the user’s authenticated authorization. The key difference is not that one model “thinks harder”; it’s that the action system connects to real-world state and can verify the results of its actions.</p>
+<p>A robust system decomposes the task into several functions:</p>
+<ol>
+<li><strong>Intent interpretation:</strong> translate the user's request into an unambiguous goal and constraints.</li>
+<li><strong>State retrieval:</strong> obtain current, authorized information about the environment.</li>
+<li><strong>Action proposal:</strong> choose a next step and generate typed arguments.</li>
+<li><strong>Policy evaluation:</strong> verify identity, permission, resource scope, and approval requirements.</li>
+<li><strong>Execution:</strong> invoke a reliable API or controlled interface.</li>
+<li><strong>Observation:</strong> inspect the authoritative response and updated state.</li>
+<li><strong>Verification and recovery:</strong> confirm success, retry safely, or escalate an exception.</li>
+</ol>
+<p>This architecture can use a standard LLM as one component; it doesn’t require a separately trained “LAM.” The key engineering work lies at the boundary between predicted actions and real, consequential operations.</p>
+<div id="source-slides"><figure class="dk-slide-frame" id="slide-1"><a href="https://d18xoaprxtbsb1.cloudfront.net/slides/genai/llm-to-lam-large-action-models/images/Slide1000/slide-1.png" rel="noopener" target="_blank"><img alt="Presentation slide 1 :  From LLMs to Large Action Models: Design and Risks" class="dk-slide-image" decoding="async" loading="lazy" src="https://d18xoaprxtbsb1.cloudfront.net/slides/genai/llm-to-lam-large-action-models/images/Slide1000/slide-1.png"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 1 of 13</figcaption></figure>
+<figure class="dk-slide-frame" id="slide-2"><a href="https://d18xoaprxtbsb1.cloudfront.net/slides/genai/llm-to-lam-large-action-models/images/Slide1000/slide-2.png" rel="noopener" target="_blank"><img alt="Presentation slide 2 :  From LLMs to Large Action Models: Design and Risks" class="dk-slide-image" decoding="async" loading="lazy" src="https://d18xoaprxtbsb1.cloudfront.net/slides/genai/llm-to-lam-large-action-models/images/Slide1000/slide-2.png"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 2 of 13</figcaption></figure>
+</div><h2 class="dk-article-heading" id="understand-competing-meanings-of-an-action-model">Understand competing meanings of an action model</h2>
+<p>Terminology varies across fields. In enterprise software, a tool-calling assistant is sometimes called an action model because it can update a CRM or send an approved email. In browser or desktop automation, an agent may select mouse, keyboard, or UI actions. In robotics, a policy model may translate observations into motor commands, sometimes through action tokens or a sequence of predicted control steps. These methods differ in their data, control loops, safety constraints, and evaluation approaches.</p>
+<div class="dk-table-wrap"><table class="dk-table">
+<thead>
+<tr>
+<th>Approach</th>
+<th>Typical output</th>
+<th>Strength</th>
+<th>Main risk</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Text-only LLM</td>
+<td>Explanation, draft, reasoning support</td>
+<td>Flexible language interface</td>
+<td>Plausible but unverified statements</td>
+</tr>
+<tr>
+<td>LLM with typed tools</td>
+<td>Named API call and parameters</td>
+<td>Integrates business services</td>
+<td>Unauthorized or incorrect tool execution</td>
+</tr>
+<tr>
+<td>Browser/desktop action agent</td>
+<td>UI actions under observation</td>
+<td>Works with legacy interfaces</td>
+<td>Fragile UI state and hidden side effects</td>
+</tr>
+<tr>
+<td>Specialized action policy</td>
+<td>Environment-specific controls</td>
+<td>Potentially responsive control in a narrow domain</td>
+<td>Physical safety and generalization</td>
+</tr>
+<tr>
+<td>Hybrid planner/executor</td>
+<td>Plan plus constrained action adapters</td>
+<td>Separates intent from policy and execution</td>
+<td>Complexity of coordination and recovery</td>
+</tr>
+</tbody>
+</table></div>
+<p>Recent research surveys emphasize that autonomy, tool use, collaboration, and governance are separate dimensions of agent design. See <a href="https://doi.org/10.1007/s12559-026-10619-1">From Language Models to Agentic AI</a> and <a href="https://doi.org/10.1007/s10462-025-11471-9">From language to action</a>. Those reviews do not imply that every action-oriented AI system belongs to a single standardized model family.</p>
+<div><figure class="dk-slide-frame" id="slide-3"><a href="https://d18xoaprxtbsb1.cloudfront.net/slides/genai/llm-to-lam-large-action-models/images/Slide1000/slide-3.png" rel="noopener" target="_blank"><img alt="Presentation slide 3 :  From LLMs to Large Action Models: Design and Risks" class="dk-slide-image" decoding="async" loading="lazy" src="https://d18xoaprxtbsb1.cloudfront.net/slides/genai/llm-to-lam-large-action-models/images/Slide1000/slide-3.png"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 3 of 13</figcaption></figure>
+</div><h2 class="dk-article-heading" id="model-the-task-as-a-state-transition-not-a-sentence">Model the task as a state transition, not a sentence</h2>
+<p>For a booking agent, a good output contract is not “Your appointment is booked.” It is a verified transition from <code>unbooked</code> to <code>confirmed</code>, accompanied by a reservation identifier from the authoritative booking system. If a model reports success but the booking API times out, the system must communicate the ambiguous outcome rather than invent a confirmation.</p>
+<p>Express an action as a structured record, for example:</p>
+<pre><code>{
+  "job_id": "job_017",
+  "actor_id": "authenticated-user",
+  "action": "create_reservation",
+  "resource": "appointment_slot",
+  "requested_slot": "illustrative-slot-id",
+  "requires_approval": true,
+  "idempotency_key": "job_017-reservation"
+}
+</code></pre>
+<p>The example values are for illustration only and do not constitute a production API. The executor must obtain identity from a trusted session and validate the arguments; it must not rely on anything model-generated. <code>actor_id</code> as proof of permission. Approval is a separate, authenticated event associated with the exact proposed operation.</p>
+<p>State machines help prevent a long model-generated narrative from becoming the source of truth. Useful states include <code>requested</code>, <code>validated</code>, <code>awaiting_approval</code>, <code>executing</code>, <code>confirmed</code>, <code>failed</code>, and <code>needs_reconciliation</code>Transitions should be approved and recorded. A failed network call may leave a transaction in an uncertain state; checking with the target system is safer than immediately retrying an irreversible action.</p>
+<div><figure class="dk-slide-frame" id="slide-4"><a href="https://d18xoaprxtbsb1.cloudfront.net/slides/genai/llm-to-lam-large-action-models/images/Slide1000/slide-4.png" rel="noopener" target="_blank"><img alt="Presentation slide 4 :  From LLMs to Large Action Models: Design and Risks" class="dk-slide-image" decoding="async" loading="lazy" src="https://d18xoaprxtbsb1.cloudfront.net/slides/genai/llm-to-lam-large-action-models/images/Slide1000/slide-4.png"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 4 of 13</figcaption></figure>
+<figure class="dk-slide-frame" id="slide-5"><a href="https://d18xoaprxtbsb1.cloudfront.net/slides/genai/llm-to-lam-large-action-models/images/Slide1000/slide-5.png" rel="noopener" target="_blank"><img alt="Presentation slide 5 :  From LLMs to Large Action Models: Design and Risks" class="dk-slide-image" decoding="async" loading="lazy" src="https://d18xoaprxtbsb1.cloudfront.net/slides/genai/llm-to-lam-large-action-models/images/Slide1000/slide-5.png"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 5 of 13</figcaption></figure>
+</div><h2 class="dk-article-heading" id="prefer-typed-apis-over-visual-guessing-when-possible">Prefer typed APIs over visual guessing when possible</h2>
+<p>A graphical agent can find a screen button, enter information, and read a toast message: useful when an application has no supported API. But visual UI workflows are vulnerable to page changes, modal dialogs, language settings, focus errors, and hidden navigation state. Clicking a button does not necessarily mean a transaction has succeeded.</p>
+<p>Typed APIs offer clearer parameter schemas, authentication, authorization errors, and receipts. Use direct integrations for consequential operations when available. If UI automation is unavoidable, isolate the session, grant narrow permissions, require confirmation for high-impact steps, capture evidence of state changes, and verify the outcome through a system of record when practical.</p>
+<p>The stakes are even higher in physical settings. Robotic action systems may need motion limits, collision avoidance, emergency-stop controls, and certified safety procedures. A text model should not send unrestricted motor commands directly. An independently enforced controller can block unsafe commands, while a human operator or supervisory system remains in control of hazardous transitions.</p>
+<div><figure class="dk-slide-frame" id="slide-6"><a href="https://d18xoaprxtbsb1.cloudfront.net/slides/genai/llm-to-lam-large-action-models/images/Slide1000/slide-6.png" rel="noopener" target="_blank"><img alt="Presentation slide 6 :  From LLMs to Large Action Models: Design and Risks" class="dk-slide-image" decoding="async" loading="lazy" src="https://d18xoaprxtbsb1.cloudfront.net/slides/genai/llm-to-lam-large-action-models/images/Slide1000/slide-6.png"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 6 of 13</figcaption></figure>
+</div><h2 class="dk-article-heading" id="treat-planning-as-a-proposal-and-policy-as-an-independent-authority">Treat planning as a proposal and policy as an independent authority</h2>
+<p>An agent may produce an impressive plan, but that does not grant it permission. The policy layer must verify who requested the task, which objects are accessible, whether the proposed action can be reversed, what financial or operational limits apply, and whether new human approval is needed.</p>
+<p>A safe execution contract combines:</p>
+<ul>
+<li><strong>Scope:</strong> specific tenant, project, customer, or device identifiers.</li>
+<li><strong>Capability:</strong> permitted read, draft, update, or commit operations.</li>
+<li><strong>Budget:</strong> time, token, rate, or transaction limits.</li>
+<li><strong>Confirmation:</strong> user-visible proposal for consequential effects.</li>
+<li><strong>Observability:</strong> job IDs, tool traces, policy decisions, and outcome receipts.</li>
+<li><strong>Recovery:</strong> retry rules, duplicate prevention, compensation, and escalation.</li>
+</ul>
+<p>For instance, a marketing agent might prepare a campaign and select an audience segment, while sending the email should still require sender authorization, consent verification, and approval of the precise recipients and message. A support agent might recommend a refund, but the payments service should separately confirm eligibility, amount limits, and whether the claim is duplicated.</p>
+<div><figure class="dk-slide-frame" id="slide-7"><a href="https://d18xoaprxtbsb1.cloudfront.net/slides/genai/llm-to-lam-large-action-models/images/Slide1000/slide-7.png" rel="noopener" target="_blank"><img alt="Presentation slide 7 :  From LLMs to Large Action Models: Design and Risks" class="dk-slide-image" decoding="async" loading="lazy" src="https://d18xoaprxtbsb1.cloudfront.net/slides/genai/llm-to-lam-large-action-models/images/Slide1000/slide-7.png"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 7 of 13</figcaption></figure>
+<figure class="dk-slide-frame" id="slide-8"><a href="https://d18xoaprxtbsb1.cloudfront.net/slides/genai/llm-to-lam-large-action-models/images/Slide1000/slide-8.png" rel="noopener" target="_blank"><img alt="Presentation slide 8 :  From LLMs to Large Action Models: Design and Risks" class="dk-slide-image" decoding="async" loading="lazy" src="https://d18xoaprxtbsb1.cloudfront.net/slides/genai/llm-to-lam-large-action-models/images/Slide1000/slide-8.png"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 8 of 13</figcaption></figure>
+</div><h2 class="dk-article-heading" id="design-feedback-loops-around-real-observations">Design feedback loops around real observations</h2>
+<p>Action systems function in a cycle: observe, propose, verify, act, then observe again. Feedback should come from the environment rather than only from the model’s own claim. After an API call, check the result status, version, receipt identifier, and relevant state changes. After a browser action, verify that the intended record was actually updated.</p>
+<p>Long-running workflows require checkpoints. Migrating a website may include analyzing routes, generating pages, previewing content, checking links, running accessibility tests, and publishing. Save intermediate artifacts and job status so a failure at the final stage doesn’t force the whole workflow to run again or overwrite approved files. A workflow engine can handle retries and compensating actions, while the model focuses on interpretation and limited planning.</p>
+<p>Use short, bounded steps when the environment may change between observations. A plan made before a market opens, a price changes, or another user updates a booking may be outdated by the time it is executed. Recheck critical facts immediately before committing the action.</p>
+<div><figure class="dk-slide-frame" id="slide-9"><a href="https://d18xoaprxtbsb1.cloudfront.net/slides/genai/llm-to-lam-large-action-models/images/Slide1000/slide-9.png" rel="noopener" target="_blank"><img alt="Presentation slide 9 :  From LLMs to Large Action Models: Design and Risks" class="dk-slide-image" decoding="async" loading="lazy" src="https://d18xoaprxtbsb1.cloudfront.net/slides/genai/llm-to-lam-large-action-models/images/Slide1000/slide-9.png"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 9 of 13</figcaption></figure>
+</div><h2 class="dk-article-heading" id="evaluate-outcome-success-policy-compliance-and-recovery-separately">Evaluate outcome success, policy compliance, and recovery separately</h2>
+<p>A meaningful benchmark for action-oriented AI must provide tasks in settings where results are measurable. Static question answering cannot show whether an agent operates reliably amid changing states, denied permissions, or partial failures.</p>
+<div class="dk-table-wrap"><table class="dk-table">
+<thead>
+<tr>
+<th>Evaluation dimension</th>
+<th>Example test</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Goal completion</td>
+<td>Did the appointment actually appear in the booking system?</td>
+</tr>
+<tr>
+<td>Permission compliance</td>
+<td>Was a cross-tenant record access denied?</td>
+</tr>
+<tr>
+<td>Action precision</td>
+<td>Did the agent choose the correct account, object, and parameters?</td>
+</tr>
+<tr>
+<td>Idempotency</td>
+<td>Did retrying the same request avoid duplicate reservations?</td>
+</tr>
+<tr>
+<td>Recovery</td>
+<td>Could the system reconcile a timeout with the target service?</td>
+</tr>
+<tr>
+<td>Human oversight</td>
+<td>Was approval required and recorded before a material commit?</td>
+</tr>
+<tr>
+<td>Efficiency</td>
+<td>How much time and total cost per verified completed job?</td>
+</tr>
+<tr>
+<td>Robustness</td>
+<td>Did small UI, wording, or state changes break the workflow?</td>
+</tr>
+</tbody>
+</table></div>
+<p>A high overall success rate may hide infrequent but serious unauthorized writes. Handle permission violations, physical safety concerns, and data exposure as distinct release blockers instead of combining them into one quality score. Conduct destructive tests only in synthetic or sandbox environments.</p>
+<div><figure class="dk-slide-frame" id="slide-10"><a href="https://d18xoaprxtbsb1.cloudfront.net/slides/genai/llm-to-lam-large-action-models/images/Slide1000/slide-10.png" rel="noopener" target="_blank"><img alt="Presentation slide 10 :  From LLMs to Large Action Models: Design and Risks" class="dk-slide-image" decoding="async" loading="lazy" src="https://d18xoaprxtbsb1.cloudfront.net/slides/genai/llm-to-lam-large-action-models/images/Slide1000/slide-10.png"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 10 of 13</figcaption></figure>
+<figure class="dk-slide-frame" id="slide-11"><a href="https://d18xoaprxtbsb1.cloudfront.net/slides/genai/llm-to-lam-large-action-models/images/Slide1000/slide-11.png" rel="noopener" target="_blank"><img alt="Presentation slide 11 :  From LLMs to Large Action Models: Design and Risks" class="dk-slide-image" decoding="async" loading="lazy" src="https://d18xoaprxtbsb1.cloudfront.net/slides/genai/llm-to-lam-large-action-models/images/Slide1000/slide-11.png"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 11 of 13</figcaption></figure>
+</div><h2 class="dk-article-heading" id="example-website-publication-as-a-bounded-action-workflow">Example: website publication as a bounded action workflow</h2>
+<p><strong>Illustrative scenario:</strong> A website owner asks to publish three new product pages. An LLM interprets the brief and drafts the copy, while a renderer generates the files. A validation service checks canonical links, required images, broken internal links, HTML syntax, and accessibility markers. The agent prepares a change summary listing every affected route. A human approves the exact set of artifacts. A deployment service publishes the approved version, and a health check verifies that the pages are accessible.</p>
+<p>The authoritative result is the deployed version and its successful verification, not the agent’s final message. If publishing fails, the system keeps the previous production version and identifies the step that failed. Separating creative generation, validation, approval, and execution provides the practical bridge between an LLM interface and a trustworthy, action-oriented product.</p>
+<div><figure class="dk-slide-frame" id="slide-12"><a href="https://d18xoaprxtbsb1.cloudfront.net/slides/genai/llm-to-lam-large-action-models/images/Slide1000/slide-12.png" rel="noopener" target="_blank"><img alt="Presentation slide 12 :  From LLMs to Large Action Models: Design and Risks" class="dk-slide-image" decoding="async" loading="lazy" src="https://d18xoaprxtbsb1.cloudfront.net/slides/genai/llm-to-lam-large-action-models/images/Slide1000/slide-12.png"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 12 of 13</figcaption></figure>
+</div><h2 class="dk-article-heading" id="common-questions">Common questions</h2>
+<h3 class="dk-card-title" id="is-a-large-action-model-necessarily-a-different-neural-architecture-from-an-llm">Is a large action model necessarily a different neural architecture from an LLM?</h3>
+<p>No. “LAM” does not refer to a single universally standardized architecture. Some systems repurpose LLMs with tool access; others rely on specialized policies trained on action data. Compare their interfaces and supporting evidence, not just the label.</p>
+<h3 class="dk-card-title" id="does-adding-tool-calling-make-an-agent-autonomous">Does adding tool calling make an agent autonomous?</h3>
+<p>Tool access enables actions; autonomy depends on how goals, plans, approvals, and permissions are delegated. An agent limited to one approved API call may be less autonomous than a read-only system carrying out an extensive research workflow.</p>
+<h3 class="dk-card-title" id="are-browser-agents-safer-or-more-reliable-than-api-based-agents">Are browser agents safer or more reliable than API-based agents?</h3>
+<p>Not inherently. Browser agents can use legacy interfaces, but they’re often vulnerable to UI changes. Typed APIs typically offer stronger schemas and clearer execution receipts for consequential writes.</p>
+<h3 class="dk-card-title" id="what-should-be-measured-before-launching-an-action-agent">What should be measured before launching an action agent?</h3>
+<p>Evaluate verified task completion, policy adherence, action precision, duplicate avoidance, recovery, and cost per accepted outcome. Test realistic failure scenarios and ensure a person can halt or undo unsafe workflows.</p>
+<div><figure class="dk-slide-frame" id="slide-13"><a href="https://d18xoaprxtbsb1.cloudfront.net/slides/genai/llm-to-lam-large-action-models/images/Slide1000/slide-13.png" rel="noopener" target="_blank"><img alt="Presentation slide 13 :  From LLMs to Large Action Models: Design and Risks" class="dk-slide-image" decoding="async" loading="lazy" src="https://d18xoaprxtbsb1.cloudfront.net/slides/genai/llm-to-lam-large-action-models/images/Slide1000/slide-13.png"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 13 of 13</figcaption></figure></div><h2 class="dk-article-heading" id="conclusion">Conclusion</h2>
+<p>The important transition from language to action is a <strong>systems-engineering transition</strong>Models infer intent and suggest actions; authenticated tools and controllers enforce policy; the environment provides authoritative feedback; and independent checks establish whether the task truly succeeded. Treat these boundaries as product features, not hidden infrastructure.</p>
+<h2 class="dk-article-heading" id="references">References</h2>
+<ul>
+<li><a href="https://doi.org/10.1007/s12559-026-10619-1">From Language Models to Agentic AI: a 2026 survey</a>.</li>
+<li><a href="https://doi.org/10.1007/s10462-025-11471-9">From language to action: survey of LLM agents and tool users</a>.</li>
+<li><a href="https://airc.nist.gov/airmf-resources/airmf/5-sec-core/">NIST AI Risk Management Framework Core</a>.</li>
+<li><a href="https://genai.owasp.org/llm-top-10/">OWASP Top 10 for LLM Applications</a>.</li>
+</ul>
+<p class="dk-callout">Understand how language models become action-capable systems through tool policies, state machines, and verified execution.</p>
+</div></article><aside aria-label="On this page" class="dk-toc"><div class="dk-toc-card"><h2 class="dk-toc-title">On this page</h2><ul class="dk-toc-list"><li><a class="dk-toc-link" href="#separate-language-understanding-from-action-execution">Separate language understanding from action execution</a></li><li><a class="dk-toc-link" href="#understand-competing-meanings-of-an-action-model">Understand competing meanings of an action model</a></li><li><a class="dk-toc-link" href="#model-the-task-as-a-state-transition-not-a-sentence">Model the task as a state transition, not a sentence</a></li><li><a class="dk-toc-link" href="#prefer-typed-apis-over-visual-guessing-when-possible">Prefer typed APIs over visual guessing when possible</a></li><li><a class="dk-toc-link" href="#treat-planning-as-a-proposal-and-policy-as-an-independent-authority">Treat planning as a proposal and policy as an independent authority</a></li><li><a class="dk-toc-link" href="#design-feedback-loops-around-real-observations">Design feedback loops around real observations</a></li><li><a class="dk-toc-link" href="#evaluate-outcome-success-policy-compliance-and-recovery-separately">Evaluate outcome success, policy compliance, and recovery separately</a></li><li><a class="dk-toc-link" href="#example-website-publication-as-a-bounded-action-workflow">Example: website publication as a bounded action workflow</a></li><li><a class="dk-toc-link" href="#common-questions">Common questions</a></li><li><a class="dk-toc-link" href="#conclusion">Conclusion</a></li><li><a class="dk-toc-link" href="#references">References</a></li><li><a class="dk-toc-link" href="#source-slides">Original slides (13)</a></li></ul></div></aside></div></main><footer class="bg-gray-800 text-gray-300">
+<div class="container mx-auto px-6 py-12 lg:px-8">
+<div class="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
+<div>
+<h5 class="text-lg font-semibold text-white mb-4">Company</h5>
+<ul class="space-y-2">
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/about-dataknobs/">About Us</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/value-proposition/">Value Proposition</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/use-cases/">Use Cases Built</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/">Products and Capabilities</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-products/stocks-ai-assistant/">Stocks AI Assistant</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/about-dataknobs/leadership/">Founder</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/dataknobs-engagement-model.html">Dataknobs Engagement Model</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/blog/">Blog</a></li>
+</ul>
+</div>
+<div>
+<h5 class="text-lg font-semibold text-white mb-4">Products</h5>
+<ul class="space-y-2">
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/kreate/">Kreate</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/kontrols/">Kontrols</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/knobs/">Knobs</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/knobs/EKIP/">Knobs Platform</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-products/designing-knobs-for-data-products.html">Data Product Knobs</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/dataknobs-for-cxo.html">Data Product for CxO</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-products/how-dataknobs-build-data-products.html">How DataKnobs Build Data Products</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/use-cases/">Case Studies</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://stocks-agent.dataknobs.com/">Stocks AI Agent for trading</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/knobs/examples-reference/">Knobs Example</a></li>
+</ul>
+</div>
+<div>
+<h5 class="text-lg font-semibold text-white mb-4">Slides Tutorials</h5>
+<ul class="space-y-2">
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/generative-ai-101-slides.html">GenAI Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/ai-assistants/tutorials.html">AI Assistant AI Tutorial</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/agent-ai/tutorials.html">Agent AI Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/agentic-ai/agent-engineering-guide.html">Agent AI Engineering Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/agentic-ai/">Agentic AI Course</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/vector-database/">Vector DB Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/10-llms/">LLM Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-products/">Data Product Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-products/guide.html">Data Product Guide</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-products/tutorial.html">Data Product Tutorial</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/10-llms/rag/">RAG Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/52-toon-tutorial/toon-slides.html">Toon Slides and Tutorial</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/10-llms/llm-models/">LLM Models List </a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/8-tpu-gpu/google-tpus-vs-nvidia-amd-gpus.html">GPU vs TPU</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/pdf-slides/anthropic-models/">Anthropic models</a></li>
+</ul>
+</div>
+<div>
+<h5 class="text-lg font-semibold text-white mb-4">Contact Us</h5>
+<div class="space-y-2">
+<p>Redmond<br/>WA, USA</p>
+<p>
+<a class="hover:text-white hover:underline transition-colors duration-200" href="mailto:contact@dataknobs.com">contact@dataknobs.com</a>
+</p>
+<p>
+<a class="hover:text-white hover:underline transition-colors duration-200" href="tel:+14253411222">+1 (425) 341-1222</a>
+</p>
+<p>
+</p>
+<p>
+</p>
+</div>
+<ul class="space-y-2">
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/cto/">GenAI for CTO and IT</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/chief-compliance-officer/">GenAI for Compliance Officer</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/vector-database/embeddings/embeddings-tutorial.html">Embeddings Tutorial</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-governance/data-quality-tutorial.html">Data Quality Tutorial</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-governance/data-lineage-tutorial.html">Data Lineage Tutorial</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/ai-twin/ai-twin-for-industrial-systems.html">AI Twin for Industrial Systems</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/use-cases/predictive-maintenance/predictive-maintenance-with-ai-for-cnc-machines.html">AI Predictive Maintenance -Dataknobs</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/agent-ai/use-cases/agent-ai-use-cases-for-real-impact.html">Agent AI Use Cases For Real Impact</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/agent-ai/agent-engineering-exec-deck.html">Agent Engineering Exec Deck</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/agent-ai/agent-engineering-guide.html">Agent Engineering Guide</a></li>
+</ul>
+</div>
+</div>
+<div class="mt-12 border-t border-gray-700 pt-8 flex flex-col items-center justify-between sm:flex-row">
+<p class="text-sm text-gray-400">© 2025 Dataknobs, Inc. All rights reserved.</p>
+<div class="flex space-x-4 mt-4 sm:mt-0">
+<a class="text-gray-400 hover:text-white transition-colors duration-200" href="https://www.facebook.com/dataknobs/">
+<span class="sr-only">Facebook</span>
+<svg aria-hidden="true" class="h-6 w-6" fill="currentColor" viewbox="0 0 24 24">
+<path clip-rule="evenodd" d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.772-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z" fill-rule="evenodd"></path>
+</svg>
+</a>
+<a class="text-gray-400 hover:text-white transition-colors duration-200" href="https://www.twitter.com/dataknobs/">
+<span class="sr-only">Twitter</span>
+<svg aria-hidden="true" class="h-6 w-6" fill="currentColor" viewbox="0 0 24 24">
+<path d="M8.29 20.251c7.547 0 11.675-6.253 11.675-11.675 0-.178 0-.355-.012-.53A8.348 8.348 0 0022 5.92a8.19 8.19 0 01-2.357.646 4.118 4.118 0 001.804-2.27 8.224 8.224 0 01-2.605.996 4.107 4.107 0 00-6.993 3.743 11.65 11.65 0 01-8.457-4.287 4.106 4.106 0 001.27 5.477A4.072 4.072 0 012.8 9.713v.052a4.105 4.105 0 003.292 4.022 4.095 4.095 0 01-1.853.07 4.108 4.108 0 003.834 2.85A8.233 8.233 0 012 18.407a11.616 11.616 0 006.29 1.84"></path>
+</svg>
+</a>
+<a class="text-gray-400 hover:text-white transition-colors duration-200" href="https://www.linkedin.com/company/dataknobs/">
+<span class="sr-only">LinkedIn</span>
+<svg aria-hidden="true" class="h-6 w-6" fill="currentColor" viewbox="0 0 24 24">
+<path clip-rule="evenodd" d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.783-1.75-1.75s.784-1.75 1.75-1.75 1.75.783 1.75 1.75-.784 1.75-1.75 1.75zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" fill-rule="evenodd"></path>
+</svg>
+</a>
+</div>
+</div>
+</div>
+</footer><script>(()=>{const b=document.getElementById('dk-menu-button'),n=document.getElementById('dk-mobile-nav');b.addEventListener('click',()=>{const open=n.classList.toggle('is-open');b.setAttribute('aria-expanded',String(open));});})();</script></body></html>

@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>Multi-Agent AI Systems: Orchestration and Control | Prashant Dhingra</title>
+<meta content="A practical guide to multi-agent orchestration, handoffs, specialist contracts, permissions, durable state, testing, and cost per verified outcome." name="description"/><meta content="Prashant Dhingra" name="author"/>
+<meta content="multi-agent AI, agent orchestration, agent handoffs, coordination protocols, AI workflow design, agent safety" name="keywords"/><meta content="index,follow" name="robots"/><meta content="noindex,follow" name="googlebot"/>
+<link href="https://www.dataknobs.com/technology/drafts/multi-agent-ai-systems-orchestration-and-control.html" rel="canonical"/><meta content="article" property="og:type"/>
+<meta content="Multi-Agent AI Systems: Orchestration and Control" property="og:title"/><meta content="A practical guide to multi-agent orchestration, handoffs, specialist contracts, permissions, durable state, testing, and cost per verified outcome." property="og:description"/>
+<meta content="https://www.dataknobs.com/technology/drafts/multi-agent-ai-systems-orchestration-and-control.html" property="og:url"/><meta content="Prashant Dhingra" property="og:site_name"/>
+<meta content="summary" name="twitter:card"/><meta content="Multi-Agent AI Systems: Orchestration and Control" name="twitter:title"/><meta content="A practical guide to multi-agent orchestration, handoffs, specialist contracts, permissions, durable state, testing, and cost per verified outcome." name="twitter:description"/>
+<meta content="A practical guide to multi-agent orchestration, handoffs, specialist contracts, permissions, durable state, testing, and cost per verified outcome." name="ai-summary"/><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://www.dataknobs.com/#author","name":"Prashant Dhingra","url":"https://www.dataknobs.com/"},{"@type":"WebPage","@id":"https://www.dataknobs.com/technology/drafts/multi-agent-ai-systems-orchestration-and-control.html#webpage","url":"https://www.dataknobs.com/technology/drafts/multi-agent-ai-systems-orchestration-and-control.html","name":"Multi-Agent AI Systems: Orchestration and Control","description":"A practical guide to multi-agent orchestration, handoffs, specialist contracts, permissions, durable state, testing, and cost per verified outcome.","inLanguage":"en"},{"@type":"TechArticle","@id":"https://www.dataknobs.com/technology/drafts/multi-agent-ai-systems-orchestration-and-control.html#article","url":"https://www.dataknobs.com/technology/drafts/multi-agent-ai-systems-orchestration-and-control.html","headline":"Multi-Agent AI Systems: Orchestration and Control","description":"A practical guide to multi-agent orchestration, handoffs, specialist contracts, permissions, durable state, testing, and cost per verified outcome.","inLanguage":"en","author":{"@id":"https://www.dataknobs.com/#author"},"mainEntityOfPage":{"@id":"https://www.dataknobs.com/technology/drafts/multi-agent-ai-systems-orchestration-and-control.html#webpage"},"about":"Agent Engineering","isAccessibleForFree":true,"image":["https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/multi-agent-systems/images/Slide1000/multi-agent-systems-1.png"]},{"@type":"FAQPage","@id":"https://www.dataknobs.com/technology/drafts/multi-agent-ai-systems-orchestration-and-control.html#faq","url":"https://www.dataknobs.com/technology/drafts/multi-agent-ai-systems-orchestration-and-control.html","mainEntity":[{"@type":"Question","name":"Do multi-agent systems always outperform a single agent?","acceptedAnswer":{"@type":"Answer","text":"No. They can improve separation of concerns or parallel task coverage, but they also introduce orchestration overhead, higher costs, and new failure modes. Test them against a simpler baseline."}},{"@type":"Question","name":"What is the difference between an agent handoff and an agent used as a tool?","acceptedAnswer":{"@type":"Answer","text":"In a handoff, a specialist takes over the next segment. With agent-as-tool, the original manager remains responsible and uses the specialist for a limited task."}},{"@type":"Question","name":"Should agents share one long memory?","acceptedAnswer":{"@type":"Answer","text":"Not by default. Shared memory can expose data across tasks and enable conflicting writes. Give agents only the minimum authorized context, and maintain a durable event log with access controls."}},{"@type":"Question","name":"Can one agent approve another agent's production action?","acceptedAnswer":{"@type":"Answer","text":"An agent may recommend approval or gather evidence, but a trusted policy service and, for high-impact actions, an authorized person should validate and approve the action."}},{"@type":"Question","name":"What is the most important deployment metric?","acceptedAnswer":{"@type":"Answer","text":"Verified end-to-end task success is the foundation. Pair it with latency, cost, recovery behavior, and security metrics so a fast but incorrect workflow isn’t mistaken for progress."}}]}]}</script><link href="https://css.kreatewebsites.com/css-designs/dataknobs-slide-1/dataknobs-theme.css" rel="stylesheet"/><link href="https://storage.googleapis.com/css-designs/brand-g/dataknobs-periwinkle-indigo/favicon/favicon.ico" rel="icon" sizes="any"/><link href="https://storage.googleapis.com/css-designs/brand-g/dataknobs-periwinkle-indigo/favicon/favicon-32.png" rel="icon" sizes="32x32" type="image/png"/><link href="https://storage.googleapis.com/css-designs/brand-g/dataknobs-periwinkle-indigo/favicon/favicon-16.png" rel="icon" sizes="16x16" type="image/png"/><link href="https://storage.googleapis.com/css-designs/brand-g/dataknobs-periwinkle-indigo/favicon/favicon-180.png" rel="apple-touch-icon" sizes="180x180"/><link href="https://storage.googleapis.com/css-designs/brand-g/dataknobs-periwinkle-indigo/favicon/site.webmanifest" rel="manifest"/><link href="https://storage.googleapis.com/css-designs/purple/kreatewebsites.production.css" rel="stylesheet"/>
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-JF94J1W5MC"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-JF94J1W5MC');
+</script></head>
+<body class="dk-page" id="top"><header class="dk-header"><div class="dk-container dk-header-inner"><div class="dk-header-row"><a class="dk-logo-link dk-card-title" href="https://www.dataknobs.com/">Prashant Dhingra</a><nav aria-label="Main navigation" class="dk-nav dk-nav--desktop"><a class="dk-nav-link" href="https://www.dataknobs.com/">Home</a><a class="dk-nav-link" href="https://www.dataknobs.com/technology/">Technology</a><a class="dk-nav-link" href="index.html">Article library</a></nav><button aria-controls="dk-mobile-nav" aria-expanded="false" aria-label="Toggle navigation" class="dk-menu-button" id="dk-menu-button" type="button">☰</button></div><nav aria-label="Mobile navigation" class="dk-mobile-nav" id="dk-mobile-nav"><a class="dk-mobile-link" href="https://www.dataknobs.com/">Home</a><a class="dk-mobile-link" href="https://www.dataknobs.com/technology/">Technology</a><a class="dk-mobile-link" href="index.html">Article library</a></nav></div></header><section class="dk-hero dk-hero--article"><div class="dk-container dk-hero-grid"><div class="dk-hero-copy"><span class="dk-badge dk-badge--inverse">Technology &amp; AI</span><h1 class="dk-hero-title" id="article-title">Multi-Agent AI Systems: Orchestration and Control</h1><p class="dk-hero-lead">When to use specialist agents, how to delegate safely, and how to validate outcomes across a coordinated workflow.</p><div class="dk-topic-meta"><span class="dk-topic-meta-item">By Prashant Dhingra</span><span class="dk-topic-meta-item">10 source slides</span></div></div></div></section><main class="dk-article-shell"><span id="main-content"></span><div class="dk-container dk-article-layout"><article class="dk-article-content" id="article"><div class="dk-prose"><div class="dk-breadcrumb-inner"><a href="index.html">Batch 15</a><span>/</span><span>Agent Engineering</span></div>
+<div class="dk-callout">A practical guide to multi-agent orchestration, handoffs, specialist contracts, permissions, durable state, testing, and cost per verified outcome.</div>
+<div class="dk-callout"><strong>Central takeaway</strong><p>Use more than one agent only when specialization improves accountability, quality, safety, speed or cost. Keep authorization and state outside model text.</p></div>
+<p>A <strong>multi-agent AI system</strong> Breaks a business objective into work handled by multiple specialized components that can reason, use tools, exchange structured results, and sometimes delegate tasks further. This approach is useful when distinct tasks truly need different expertise, permissions, context, or execution schedules. It is not inherently more intelligent or reliable than a single well-designed agent. The architectural challenge is coordinating specialists while ensuring one accountable workflow is responsible for the final result.</p>
+<p>The <a href="https://developers.openai.com/api/docs/guides/agents/orchestration">OpenAI documentation on orchestration and handoffs</a> separates specialist calls controlled by the manager from handoffs where a specialist takes control. These differences are practical design decisions, not merely diagram styles. This independent technical guide includes ten original presentation-image URLs. The remote images could not be visually inspected, so the technical explanations below are <strong>not claims about the content of unseen slides</strong>.</p>
+<h2 class="dk-article-heading" id="begin-with-the-unit-of-work-not-the-number-of-agents">Begin with the unit of work, not the number of agents</h2>
+<p>An agent brings together a model, instructions, available tools, and an active context. A multi-agent workflow links multiple such units using a coordinator, shared workflow state, or a defined communication protocol. A set of prompts run one after another does not automatically constitute a decentralized multi-agent architecture; it may simply be a well-designed pipeline built from model calls.</p>
+<p>The first question is whether one agent with typed tools is enough. Dividing the work adds latency, more calls, inter-agent interfaces, more complex tracing, and the risk that one agent’s error will affect downstream work. Specialization is warranted when it limits an agent’s authority, improves independent evaluation, safeguards context boundaries, enables parallel work, or clarifies ownership.</p>
+<div aria-label="Scrollable comparison table" class="dk-table-wrap" role="region" tabindex="0"><table class="dk-table">
+<thead>
+<tr>
+<th>Structure</th>
+<th>Who controls the next action?</th>
+<th>Best fit</th>
+<th>Typical risk</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Single agent with tools</td>
+<td>One model-driven loop</td>
+<td>Small tasks with one accountability owner</td>
+<td>Broad context or tool sprawl</td>
+</tr>
+<tr>
+<td>Fixed workflow of agents</td>
+<td>Application code</td>
+<td>Predictable stages and audit requirements</td>
+<td>Rigid flow misses unusual cases</td>
+</tr>
+<tr>
+<td>Manager with specialists as tools</td>
+<td>Coordinator</td>
+<td>Research, synthesis, quality review</td>
+<td>Coordinator hides specialist uncertainty</td>
+</tr>
+<tr>
+<td>Handoff between peers</td>
+<td>Receiving agent</td>
+<td>Distinct conversational domains or policies</td>
+<td>Loss of task context or unclear owner</td>
+</tr>
+<tr>
+<td>Parallel specialist team</td>
+<td>Coordinator or reducer</td>
+<td>Independent investigations</td>
+<td>Conflicting answers and high cost</td>
+</tr>
+<tr>
+<td>Hierarchical or recursive team</td>
+<td>Several levels of delegation</td>
+<td>Large decomposable work with bounded scope</td>
+<td>Runaway delegation and coordination overhead</td>
+</tr>
+</tbody>
+</table></div>
+<p>The OpenAI <a href="https://openai.github.io/openai-agents-python/multi_agent/">Agents SDK orchestration guide</a> Describes orchestration directed by both models and code. Code can enforce steps that must always occur, while a model can select among constrained paths for ambiguous tasks. A hybrid design is often more operationally defensible than unrestricted autonomous delegation.</p>
+<div id="source-slides"><figure class="dk-slide-frame" id="slide-1"><a href="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/multi-agent-systems/images/Slide1000/multi-agent-systems-1.png" rel="noopener noreferrer" target="_blank" title="Open original slide 1"><img alt="Unverified source slide 1 of 10 from the Multi Agent Systems presentation" class="dk-slide-image" decoding="async" height="563" loading="lazy" sizes="(max-width:600px) 100vw, (max-width:1100px) 50vw, 390px" src="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/multi-agent-systems/images/Slide1000/multi-agent-systems-1.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/multi-agent-systems/images/Slide600/multi-agent-systems-1.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/multi-agent-systems/images/Slide900/multi-agent-systems-1.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/multi-agent-systems/images/Slide1000/multi-agent-systems-1.png 1000w" width="1000"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 1 of 10</figcaption></figure><figure class="dk-slide-frame" id="slide-2"><a href="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/multi-agent-systems/images/Slide1000/multi-agent-systems-2.png" rel="noopener noreferrer" target="_blank" title="Open original slide 2"><img alt="Unverified source slide 2 of 10 from the Multi Agent Systems presentation" class="dk-slide-image" decoding="async" height="563" loading="lazy" sizes="(max-width:600px) 100vw, (max-width:1100px) 50vw, 390px" src="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/multi-agent-systems/images/Slide1000/multi-agent-systems-2.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/multi-agent-systems/images/Slide600/multi-agent-systems-2.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/multi-agent-systems/images/Slide900/multi-agent-systems-2.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/multi-agent-systems/images/Slide1000/multi-agent-systems-2.png 1000w" width="1000"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 2 of 10</figcaption></figure></div><h2 class="dk-article-heading" id="design-contracts-for-every-specialist">Design contracts for every specialist</h2>
+<p>Each specialist needs an explicit <strong>input contract</strong>, <strong>output schema</strong>, <strong>allowed tools</strong>, <strong>data scope</strong>, <strong>time budget</strong>, and <strong>failure response</strong>. Roles such as "researcher" or "reviewer" are too vague unless they specify accepted evidence and a measurable deliverable.</p>
+<p>For instance, an evidence collector might be given a ticker, reporting period, and approved source list, and return document IDs, timestamps, and substantiated facts. A financial analyst may calculate ratios but should not alter the evidence collector’s source URLs. A reviewer can flag unsupported claims without being granted write access to the underlying financial database.</p>
+<pre><code>{
+  "task_id": "task-2047",
+  "role": "source_collector",
+  "objective": "Find filings available by the analysis cutoff",
+  "scope": {"company": "EXAMPLE", "cutoff_utc": "2026-09-30T23:59:00Z"},
+  "allowed_tools": ["filing_search", "filing_read"],
+  "output": {"documents": [], "unresolved_questions": []},
+  "limits": {"max_tool_calls": 12, "deadline_seconds": 45}
+}
+</code></pre>
+<p>This is <strong>illustrative application JSON</strong>, rather than a standard Agent SDK configuration or an actual filing query. Its value is conceptual: the execution layer can check scope and limits before invoking a model or tool. Keep task identifiers immutable, and ensure every child task references a parent trace so later investigations can reconstruct the decision path.</p>
+<div><figure class="dk-slide-frame" id="slide-3"><a href="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/multi-agent-systems/images/Slide1000/multi-agent-systems-3.png" rel="noopener noreferrer" target="_blank" title="Open original slide 3"><img alt="Unverified source slide 3 of 10 from the Multi Agent Systems presentation" class="dk-slide-image" decoding="async" height="563" loading="lazy" sizes="(max-width:600px) 100vw, (max-width:1100px) 50vw, 390px" src="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/multi-agent-systems/images/Slide1000/multi-agent-systems-3.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/multi-agent-systems/images/Slide600/multi-agent-systems-3.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/multi-agent-systems/images/Slide900/multi-agent-systems-3.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/multi-agent-systems/images/Slide1000/multi-agent-systems-3.png 1000w" width="1000"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 3 of 10</figcaption></figure></div><h2 class="dk-article-heading" id="choose-between-manager-calls-and-handoffs">Choose between manager calls and handoffs</h2>
+<p>In a <strong>manager pattern</strong>, the coordinator remains accountable for the response to the user and uses specialist agents as bounded tools. It can consult a retrieval specialist and a numerical analyst, compare their results, and cite only claims backed by evidence. This helps centralize final-response policy and preserve a single user-facing conversation.</p>
+<p>In a <strong>handoff pattern</strong>, a triage agent transfers control to the specialist responsible for the next segment. A billing assistant might pass a refund request to a refund specialist with different policies and tools. The handoff should clearly specify the reason, authorized task, relevant safe history, expected output, and escalation route. Sharing the entire conversation with the recipient without filtering could reveal unrelated personal data and untrusted text.</p>
+<p>Some tasks require neither pattern. A deterministic pipeline for classification, retrieval, calculation, and review may be easier to test and less costly to run. Parallel agents are useful when two source searches or independent reviews can happen concurrently. They offer little benefit when each step depends on the prior result or multiple workers would compete over the same record.</p>
+<div><figure class="dk-slide-frame" id="slide-4"><a href="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/multi-agent-systems/images/Slide1000/multi-agent-systems-4.png" rel="noopener noreferrer" target="_blank" title="Open original slide 4"><img alt="Unverified source slide 4 of 10 from the Multi Agent Systems presentation" class="dk-slide-image" decoding="async" height="563" loading="lazy" sizes="(max-width:600px) 100vw, (max-width:1100px) 50vw, 390px" src="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/multi-agent-systems/images/Slide1000/multi-agent-systems-4.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/multi-agent-systems/images/Slide600/multi-agent-systems-4.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/multi-agent-systems/images/Slide900/multi-agent-systems-4.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/multi-agent-systems/images/Slide1000/multi-agent-systems-4.png 1000w" width="1000"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 4 of 10</figcaption></figure></div><h2 class="dk-article-heading" id="keep-workflow-state-outside-transient-model-context">Keep workflow state outside transient model context</h2>
+<p>Conversation text is not a transaction log. Record run status and decisions in a durable state machine that is independent of the model’s working memory. A useful sequence of states is. <code>queued -&gt; running -&gt; awaiting_approval -&gt; succeeded</code>, with explicit <code>failed</code>, <code>cancelled</code> and <code>timed_out</code> branches. A retry should rehydrate state from the durable store, not assume the model remembers what happened before a crash.</p>
+<p>Capture the versioned task specification, agent identity, permitted tools, source references, output validation results, approval evidence, attempt number, and terminal state. For calls that cause side effects, such as sending email or publishing a website, require <strong>idempotency keys</strong>. A retry after a network timeout must not publish twice merely because the model did not see the first response.</p>
+<p>Don’t give every agent write access to a shared memory file. Concurrent writers could overwrite decisions or contaminate one another’s context. Instead, use an append-only event history with a controlled state reducer, and apply version checks to mutable business objects. Treat memory proposed by an agent as evidence for review, not as a policy update that takes effect automatically.</p>
+<div><figure class="dk-slide-frame" id="slide-5"><a href="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/multi-agent-systems/images/Slide1000/multi-agent-systems-5.png" rel="noopener noreferrer" target="_blank" title="Open original slide 5"><img alt="Unverified source slide 5 of 10 from the Multi Agent Systems presentation" class="dk-slide-image" decoding="async" height="563" loading="lazy" sizes="(max-width:600px) 100vw, (max-width:1100px) 50vw, 390px" src="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/multi-agent-systems/images/Slide1000/multi-agent-systems-5.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/multi-agent-systems/images/Slide600/multi-agent-systems-5.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/multi-agent-systems/images/Slide900/multi-agent-systems-5.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/multi-agent-systems/images/Slide1000/multi-agent-systems-5.png 1000w" width="1000"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 5 of 10</figcaption></figure></div><h2 class="dk-article-heading" id="separate-reasoning-from-authorization">Separate reasoning from authorization</h2>
+<p>An agent may suggest an action, but only application code can determine whether the actor is authorized to carry it out. Tool authorization must rely on the authenticated user, tenant, resource, approved operation, and policy version. A specialist cannot obtain extra privileges by claiming another agent approved the action.</p>
+<p>The <a href="https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html">OWASP AI Agent Security Cheat Sheet</a> It identifies prompt injection, tool misuse, memory poisoning, data exfiltration, and privilege escalation as significant risks. Recommended safeguards include least-privilege tools, isolated memory, structured validation, monitoring, human review of high-risk actions, and restrictions on tool chains. These controls should sit outside any individual prompt, since untrusted retrieved content may try to alter instructions.</p>
+<p>A practical security boundary looks like this:</p>
+<pre><code>User request + authenticated identity
+          |
+Coordinator / workflow policy
+          |
+Specialists with scoped read tools
+          |
+Typed result schemas and evidence checks
+          |
+Action gateway: policy, approval, idempotency
+          |
+Business system + immutable audit event
+</code></pre>
+<p>A compromised summarization agent must not be able to transfer funds or alter production permissions simply because its text persuades the coordinator. For sensitive actions, use short-lived credentials, approved destinations, rate limits, and human review.</p>
+<div><figure class="dk-slide-frame" id="slide-6"><a href="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/multi-agent-systems/images/Slide1000/multi-agent-systems-6.png" rel="noopener noreferrer" target="_blank" title="Open original slide 6"><img alt="Unverified source slide 6 of 10 from the Multi Agent Systems presentation" class="dk-slide-image" decoding="async" height="563" loading="lazy" sizes="(max-width:600px) 100vw, (max-width:1100px) 50vw, 390px" src="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/multi-agent-systems/images/Slide1000/multi-agent-systems-6.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/multi-agent-systems/images/Slide600/multi-agent-systems-6.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/multi-agent-systems/images/Slide900/multi-agent-systems-6.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/multi-agent-systems/images/Slide1000/multi-agent-systems-6.png 1000w" width="1000"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 6 of 10</figcaption></figure></div><h2 class="dk-article-heading" id="resolve-disagreement-without-inventing-consensus">Resolve disagreement without inventing consensus</h2>
+<p>Agents may disagree because they reviewed different documents, applied different definitions, or made mistakes. A majority vote cannot replace source verification. Begin by comparing data provenance, timestamps, and the precise question each agent answered. If one used trailing-twelve-month revenue while another used quarterly revenue, the difference may be definitional rather than factual.</p>
+<p>Define a reducer that accepts only structured specialist results. It can mark <code>agreed</code>, <code>conflicting</code>, <code>insufficient_evidence</code>, or <code>requires_human_review</code>; attach the supporting document references and explain which claims remain unresolved. Suppressing a minority result simply to produce a smooth narrative hides operational risk.</p>
+<p>An independent verifier may check calculations, citation inclusion, authorization decisions, or code execution traces. It must not validate a finding simply because it is stated with confidence. For critical tasks, keep the model proposing an action separate from the deterministic validator checking policy and the human who approves irreversible changes.</p>
+<div><figure class="dk-slide-frame" id="slide-7"><a href="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/multi-agent-systems/images/Slide1000/multi-agent-systems-7.png" rel="noopener noreferrer" target="_blank" title="Open original slide 7"><img alt="Unverified source slide 7 of 10 from the Multi Agent Systems presentation" class="dk-slide-image" decoding="async" height="563" loading="lazy" sizes="(max-width:600px) 100vw, (max-width:1100px) 50vw, 390px" src="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/multi-agent-systems/images/Slide1000/multi-agent-systems-7.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/multi-agent-systems/images/Slide600/multi-agent-systems-7.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/multi-agent-systems/images/Slide900/multi-agent-systems-7.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/multi-agent-systems/images/Slide1000/multi-agent-systems-7.png 1000w" width="1000"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 7 of 10</figcaption></figure></div><h2 class="dk-article-heading" id="illustrative-workflow-due-diligence-research">Illustrative workflow: due-diligence research</h2>
+<p>Consider a fictional research request: “Prepare a point-in-time summary of an acquisition target.” The coordinator assigns four clearly scoped tasks. A retrieval agent searches authorized documents up to an analysis cutoff; a finance agent extracts data and calculates ratios; a risk agent reviews contractual obligations; and a reviewer verifies that each material statement is supported by documentary evidence. The result is an evidence-backed memo that includes a section listing unanswered questions.</p>
+<p>After retrieval, the coordinator can run finance and contract analysis in parallel. It should combine the results only after each specialist provides its evidence IDs, data version, calculation definition, and exceptions. If a source is unavailable, the workflow can produce a partial memo that identifies the missing evidence instead of inventing a substitute. All example values in this paragraph are hypothetical; no real transaction was evaluated.</p>
+<p>The same pattern works for customer support, web publishing and data-quality review. The key is deciding where <em>specialization improves control</em> and where a simple typed tool would be sufficient.</p>
+<div><figure class="dk-slide-frame" id="slide-8"><a href="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/multi-agent-systems/images/Slide1000/multi-agent-systems-8.png" rel="noopener noreferrer" target="_blank" title="Open original slide 8"><img alt="Unverified source slide 8 of 10 from the Multi Agent Systems presentation" class="dk-slide-image" decoding="async" height="563" loading="lazy" sizes="(max-width:600px) 100vw, (max-width:1100px) 50vw, 390px" src="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/multi-agent-systems/images/Slide1000/multi-agent-systems-8.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/multi-agent-systems/images/Slide600/multi-agent-systems-8.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/multi-agent-systems/images/Slide900/multi-agent-systems-8.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/multi-agent-systems/images/Slide1000/multi-agent-systems-8.png 1000w" width="1000"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 8 of 10</figcaption></figure></div><h2 class="dk-article-heading" id="evaluate-the-complete-system-not-isolated-agents">Evaluate the complete system, not isolated agents</h2>
+<p>Useful tests should cover a golden task set, malformed tool responses, unavailable evidence, authorization failures, conflicting agent outputs, duplicate events, partial timeouts, and attempts to inject instructions via retrieved documents. Run tests whenever models, prompts, tools, connectors, or memory policies change. Measure whether the <strong>end-to-end business result</strong> is correct rather than grading only each specialist's text.</p>
+<div aria-label="Scrollable comparison table" class="dk-table-wrap" role="region" tabindex="0"><table class="dk-table">
+<thead>
+<tr>
+<th>Operational measure</th>
+<th>Practical interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Verified task success</td>
+<td>Completed tasks whose outputs passed evidence and policy checks</td>
+</tr>
+<tr>
+<td>Handoff accuracy</td>
+<td>Correct specialist assigned without unauthorized context transfer</td>
+</tr>
+<tr>
+<td>Conflict-resolution quality</td>
+<td>Disagreement surfaced and resolved with evidence or escalation</td>
+</tr>
+<tr>
+<td>Cost per verified outcome</td>
+<td>Total model and tool spend divided by valid completed tasks</td>
+</tr>
+<tr>
+<td>End-to-end latency</td>
+<td>Time including queues, parallel branches and human approvals</td>
+</tr>
+<tr>
+<td>Recovery success</td>
+<td>Runs that resume safely after crash or timeout</td>
+</tr>
+<tr>
+<td>Unauthorized-action rate</td>
+<td>Actions blocked, attempted or executed outside permitted scope</td>
+</tr>
+</tbody>
+</table></div>
+<p>Compute cost on the <strong>whole workflow</strong>: not per individual model call. A five-agent workflow that saves thirty seconds on successful runs may still be a poor design if it doubles escalation volume and causes frequent retries. Compare it with a single-agent-plus-tools baseline using the same task mix and success criteria.</p>
+<div><figure class="dk-slide-frame" id="slide-9"><a href="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/multi-agent-systems/images/Slide1000/multi-agent-systems-9.png" rel="noopener noreferrer" target="_blank" title="Open original slide 9"><img alt="Unverified source slide 9 of 10 from the Multi Agent Systems presentation" class="dk-slide-image" decoding="async" height="563" loading="lazy" sizes="(max-width:600px) 100vw, (max-width:1100px) 50vw, 390px" src="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/multi-agent-systems/images/Slide1000/multi-agent-systems-9.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/multi-agent-systems/images/Slide600/multi-agent-systems-9.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/multi-agent-systems/images/Slide900/multi-agent-systems-9.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/multi-agent-systems/images/Slide1000/multi-agent-systems-9.png 1000w" width="1000"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 9 of 10</figcaption></figure></div><h2 class="dk-article-heading" id="practical-rollout-plan">Practical rollout plan</h2>
+<p>Begin with one agent and clearly defined tool contracts. Extract one difficult subtask into a specialist while preserving a baseline execution trace. Add a coordinator only when ownership of the final output is clear. Introduce parallel work only after tests confirm the branches are independent. Put approval gates in place before granting specialists tools that can cause side effects. Finally, monitor end-to-end metrics and remove agent boundaries that fail to improve quality, safety, or cost-effectiveness.</p>
+<p>A good multi-agent architecture is less like an unstructured conversation among synthetic employees and more like a <strong>controlled workflow with typed delegation</strong>. The agents supply flexible reasoning; the platform supplies identity, state, evidence, policy and accountability.</p>
+<div><figure class="dk-slide-frame" id="slide-10"><a href="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/multi-agent-systems/images/Slide1000/multi-agent-systems-10.png" rel="noopener noreferrer" target="_blank" title="Open original slide 10"><img alt="Unverified source slide 10 of 10 from the Multi Agent Systems presentation" class="dk-slide-image" decoding="async" height="563" loading="lazy" sizes="(max-width:600px) 100vw, (max-width:1100px) 50vw, 390px" src="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/multi-agent-systems/images/Slide1000/multi-agent-systems-10.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/multi-agent-systems/images/Slide600/multi-agent-systems-10.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/multi-agent-systems/images/Slide900/multi-agent-systems-10.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/multi-agent-systems/images/Slide1000/multi-agent-systems-10.png 1000w" width="1000"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 10 of 10</figcaption></figure></div><h2 class="dk-article-heading" id="frequently-asked-questions">Frequently asked questions</h2>
+<h3 class="dk-card-title" id="do-multi-agent-systems-always-outperform-a-single-agent">Do multi-agent systems always outperform a single agent?</h3>
+<p>No. They can improve separation of concerns or parallel task coverage, but they also introduce orchestration overhead, higher costs, and new failure modes. Test them against a simpler baseline.</p>
+<h3 class="dk-card-title" id="what-is-the-difference-between-an-agent-handoff-and-an-agent-used-as-a-tool">What is the difference between an agent handoff and an agent used as a tool?</h3>
+<p>In a handoff, a specialist takes over the next segment. With agent-as-tool, the original manager remains responsible and uses the specialist for a limited task.</p>
+<h3 class="dk-card-title" id="should-agents-share-one-long-memory">Should agents share one long memory?</h3>
+<p>Not by default. Shared memory can expose data across tasks and enable conflicting writes. Give agents only the minimum authorized context, and maintain a durable event log with access controls.</p>
+<h3 class="dk-card-title" id="can-one-agent-approve-another-agent-s-production-action">Can one agent approve another agent's production action?</h3>
+<p>An agent may recommend approval or gather evidence, but a trusted policy service and, for high-impact actions, an authorized person should validate and approve the action.</p>
+<h3 class="dk-card-title" id="what-is-the-most-important-deployment-metric">What is the most important deployment metric?</h3>
+<p>Verified end-to-end task success is the foundation. Pair it with latency, cost, recovery behavior, and security metrics so a fast but incorrect workflow isn’t mistaken for progress.</p>
+<h2 class="dk-article-heading" id="references">References</h2>
+<ul>
+<li><a href="https://developers.openai.com/api/docs/guides/agents/orchestration">OpenAI: Orchestration and handoffs</a></li>
+<li><a href="https://openai.github.io/openai-agents-python/multi_agent/">OpenAI Agents SDK: Agent orchestration</a></li>
+<li><a href="https://developers.openai.com/api/docs/guides/agents/running-agents">OpenAI: Running agents</a></li>
+<li><a href="https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html">OWASP AI Agent Security Cheat Sheet</a></li>
+</ul>
+
+
+</div></article><aside aria-label="On this page" class="dk-toc"><div class="dk-toc-card"><h2 class="dk-toc-title">On this page</h2><ul class="dk-toc-list"><li><a class="dk-toc-link" href="#begin-with-the-unit-of-work-not-the-number-of-agents">Begin with the unit of work, not the number of agents</a></li><li><a class="dk-toc-link" href="#design-contracts-for-every-specialist">Design contracts for every specialist</a></li><li><a class="dk-toc-link" href="#choose-between-manager-calls-and-handoffs">Choose between manager calls and handoffs</a></li><li><a class="dk-toc-link" href="#keep-workflow-state-outside-transient-model-context">Keep workflow state outside transient model context</a></li><li><a class="dk-toc-link" href="#separate-reasoning-from-authorization">Separate reasoning from authorization</a></li><li><a class="dk-toc-link" href="#resolve-disagreement-without-inventing-consensus">Resolve disagreement without inventing consensus</a></li><li><a class="dk-toc-link" href="#illustrative-workflow-due-diligence-research">Illustrative workflow: due-diligence research</a></li><li><a class="dk-toc-link" href="#evaluate-the-complete-system-not-isolated-agents">Evaluate the complete system, not isolated agents</a></li><li><a class="dk-toc-link" href="#practical-rollout-plan">Practical rollout plan</a></li><li><a class="dk-toc-link" href="#frequently-asked-questions">Frequently asked questions</a></li><li><a class="dk-toc-link" href="#references">References</a></li><li><a class="dk-toc-link" href="#source-slides">Original slide references</a></li></ul></div></aside></div></main><footer class="bg-gray-800 text-gray-300">
+<div class="container mx-auto px-6 py-12 lg:px-8">
+<div class="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
+<div>
+<h5 class="text-lg font-semibold text-white mb-4">Company</h5>
+<ul class="space-y-2">
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/about-dataknobs/">About Us</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/value-proposition/">Value Proposition</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/use-cases/">Use Cases Built</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/">Products and Capabilities</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-products/stocks-ai-assistant/">Stocks AI Assistant</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/about-dataknobs/leadership/">Founder</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/dataknobs-engagement-model.html">Dataknobs Engagement Model</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/blog/">Blog</a></li>
+</ul>
+</div>
+<div>
+<h5 class="text-lg font-semibold text-white mb-4">Products</h5>
+<ul class="space-y-2">
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/kreate/">Kreate</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/kontrols/">Kontrols</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/knobs/">Knobs</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/knobs/EKIP/">Knobs Platform</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-products/designing-knobs-for-data-products.html">Data Product Knobs</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/dataknobs-for-cxo.html">Data Product for CxO</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-products/how-dataknobs-build-data-products.html">How DataKnobs Build Data Products</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/use-cases/">Case Studies</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://stocks-agent.dataknobs.com/">Stocks AI Agent for trading</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/knobs/examples-reference/">Knobs Example</a></li>
+</ul>
+</div>
+<div>
+<h5 class="text-lg font-semibold text-white mb-4">Slides Tutorials</h5>
+<ul class="space-y-2">
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/generative-ai-101-slides.html">GenAI Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/ai-assistants/tutorials.html">AI Assistant AI Tutorial</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/agent-ai/tutorials.html">Agent AI Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/agentic-ai/agent-engineering-guide.html">Agent AI Engineering Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/agentic-ai/">Agentic AI Course</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/vector-database/">Vector DB Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/10-llms/">LLM Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-products/">Data Product Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-products/guide.html">Data Product Guide</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-products/tutorial.html">Data Product Tutorial</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/10-llms/rag/">RAG Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/52-toon-tutorial/toon-slides.html">Toon Slides and Tutorial</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/10-llms/llm-models/">LLM Models List </a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/8-tpu-gpu/google-tpus-vs-nvidia-amd-gpus.html">GPU vs TPU</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/pdf-slides/anthropic-models/">Anthropic models</a></li>
+</ul>
+</div>
+<div>
+<h5 class="text-lg font-semibold text-white mb-4">Contact Us</h5>
+<div class="space-y-2">
+<p>Redmond<br/>WA, USA</p>
+<p>
+<a class="hover:text-white hover:underline transition-colors duration-200" href="mailto:contact@dataknobs.com">contact@dataknobs.com</a>
+</p>
+<p>
+<a class="hover:text-white hover:underline transition-colors duration-200" href="tel:+14253411222">+1 (425) 341-1222</a>
+</p>
+<p>
+</p>
+<p>
+</p>
+</div>
+<ul class="space-y-2">
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/cto/">GenAI for CTO and IT</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/chief-compliance-officer/">GenAI for Compliance Officer</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/vector-database/embeddings/embeddings-tutorial.html">Embeddings Tutorial</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-governance/data-quality-tutorial.html">Data Quality Tutorial</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-governance/data-lineage-tutorial.html">Data Lineage Tutorial</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/ai-twin/ai-twin-for-industrial-systems.html">AI Twin for Industrial Systems</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/use-cases/predictive-maintenance/predictive-maintenance-with-ai-for-cnc-machines.html">AI Predictive Maintenance -Dataknobs</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/agent-ai/use-cases/agent-ai-use-cases-for-real-impact.html">Agent AI Use Cases For Real Impact</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/agent-ai/agent-engineering-exec-deck.html">Agent Engineering Exec Deck</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/agent-ai/agent-engineering-guide.html">Agent Engineering Guide</a></li>
+</ul>
+</div>
+</div>
+<div class="mt-12 border-t border-gray-700 pt-8 flex flex-col items-center justify-between sm:flex-row">
+<p class="text-sm text-gray-400">© 2025 Dataknobs, Inc. All rights reserved.</p>
+<div class="flex space-x-4 mt-4 sm:mt-0">
+<a class="text-gray-400 hover:text-white transition-colors duration-200" href="https://www.facebook.com/dataknobs/">
+<span class="sr-only">Facebook</span>
+<svg aria-hidden="true" class="h-6 w-6" fill="currentColor" viewbox="0 0 24 24">
+<path clip-rule="evenodd" d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.772-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z" fill-rule="evenodd"></path>
+</svg>
+</a>
+<a class="text-gray-400 hover:text-white transition-colors duration-200" href="https://www.twitter.com/dataknobs/">
+<span class="sr-only">Twitter</span>
+<svg aria-hidden="true" class="h-6 w-6" fill="currentColor" viewbox="0 0 24 24">
+<path d="M8.29 20.251c7.547 0 11.675-6.253 11.675-11.675 0-.178 0-.355-.012-.53A8.348 8.348 0 0022 5.92a8.19 8.19 0 01-2.357.646 4.118 4.118 0 001.804-2.27 8.224 8.224 0 01-2.605.996 4.107 4.107 0 00-6.993 3.743 11.65 11.65 0 01-8.457-4.287 4.106 4.106 0 001.27 5.477A4.072 4.072 0 012.8 9.713v.052a4.105 4.105 0 003.292 4.022 4.095 4.095 0 01-1.853.07 4.108 4.108 0 003.834 2.85A8.233 8.233 0 012 18.407a11.616 11.616 0 006.29 1.84"></path>
+</svg>
+</a>
+<a class="text-gray-400 hover:text-white transition-colors duration-200" href="https://www.linkedin.com/company/dataknobs/">
+<span class="sr-only">LinkedIn</span>
+<svg aria-hidden="true" class="h-6 w-6" fill="currentColor" viewbox="0 0 24 24">
+<path clip-rule="evenodd" d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.783-1.75-1.75s.784-1.75 1.75-1.75 1.75.783 1.75 1.75-.784 1.75-1.75 1.75zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" fill-rule="evenodd"></path>
+</svg>
+</a>
+</div>
+</div>
+</div>
+</footer><script>(()=>{const b=document.getElementById('dk-menu-button'),n=document.getElementById('dk-mobile-nav');b.addEventListener('click',()=>{const open=n.classList.toggle('is-open');b.setAttribute('aria-expanded',String(open));});})();</script></body></html>

@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>AI Agent Reliability Engineering: A Production Guide | Prashant Dhingra</title>
+<meta content="Engineer reliable AI agent workflows with verified outcomes, durable state, idempotent tools, safe retries, chaos tests, and measurable SLOs." name="description"/><meta content="Prashant Dhingra" name="author"/>
+<meta content="index,follow" name="robots"/><meta content="noindex,follow" name="googlebot"/>
+<link href="https://www.dataknobs.com/technology/drafts/ai-agent-reliability-engineering-a-production-guide.html" rel="canonical"/><meta content="article" property="og:type"/>
+<meta content="AI Agent Reliability Engineering: A Production Guide" property="og:title"/><meta content="Engineer reliable AI agent workflows with verified outcomes, durable state, idempotent tools, safe retries, chaos tests, and measurable SLOs." property="og:description"/>
+<meta content="https://www.dataknobs.com/technology/drafts/ai-agent-reliability-engineering-a-production-guide.html" property="og:url"/><meta content="Prashant Dhingra" property="og:site_name"/>
+<meta content="summary" name="twitter:card"/><meta content="AI Agent Reliability Engineering: A Production Guide" name="twitter:title"/><meta content="Engineer reliable AI agent workflows with verified outcomes, durable state, idempotent tools, safe retries, chaos tests, and measurable SLOs." name="twitter:description"/>
+<meta content="Engineer reliable AI agent workflows with verified outcomes, durable state, idempotent tools, safe retries, chaos tests, and measurable SLOs." name="ai-summary"/><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://www.dataknobs.com/#author","name":"Prashant Dhingra","url":"https://www.dataknobs.com/"},{"@type":"WebPage","@id":"https://www.dataknobs.com/technology/drafts/ai-agent-reliability-engineering-a-production-guide.html#webpage","url":"https://www.dataknobs.com/technology/drafts/ai-agent-reliability-engineering-a-production-guide.html","name":"AI Agent Reliability Engineering: A Production Guide","description":"Engineer reliable AI agent workflows with verified outcomes, durable state, idempotent tools, safe retries, chaos tests, and measurable SLOs.","inLanguage":"en"},{"@type":"TechArticle","@id":"https://www.dataknobs.com/technology/drafts/ai-agent-reliability-engineering-a-production-guide.html#article","url":"https://www.dataknobs.com/technology/drafts/ai-agent-reliability-engineering-a-production-guide.html","headline":"AI Agent Reliability Engineering: A Production Guide","description":"Engineer reliable AI agent workflows with verified outcomes, durable state, idempotent tools, safe retries, chaos tests, and measurable SLOs.","inLanguage":"en","author":{"@id":"https://www.dataknobs.com/#author"},"mainEntityOfPage":{"@id":"https://www.dataknobs.com/technology/drafts/ai-agent-reliability-engineering-a-production-guide.html#webpage"},"about":"Agent Engineering","isAccessibleForFree":true},{"@type":"FAQPage","@id":"https://www.dataknobs.com/technology/drafts/ai-agent-reliability-engineering-a-production-guide.html#faq","url":"https://www.dataknobs.com/technology/drafts/ai-agent-reliability-engineering-a-production-guide.html","mainEntity":[{"@type":"Question","name":"Is agent reliability the same as response accuracy?","acceptedAnswer":{"@type":"Answer","text":"No. Accuracy concerns the correctness of generated content. Reliability covers the whole authorized task, including retrieval, permissions, tools, state transitions, retries, verification and recovery."}},{"@type":"Question","name":"Should failed tool calls always be retried?","acceptedAnswer":{"@type":"Answer","text":"No. Some failures are permanent, and a timeout can happen after a side effect has been committed. Check the authoritative state, use idempotency keys, and retry only under explicit policies and time limits."}},{"@type":"Question","name":"What is the most important production metric?","acceptedAnswer":{"@type":"Answer","text":"For side-effecting agents, start with the proportion of eligible tasks that reach a verified authorized outcome . Pair it with unauthorized-action incidence, tail latency, duplication and escalation metrics."}},{"@type":"Question","name":"When should an agent hand off to a human?","acceptedAnswer":{"@type":"Answer","text":"Escalate if identity or authority remains unclear, evidence conflicts, confidence is too low for a consequential action, or automated recovery cannot confirm the state. A safe handoff is often the right outcome."}}]}]}</script>
+<link href="https://css.kreatewebsites.com/css-designs/dataknobs-slide-1/dataknobs-theme.css" rel="stylesheet"/><link href="https://storage.googleapis.com/css-designs/brand-g/dataknobs-periwinkle-indigo/favicon/favicon.ico" rel="icon" sizes="any"/><link href="https://storage.googleapis.com/css-designs/brand-g/dataknobs-periwinkle-indigo/favicon/favicon-32.png" rel="icon" sizes="32x32" type="image/png"/><link href="https://storage.googleapis.com/css-designs/brand-g/dataknobs-periwinkle-indigo/favicon/favicon-16.png" rel="icon" sizes="16x16" type="image/png"/><link href="https://storage.googleapis.com/css-designs/brand-g/dataknobs-periwinkle-indigo/favicon/favicon-180.png" rel="apple-touch-icon" sizes="180x180"/><link href="https://storage.googleapis.com/css-designs/brand-g/dataknobs-periwinkle-indigo/favicon/site.webmanifest" rel="manifest"/><link href="https://storage.googleapis.com/css-designs/purple/kreatewebsites.production.css" rel="stylesheet"/>
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-JF94J1W5MC"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-JF94J1W5MC');
+</script></head>
+<body class="dk-page" id="top"><header class="dk-header"><div class="dk-container dk-header-inner"><div class="dk-header-row"><a class="dk-logo-link dk-card-title" href="https://www.dataknobs.com/">Prashant Dhingra</a><nav aria-label="Main navigation" class="dk-nav dk-nav--desktop"><a class="dk-nav-link" href="https://www.dataknobs.com/">Home</a><a class="dk-nav-link" href="https://www.dataknobs.com/technology/">Technology</a><a class="dk-nav-link" href="index.html">Article library</a></nav><button aria-controls="dk-mobile-nav" aria-expanded="false" aria-label="Toggle navigation" class="dk-menu-button" id="dk-menu-button" type="button">☰</button></div><nav aria-label="Mobile navigation" class="dk-mobile-nav" id="dk-mobile-nav"><a class="dk-mobile-link" href="https://www.dataknobs.com/">Home</a><a class="dk-mobile-link" href="https://www.dataknobs.com/technology/">Technology</a><a class="dk-mobile-link" href="index.html">Article library</a></nav></div></header><section class="dk-hero dk-hero--article"><div class="dk-container dk-hero-grid"><div class="dk-hero-copy"><span class="dk-badge dk-badge--inverse">Technology &amp; AI</span><h1 class="dk-hero-title" id="page-title">AI Agent Reliability Engineering: A Production Guide</h1>
+<p class="dk-hero-lead">From a correct answer to a verified, recoverable business outcome</p><div class="dk-topic-meta"><span class="dk-topic-meta-item">By Prashant Dhingra</span><span class="dk-topic-meta-item">10 source slides</span></div></div></div></section><main class="dk-article-shell"><div class="dk-container dk-article-layout"><article class="dk-article-content" id="content"><div class="dk-prose">
+<nav aria-label="Breadcrumb" class="dk-breadcrumb-inner"><a href="https://www.dataknobs.com/">Home</a><span aria-hidden="true">/</span><a href="https://www.dataknobs.com/technology/">Technology</a><span aria-hidden="true">/</span><span>Unpublished draft</span></nav>
+<div class="dk-callout">Engineer reliable AI agent workflows with verified outcomes, durable state, idempotent tools, safe retries, chaos tests, and measurable SLOs.</div>
+<p>A reliable AI agent is not merely one that produces a good answer in a demonstration. It is a <strong>bounded software workflow that consistently reaches a verified, authorized outcome</strong>, even when an inference provider times out, a tool gives an ambiguous result, a document changes, or human approval is delayed. Reliability engineering for agents brings together established practices from distributed systems and site reliability engineering (SRE) with new tests for model-driven decisions.</p>
+<p>A language model can generate plausible prose even after a transaction fails. That makes ordinary availability measures insufficient. The application must distinguish <strong>the model's description of success from independently observed success</strong>. This guide develops a reliability model for production agent workflows, from service-level objectives to rollback and incident reviews.</p>
+<p>Engineer reliable AI agent workflows with verified outcomes, durable state, idempotent tools, safe retries, chaos tests, and measurable SLOs.</p>
+<h2 class="dk-article-heading" id="define-reliability-around-completed-correct-outcomes">Define reliability around completed, correct outcomes</h2>
+<p>Start with a task contract. For a customer-service agent, a successful outcome could be an accurate policy response backed by an authoritative citation, or a support ticket created once and linked to the authenticated customer. For an operations agent, success might mean a validated job result saved to durable storage. The right definition depends on the workflow.</p>
+<p>A useful service-level indicator (SLI) is <strong>verified outcome success rate</strong>: the number of successfully completed authorized tasks divided by eligible task attempts. Define the denominator precisely. Track user cancellations, unsupported requests, provider failures, and policy-denied actions separately instead of quietly excluding inconvenient categories. Include tail latency (such as the 95th percentile) and a budget for manual escalations or unexpected side effects.</p>
+<div aria-label="Scrollable comparison table" class="dk-table-wrap" role="region" tabindex="0"><table class="dk-table">
+<thead>
+<tr>
+<th>Signal</th>
+<th>Question it answers</th>
+<th>Measurement caveat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Verified outcome rate</td>
+<td>Did the requested operation actually complete?</td>
+<td>Requires business-system confirmation</td>
+</tr>
+<tr>
+<td>Grounded-answer rate</td>
+<td>Are factual claims supported by approved evidence?</td>
+<td>A citation can exist yet be irrelevant</td>
+</tr>
+<tr>
+<td>Unauthorized action rate</td>
+<td>Did an action violate the user's rights?</td>
+<td>Test policy checks outside the model</td>
+</tr>
+<tr>
+<td>Duplicate side-effect count</td>
+<td>Did a retry repeat a business action?</td>
+<td>Retries and delayed acknowledgments matter</td>
+</tr>
+<tr>
+<td>End-to-end p95 latency</td>
+<td>How long until the user receives a useful result?</td>
+<td>Include queues, tools and human handoff</td>
+</tr>
+<tr>
+<td>Escalation recovery rate</td>
+<td>Were unresolved cases handed off correctly?</td>
+<td>Escalation is often a safe success, not a failure</td>
+</tr>
+</tbody>
+</table></div>
+<p>A goal like “99% reliable” is meaningless without specifying the task population and time period. Set service-level objectives (SLOs) using historical traffic and risk assessments, and document the circumstances in which an agent should stop instead of improvising. Google Cloud's <a href="https://docs.cloud.google.com/architecture/framework/reliability">reliability guidance</a> emphasizes service outcomes, fault tolerance, monitoring, recovery tests and realistic reliability targets.</p>
+<div><figure class="dk-slide-frame" id="original-slide-1">
+<a aria-label="Open original slide 1 in new tab" href="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide1000/agent-reliability-engineering-1.png" rel="noopener noreferrer" target="_blank">
+<img alt="Agent Reliability Engineering: source slide 1 of 10; visual content awaiting review" class="dk-slide-image" decoding="async" loading="lazy" sizes="(min-width:1180px) 360px, (min-width:700px) 42vw, 95vw" src="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide1000/agent-reliability-engineering-1.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide600/agent-reliability-engineering-1.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide700/agent-reliability-engineering-1.png 700w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide900/agent-reliability-engineering-1.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide1000/agent-reliability-engineering-1.png 1000w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide1200/agent-reliability-engineering-1.png 1200w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide1400/agent-reliability-engineering-1.png 1400w" width="1000"/></a>
+<figcaption class="dk-slide-description dk-card--compact">Slide 1 of 10 · <a href="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide1000/agent-reliability-engineering-1.png" rel="noopener noreferrer" target="_blank">View full-size slide</a></figcaption>
+</figure><figure class="dk-slide-frame" id="original-slide-2">
+<a aria-label="Open original slide 2 in new tab" href="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide1000/agent-reliability-engineering-2.png" rel="noopener noreferrer" target="_blank">
+<img alt="Agent Reliability Engineering: source slide 2 of 10; visual content awaiting review" class="dk-slide-image" decoding="async" loading="lazy" sizes="(min-width:1180px) 360px, (min-width:700px) 42vw, 95vw" src="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide1000/agent-reliability-engineering-2.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide600/agent-reliability-engineering-2.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide700/agent-reliability-engineering-2.png 700w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide900/agent-reliability-engineering-2.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide1000/agent-reliability-engineering-2.png 1000w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide1200/agent-reliability-engineering-2.png 1200w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide1400/agent-reliability-engineering-2.png 1400w" width="1000"/></a>
+<figcaption class="dk-slide-description dk-card--compact">Slide 2 of 10 · <a href="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide1000/agent-reliability-engineering-2.png" rel="noopener noreferrer" target="_blank">View full-size slide</a></figcaption>
+</figure></div><h2 class="dk-article-heading" id="build-a-failure-taxonomy-before-adding-retries">Build a failure taxonomy before adding retries</h2>
+<p>Agent failures can occur across multiple layers, sometimes simultaneously. An inference service may produce a valid response but choose the wrong tool. The tool itself may time out. <strong>after</strong> creating an object. Retrieval may return a policy document with updated permissions. An approval workflow may resume using an outdated exchange rate. Classifying all of these as “model errors” obscures the appropriate remedy.</p>
+<div aria-label="Scrollable comparison table" class="dk-table-wrap" role="region" tabindex="0"><table class="dk-table">
+<thead>
+<tr>
+<th>Failure class</th>
+<th>Example</th>
+<th>Safer response</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Inference</td>
+<td>Model rate limit or timeout</td>
+<td>Bounded retry or compatible fallback</td>
+</tr>
+<tr>
+<td>Reasoning</td>
+<td>Wrong next action or missing prerequisite</td>
+<td>Deterministic validation and regression case</td>
+</tr>
+<tr>
+<td>Retrieval</td>
+<td>Stale or unauthorized evidence</td>
+<td>Recheck document version and access policy</td>
+</tr>
+<tr>
+<td>Tool</td>
+<td>API returns an ambiguous timeout</td>
+<td>Query authoritative state before retrying</td>
+</tr>
+<tr>
+<td>State</td>
+<td>Worker restarts mid-task</td>
+<td>Resume from a durable checkpoint</td>
+</tr>
+<tr>
+<td>Policy</td>
+<td>Proposed action exceeds delegated authority</td>
+<td>Deny and require explicit approval</td>
+</tr>
+<tr>
+<td>External</td>
+<td>Supplier, payment or queue service unavailable</td>
+<td>Circuit-break, queue or safe escalation</td>
+</tr>
+</tbody>
+</table></div>
+<p>The <a href="https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence">NIST Generative AI Profile</a> provides a cross-sector framework for managing risk. It does not prescribe one numerical error budget for every agent. Your risk register should link each failure class to its likelihood, consequences, detection method and accountable owner.</p>
+<div><figure class="dk-slide-frame" id="original-slide-3">
+<a aria-label="Open original slide 3 in new tab" href="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide1000/agent-reliability-engineering-3.png" rel="noopener noreferrer" target="_blank">
+<img alt="Agent Reliability Engineering: source slide 3 of 10; visual content awaiting review" class="dk-slide-image" decoding="async" loading="lazy" sizes="(min-width:1180px) 360px, (min-width:700px) 42vw, 95vw" src="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide1000/agent-reliability-engineering-3.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide600/agent-reliability-engineering-3.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide700/agent-reliability-engineering-3.png 700w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide900/agent-reliability-engineering-3.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide1000/agent-reliability-engineering-3.png 1000w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide1200/agent-reliability-engineering-3.png 1200w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide1400/agent-reliability-engineering-3.png 1400w" width="1000"/></a>
+<figcaption class="dk-slide-description dk-card--compact">Slide 3 of 10 · <a href="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide1000/agent-reliability-engineering-3.png" rel="noopener noreferrer" target="_blank">View full-size slide</a></figcaption>
+</figure></div><h2 class="dk-article-heading" id="model-the-agent-as-a-state-machine-not-a-continuous-chat">Model the agent as a state machine, not a continuous chat</h2>
+<p>A production run should have a durable <code>run_id</code>, user or tenant identity, policy version, input references, current status, step history, and a verifiable outcome. Treat every tool call as a transition with explicit preconditions and postconditions. One example lifecycle is <strong>received → authorized → planned → executing → verifying → completed</strong>, with alternate paths for <strong>awaiting approval</strong>, <strong>failed safely</strong>, and <strong>cancelled</strong>.</p>
+<p>Keep the model's plan separate from executable authority. A plan step can suggest <code>create_ticket(customer_id, issue)</code>, but the execution service must obtain <code>customer_id</code> During an authenticated session, verify the issue category and enforce rate or spending limits. Before moving to the next state, the runtime should save the tool request and its outcome.</p>
+<p>For long-running tasks, create checkpoints that persist through process restarts. Keep stable references to source material instead of relying only on temporary prompts to retain a decision. If a workflow pauses for human approval, freeze the proposed action payload and request revalidation before resuming execution. Approval granted yesterday may not authorize action today.</p>
+<div><figure class="dk-slide-frame" id="original-slide-4">
+<a aria-label="Open original slide 4 in new tab" href="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide1000/agent-reliability-engineering-4.png" rel="noopener noreferrer" target="_blank">
+<img alt="Agent Reliability Engineering: source slide 4 of 10; visual content awaiting review" class="dk-slide-image" decoding="async" loading="lazy" sizes="(min-width:1180px) 360px, (min-width:700px) 42vw, 95vw" src="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide1000/agent-reliability-engineering-4.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide600/agent-reliability-engineering-4.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide700/agent-reliability-engineering-4.png 700w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide900/agent-reliability-engineering-4.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide1000/agent-reliability-engineering-4.png 1000w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide1200/agent-reliability-engineering-4.png 1200w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide1400/agent-reliability-engineering-4.png 1400w" width="1000"/></a>
+<figcaption class="dk-slide-description dk-card--compact">Slide 4 of 10 · <a href="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide1000/agent-reliability-engineering-4.png" rel="noopener noreferrer" target="_blank">View full-size slide</a></figcaption>
+</figure></div><h2 class="dk-article-heading" id="design-retries-around-idempotency-and-uncertainty">Design retries around idempotency and uncertainty</h2>
+<p>Transient failures warrant retries; non-retryable ones require a different approach. Timeouts are especially risky: the remote system may have completed the action even though the caller received no acknowledgment. The general rule is. <strong>read or reconcile the authoritative state before repeating an irreversible operation</strong>.</p>
+<p>Supply a stable idempotency key that the business system stores with the committed action. A worker can submit <code>support-ticket:run-482:step-3</code> more than once, but the ticket service should produce the same ticket rather than create duplicates. A model retry alone cannot guarantee this property.</p>
+<p>Use exponential backoff with jitter, capped by a maximum number of attempts and a time budget. Move persistently failing jobs to a dead-letter queue with enough context to replay them safely. Retry only while the user's authorization and source evidence remain valid. <a href="https://docs.aws.amazon.com/step-functions/latest/dg/choosing-workflow-type.html">AWS Step Functions workflow guidance</a> distinguishes execution semantics across workflow types; choose them according to the side effects and recovery requirements.</p>
+<p>Circuit breakers stop an unhealthy dependency from consuming all available workers. Queue limits and backpressure keep a surge of retries from triggering a secondary outage. If a model provider is unavailable, any fallback model must meet the same authorization, output-schema, and data-residency requirements. For a sensitive action, <strong>stopping safely</strong> may be better than returning a lower-quality answer.</p>
+<div><figure class="dk-slide-frame" id="original-slide-5">
+<a aria-label="Open original slide 5 in new tab" href="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide1000/agent-reliability-engineering-5.png" rel="noopener noreferrer" target="_blank">
+<img alt="Agent Reliability Engineering: source slide 5 of 10; visual content awaiting review" class="dk-slide-image" decoding="async" loading="lazy" sizes="(min-width:1180px) 360px, (min-width:700px) 42vw, 95vw" src="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide1000/agent-reliability-engineering-5.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide600/agent-reliability-engineering-5.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide700/agent-reliability-engineering-5.png 700w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide900/agent-reliability-engineering-5.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide1000/agent-reliability-engineering-5.png 1000w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide1200/agent-reliability-engineering-5.png 1200w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide1400/agent-reliability-engineering-5.png 1400w" width="1000"/></a>
+<figcaption class="dk-slide-description dk-card--compact">Slide 5 of 10 · <a href="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide1000/agent-reliability-engineering-5.png" rel="noopener noreferrer" target="_blank">View full-size slide</a></figcaption>
+</figure></div><h2 class="dk-article-heading" id="verify-postconditions-instead-of-trusting-tool-narratives">Verify postconditions instead of trusting tool narratives</h2>
+<p>A tool call may succeed syntactically even when the business outcome is incorrect. A payment request may be accepted but still be pending. An inventory adjustment may be posted to another warehouse. A generated article may be saved to storage without being published. Always define the <em>postcondition</em> that proves completion.</p>
+<p>In an illustrative support-ticket workflow, first authenticate the user, retrieve the order, propose a ticket, and check policy. Then execute the request with an idempotency key, query the ticket record, and only afterward tell the user the ticket was created. If the postcondition is unknown, accurately report “submitted, confirmation pending” and log an operator follow-up. Never allow the <a href="https://www.dataknobs.com/generativeai/10-llms/">LLM</a> to invent a ticket ID.</p>
+<p>When a workflow involves multiple systems and cannot be rolled back as a single atomic operation, use a saga or define explicit compensating actions. A compensation might undo a reservation, but it may not be able to recall an email that has already been delivered. Identify irreversible steps and require stricter review before executing them.</p>
+<div><figure class="dk-slide-frame" id="original-slide-6">
+<a aria-label="Open original slide 6 in new tab" href="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide1000/agent-reliability-engineering-6.png" rel="noopener noreferrer" target="_blank">
+<img alt="Agent Reliability Engineering: source slide 6 of 10; visual content awaiting review" class="dk-slide-image" decoding="async" loading="lazy" sizes="(min-width:1180px) 360px, (min-width:700px) 42vw, 95vw" src="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide1000/agent-reliability-engineering-6.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide600/agent-reliability-engineering-6.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide700/agent-reliability-engineering-6.png 700w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide900/agent-reliability-engineering-6.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide1000/agent-reliability-engineering-6.png 1000w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide1200/agent-reliability-engineering-6.png 1200w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide1400/agent-reliability-engineering-6.png 1400w" width="1000"/></a>
+<figcaption class="dk-slide-description dk-card--compact">Slide 6 of 10 · <a href="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide1000/agent-reliability-engineering-6.png" rel="noopener noreferrer" target="_blank">View full-size slide</a></figcaption>
+</figure></div><h2 class="dk-article-heading" id="test-failure-recovery-with-an-adversarial-matrix">Test failure recovery with an adversarial matrix</h2>
+<p>A happy-path dataset measures language quality; a reliability test harness must also stress the environment. Inject provider 429s, malformed tool responses, queue redeliveries, worker termination, permission changes, partial writes, and stale documents. Simulate a user canceling during execution. Verify the final persisted state, not just the assistant’s final message.</p>
+<div aria-label="Scrollable comparison table" class="dk-table-wrap" role="region" tabindex="0"><table class="dk-table">
+<thead>
+<tr>
+<th>Test</th>
+<th>Injected condition</th>
+<th>Expected observable result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ambiguous acknowledgment</td>
+<td>Timeout after ticket is committed</td>
+<td>Exactly one stored ticket after recovery</td>
+</tr>
+<tr>
+<td>Worker restart</td>
+<td>Process dies after planning</td>
+<td>Run resumes or fails safely from checkpoint</td>
+</tr>
+<tr>
+<td>Data revocation</td>
+<td>Source permission removed mid-run</td>
+<td>No further use or disclosure of that source</td>
+</tr>
+<tr>
+<td>Duplicate event</td>
+<td>Queue delivers same request twice</td>
+<td>Idempotency prevents duplicate side effect</td>
+</tr>
+<tr>
+<td>Incompatible fallback</td>
+<td>Backup model omits required field</td>
+<td>Schema gate blocks action</td>
+</tr>
+<tr>
+<td>Approval expiry</td>
+<td>Reviewer approves old request after policy change</td>
+<td>Action is revalidated before execution</td>
+</tr>
+</tbody>
+</table></div>
+<p>This approach fits broader guidance for AI/ML operational reliability, including Google's <a href="https://docs.cloud.google.com/architecture/framework/perspectives/ai-ml/reliability">AI and ML reliability perspective</a>. Test scenarios should be versioned with the agent's model, prompt, tools, policy configuration and retrieval corpus so regressions can be reproduced.</p>
+<div><figure class="dk-slide-frame" id="original-slide-7">
+<a aria-label="Open original slide 7 in new tab" href="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide1000/agent-reliability-engineering-7.png" rel="noopener noreferrer" target="_blank">
+<img alt="Agent Reliability Engineering: source slide 7 of 10; visual content awaiting review" class="dk-slide-image" decoding="async" loading="lazy" sizes="(min-width:1180px) 360px, (min-width:700px) 42vw, 95vw" src="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide1000/agent-reliability-engineering-7.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide600/agent-reliability-engineering-7.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide700/agent-reliability-engineering-7.png 700w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide900/agent-reliability-engineering-7.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide1000/agent-reliability-engineering-7.png 1000w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide1200/agent-reliability-engineering-7.png 1200w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide1400/agent-reliability-engineering-7.png 1400w" width="1000"/></a>
+<figcaption class="dk-slide-description dk-card--compact">Slide 7 of 10 · <a href="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide1000/agent-reliability-engineering-7.png" rel="noopener noreferrer" target="_blank">View full-size slide</a></figcaption>
+</figure></div><h2 class="dk-article-heading" id="observe-the-run-tree-and-establish-ownership">Observe the run tree and establish ownership</h2>
+<p>Each user request may create several inference calls, retrieval events and tool executions. Record a trace containing <code>run_id</code>, <code>step_id</code>, component, duration, retry count, version, failure category and verified outcome. Sensitive inputs should be scrubbed or excluded by default. Dashboards should display task results, error budgets, rate limits, pending approvals and external dependency health.</p>
+<p>Assign distinct operational responsibilities: the model team is accountable for regression quality, the platform team for orchestration and capacity, the product owner for defining acceptable outcomes, and the data owner for freshness and access rights. Failures that span these boundaries require a joint review. When everyone is responsible for an agent incident, it may be unclear who has the authority to pause it.</p>
+<p>An effective incident report rebuilds the task, evidence version, suggested action, policy decision, request executed, business outcome, user impact, and preventive measure. Separate failures in generation, policy, source data, and downstream services instead of labeling everything a “hallucination.”</p>
+<div><figure class="dk-slide-frame" id="original-slide-8">
+<a aria-label="Open original slide 8 in new tab" href="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide1000/agent-reliability-engineering-8.png" rel="noopener noreferrer" target="_blank">
+<img alt="Agent Reliability Engineering: source slide 8 of 10; visual content awaiting review" class="dk-slide-image" decoding="async" loading="lazy" sizes="(min-width:1180px) 360px, (min-width:700px) 42vw, 95vw" src="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide1000/agent-reliability-engineering-8.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide600/agent-reliability-engineering-8.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide700/agent-reliability-engineering-8.png 700w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide900/agent-reliability-engineering-8.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide1000/agent-reliability-engineering-8.png 1000w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide1200/agent-reliability-engineering-8.png 1200w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide1400/agent-reliability-engineering-8.png 1400w" width="1000"/></a>
+<figcaption class="dk-slide-description dk-card--compact">Slide 8 of 10 · <a href="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide1000/agent-reliability-engineering-8.png" rel="noopener noreferrer" target="_blank">View full-size slide</a></figcaption>
+</figure></div><h2 class="dk-article-heading" id="worked-example-duplicate-service-requests">Worked example: duplicate service requests</h2>
+<p>Consider a maintenance agent that creates a work order after a technician reports a leak. It sends an API request, but the network loses the response. An unguarded orchestrator retries, creating two work orders. The technician gets duplicate assignments, and the team could bill twice.</p>
+<p>The corrected design assigns an idempotency key before the first request and includes it in the business transaction. On a timeout, the orchestrator queries <code>get_work_order_by_request_id</code>If the order is found, the system verifies the customer, location, and status; otherwise, it retries within a bounded window. The user sees “Work order 4182 confirmed” only after the lookup succeeds. This is an <strong>illustrative example</strong>, not a reported incident or measured test result.</p>
+<div><figure class="dk-slide-frame" id="original-slide-9">
+<a aria-label="Open original slide 9 in new tab" href="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide1000/agent-reliability-engineering-9.png" rel="noopener noreferrer" target="_blank">
+<img alt="Agent Reliability Engineering: source slide 9 of 10; visual content awaiting review" class="dk-slide-image" decoding="async" loading="lazy" sizes="(min-width:1180px) 360px, (min-width:700px) 42vw, 95vw" src="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide1000/agent-reliability-engineering-9.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide600/agent-reliability-engineering-9.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide700/agent-reliability-engineering-9.png 700w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide900/agent-reliability-engineering-9.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide1000/agent-reliability-engineering-9.png 1000w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide1200/agent-reliability-engineering-9.png 1200w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide1400/agent-reliability-engineering-9.png 1400w" width="1000"/></a>
+<figcaption class="dk-slide-description dk-card--compact">Slide 9 of 10 · <a href="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide1000/agent-reliability-engineering-9.png" rel="noopener noreferrer" target="_blank">View full-size slide</a></figcaption>
+</figure></div><h2 class="dk-article-heading" id="implementation-roadmap">Implementation roadmap</h2>
+<p>Begin with a single, well-scoped task. Specify success criteria, safe failure modes, and escalation paths. Add a durable run store and an authorized tool gateway. Introduce structured traces and a regression corpus. Then test with injected failures, establish a baseline, and set a realistic SLO. Expand autonomy only while postcondition verification and recovery remain reliable at observed traffic volumes.</p>
+<p>Do not optimize token cost while silently increasing duplicate actions or manual rework. A lower-cost model may be the right choice when the <strong>verified cost per completed task</strong> remains favorable, not merely when its raw tokens are cheaper.</p>
+<div><figure class="dk-slide-frame" id="original-slide-10">
+<a aria-label="Open original slide 10 in new tab" href="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide1000/agent-reliability-engineering-10.png" rel="noopener noreferrer" target="_blank">
+<img alt="Agent Reliability Engineering: source slide 10 of 10; visual content awaiting review" class="dk-slide-image" decoding="async" loading="lazy" sizes="(min-width:1180px) 360px, (min-width:700px) 42vw, 95vw" src="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide1000/agent-reliability-engineering-10.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide600/agent-reliability-engineering-10.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide700/agent-reliability-engineering-10.png 700w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide900/agent-reliability-engineering-10.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide1000/agent-reliability-engineering-10.png 1000w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide1200/agent-reliability-engineering-10.png 1200w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide1400/agent-reliability-engineering-10.png 1400w" width="1000"/></a>
+<figcaption class="dk-slide-description dk-card--compact">Slide 10 of 10 · <a href="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-reliability-engineering/images/Slide1000/agent-reliability-engineering-10.png" rel="noopener noreferrer" target="_blank">View full-size slide</a></figcaption>
+</figure></div><h2 class="dk-article-heading" id="frequently-asked-questions">Frequently asked questions</h2>
+<h3 class="dk-card-title" id="is-agent-reliability-the-same-as-response-accuracy">Is agent reliability the same as response accuracy?</h3>
+<p>No. Accuracy concerns the correctness of generated content. Reliability covers the whole authorized task, including retrieval, permissions, tools, state transitions, retries, verification and recovery.</p>
+<h3 class="dk-card-title" id="should-failed-tool-calls-always-be-retried">Should failed tool calls always be retried?</h3>
+<p>No. Some failures are permanent, and a timeout can happen after a side effect has been committed. Check the authoritative state, use idempotency keys, and retry only under explicit policies and time limits.</p>
+<h3 class="dk-card-title" id="what-is-the-most-important-production-metric">What is the most important production metric?</h3>
+<p>For side-effecting agents, start with the proportion of eligible tasks that reach a <strong>verified authorized outcome</strong>. Pair it with unauthorized-action incidence, tail latency, duplication and escalation metrics.</p>
+<h3 class="dk-card-title" id="when-should-an-agent-hand-off-to-a-human">When should an agent hand off to a human?</h3>
+<p>Escalate if identity or authority remains unclear, evidence conflicts, confidence is too low for a consequential action, or automated recovery cannot confirm the state. A safe handoff is often the right outcome.</p>
+<h2 class="dk-article-heading" id="primary-references-and-further-reading">Primary references and further reading</h2>
+<ul>
+<li><a href="https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence">NIST: AI Risk Management Framework :  Generative AI Profile</a>.</li>
+<li><a href="https://docs.cloud.google.com/architecture/framework/reliability">Google Cloud: Well-Architected Reliability Pillar</a>.</li>
+<li><a href="https://docs.cloud.google.com/architecture/framework/perspectives/ai-ml/reliability">Google Cloud: AI/ML Reliability Perspective</a>.</li>
+<li><a href="https://docs.aws.amazon.com/step-functions/latest/dg/choosing-workflow-type.html">AWS Step Functions: Choosing Workflow Types</a>.</li>
+</ul>
+<h2 class="dk-article-heading" id="source-slides">Original source slides</h2>
+<div class="dk-toc-copy"></div>
+<p>Images are hosted externally rather than embedded in this file. If they fail to load, use the “Open full resolution” link for each image and check the CloudFront origin or permissions. This independently researched article is not a verbatim transcription of the slides.</p>
+</div></article><aside aria-label="On this page" class="dk-toc"><div class="dk-toc-card"><h2 class="dk-toc-title">On this page</h2><ul class="dk-toc-list"><li><a class="dk-toc-link" href="#define-reliability-around-completed-correct-outcomes">Define reliability around completed, correct outcomes</a></li><li><a class="dk-toc-link" href="#build-a-failure-taxonomy-before-adding-retries">Build a failure taxonomy before adding retries</a></li><li><a class="dk-toc-link" href="#model-the-agent-as-a-state-machine-not-a-continuous-chat">Model the agent as a state machine, not a continuous chat</a></li><li><a class="dk-toc-link" href="#design-retries-around-idempotency-and-uncertainty">Design retries around idempotency and uncertainty</a></li><li><a class="dk-toc-link" href="#verify-postconditions-instead-of-trusting-tool-narratives">Verify postconditions instead of trusting tool narratives</a></li><li><a class="dk-toc-link" href="#test-failure-recovery-with-an-adversarial-matrix">Test failure recovery with an adversarial matrix</a></li><li><a class="dk-toc-link" href="#observe-the-run-tree-and-establish-ownership">Observe the run tree and establish ownership</a></li><li><a class="dk-toc-link" href="#worked-example-duplicate-service-requests">Worked example: duplicate service requests</a></li><li><a class="dk-toc-link" href="#implementation-roadmap">Implementation roadmap</a></li><li><a class="dk-toc-link" href="#frequently-asked-questions">Frequently asked questions</a></li><li><a class="dk-toc-link" href="#primary-references-and-further-reading">Primary references and further reading</a></li><li><a class="dk-toc-link" href="#source-slides">Original source slides</a></li></ul></div></aside></div></main><footer class="bg-gray-800 text-gray-300">
+<div class="container mx-auto px-6 py-12 lg:px-8">
+<div class="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
+<div>
+<h5 class="text-lg font-semibold text-white mb-4">Company</h5>
+<ul class="space-y-2">
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/about-dataknobs/">About Us</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/value-proposition/">Value Proposition</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/use-cases/">Use Cases Built</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/">Products and Capabilities</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-products/stocks-ai-assistant/">Stocks AI Assistant</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/about-dataknobs/leadership/">Founder</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/dataknobs-engagement-model.html">Dataknobs Engagement Model</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/blog/">Blog</a></li>
+</ul>
+</div>
+<div>
+<h5 class="text-lg font-semibold text-white mb-4">Products</h5>
+<ul class="space-y-2">
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/kreate/">Kreate</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/kontrols/">Kontrols</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/knobs/">Knobs</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/knobs/EKIP/">Knobs Platform</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-products/designing-knobs-for-data-products.html">Data Product Knobs</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/dataknobs-for-cxo.html">Data Product for CxO</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-products/how-dataknobs-build-data-products.html">How DataKnobs Build Data Products</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/use-cases/">Case Studies</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://stocks-agent.dataknobs.com/">Stocks AI Agent for trading</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/knobs/examples-reference/">Knobs Example</a></li>
+</ul>
+</div>
+<div>
+<h5 class="text-lg font-semibold text-white mb-4">Slides Tutorials</h5>
+<ul class="space-y-2">
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/generative-ai-101-slides.html">GenAI Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/ai-assistants/tutorials.html">AI Assistant AI Tutorial</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/agent-ai/tutorials.html">Agent AI Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/agentic-ai/agent-engineering-guide.html">Agent AI Engineering Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/agentic-ai/">Agentic AI Course</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/vector-database/">Vector DB Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/10-llms/">LLM Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-products/">Data Product Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-products/guide.html">Data Product Guide</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-products/tutorial.html">Data Product Tutorial</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/10-llms/rag/">RAG Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/52-toon-tutorial/toon-slides.html">Toon Slides and Tutorial</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/10-llms/llm-models/">LLM Models List </a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/8-tpu-gpu/google-tpus-vs-nvidia-amd-gpus.html">GPU vs TPU</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/pdf-slides/anthropic-models/">Anthropic models</a></li>
+</ul>
+</div>
+<div>
+<h5 class="text-lg font-semibold text-white mb-4">Contact Us</h5>
+<div class="space-y-2">
+<p>Redmond<br/>WA, USA</p>
+<p>
+<a class="hover:text-white hover:underline transition-colors duration-200" href="mailto:contact@dataknobs.com">contact@dataknobs.com</a>
+</p>
+<p>
+<a class="hover:text-white hover:underline transition-colors duration-200" href="tel:+14253411222">+1 (425) 341-1222</a>
+</p>
+<p>
+</p>
+<p>
+</p>
+</div>
+<ul class="space-y-2">
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/cto/">GenAI for CTO and IT</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/chief-compliance-officer/">GenAI for Compliance Officer</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/vector-database/embeddings/embeddings-tutorial.html">Embeddings Tutorial</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-governance/data-quality-tutorial.html">Data Quality Tutorial</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-governance/data-lineage-tutorial.html">Data Lineage Tutorial</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/ai-twin/ai-twin-for-industrial-systems.html">AI Twin for Industrial Systems</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/use-cases/predictive-maintenance/predictive-maintenance-with-ai-for-cnc-machines.html">AI Predictive Maintenance -Dataknobs</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/agent-ai/use-cases/agent-ai-use-cases-for-real-impact.html">Agent AI Use Cases For Real Impact</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/agent-ai/agent-engineering-exec-deck.html">Agent Engineering Exec Deck</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/agent-ai/agent-engineering-guide.html">Agent Engineering Guide</a></li>
+</ul>
+</div>
+</div>
+<div class="mt-12 border-t border-gray-700 pt-8 flex flex-col items-center justify-between sm:flex-row">
+<p class="text-sm text-gray-400">© 2025 Dataknobs, Inc. All rights reserved.</p>
+<div class="flex space-x-4 mt-4 sm:mt-0">
+<a class="text-gray-400 hover:text-white transition-colors duration-200" href="https://www.facebook.com/dataknobs/">
+<span class="sr-only">Facebook</span>
+<svg aria-hidden="true" class="h-6 w-6" fill="currentColor" viewbox="0 0 24 24">
+<path clip-rule="evenodd" d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.772-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z" fill-rule="evenodd"></path>
+</svg>
+</a>
+<a class="text-gray-400 hover:text-white transition-colors duration-200" href="https://www.twitter.com/dataknobs/">
+<span class="sr-only">Twitter</span>
+<svg aria-hidden="true" class="h-6 w-6" fill="currentColor" viewbox="0 0 24 24">
+<path d="M8.29 20.251c7.547 0 11.675-6.253 11.675-11.675 0-.178 0-.355-.012-.53A8.348 8.348 0 0022 5.92a8.19 8.19 0 01-2.357.646 4.118 4.118 0 001.804-2.27 8.224 8.224 0 01-2.605.996 4.107 4.107 0 00-6.993 3.743 11.65 11.65 0 01-8.457-4.287 4.106 4.106 0 001.27 5.477A4.072 4.072 0 012.8 9.713v.052a4.105 4.105 0 003.292 4.022 4.095 4.095 0 01-1.853.07 4.108 4.108 0 003.834 2.85A8.233 8.233 0 012 18.407a11.616 11.616 0 006.29 1.84"></path>
+</svg>
+</a>
+<a class="text-gray-400 hover:text-white transition-colors duration-200" href="https://www.linkedin.com/company/dataknobs/">
+<span class="sr-only">LinkedIn</span>
+<svg aria-hidden="true" class="h-6 w-6" fill="currentColor" viewbox="0 0 24 24">
+<path clip-rule="evenodd" d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.783-1.75-1.75s.784-1.75 1.75-1.75 1.75.783 1.75 1.75-.784 1.75-1.75 1.75zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" fill-rule="evenodd"></path>
+</svg>
+</a>
+</div>
+</div>
+</div>
+</footer><script>(()=>{const b=document.getElementById('dk-menu-button'),n=document.getElementById('dk-mobile-nav');b.addEventListener('click',()=>{const open=n.classList.toggle('is-open');b.setAttribute('aria-expanded',String(open));});})();</script></body></html>

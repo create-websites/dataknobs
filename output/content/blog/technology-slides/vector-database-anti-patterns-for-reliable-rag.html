@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>Vector Database Anti-Patterns for Reliable RAG | Prashant Dhingra</title>
+<meta content="Eight vector database anti-patterns explained: hybrid search, chunking, tenant isolation, embedding versions, freshness, retrieval quality, and RAG costs." name="description"/><meta content="Prashant Dhingra" name="author"/>
+<meta content="vector database anti-patterns, RAG, vector search, hybrid search, embeddings, tenant security, retrieval evaluation" name="keywords"/><meta content="index,follow" name="robots"/><meta content="noindex,follow" name="googlebot"/>
+<link href="https://www.dataknobs.com/technology/drafts/vector-database-anti-patterns-for-reliable-rag.html" rel="canonical"/><meta content="article" property="og:type"/>
+<meta content="Vector Database Anti-Patterns for Reliable RAG" property="og:title"/><meta content="Eight vector database anti-patterns explained: hybrid search, chunking, tenant isolation, embedding versions, freshness, retrieval quality, and RAG costs." property="og:description"/>
+<meta content="https://www.dataknobs.com/technology/drafts/vector-database-anti-patterns-for-reliable-rag.html" property="og:url"/><meta content="Prashant Dhingra" property="og:site_name"/>
+<meta content="summary" name="twitter:card"/><meta content="Vector Database Anti-Patterns for Reliable RAG" name="twitter:title"/><meta content="Eight vector database anti-patterns explained: hybrid search, chunking, tenant isolation, embedding versions, freshness, retrieval quality, and RAG costs." name="twitter:description"/>
+<meta content="Eight vector database anti-patterns explained: hybrid search, chunking, tenant isolation, embedding versions, freshness, retrieval quality, and RAG costs." name="ai-summary"/><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://www.dataknobs.com/#author","name":"Prashant Dhingra","url":"https://www.dataknobs.com/"},{"@type":"WebPage","@id":"https://www.dataknobs.com/technology/drafts/vector-database-anti-patterns-for-reliable-rag.html#webpage","url":"https://www.dataknobs.com/technology/drafts/vector-database-anti-patterns-for-reliable-rag.html","name":"Vector Database Anti-Patterns for Reliable RAG","description":"Eight vector database anti-patterns explained: hybrid search, chunking, tenant isolation, embedding versions, freshness, retrieval quality, and RAG costs.","inLanguage":"en"},{"@type":"TechArticle","@id":"https://www.dataknobs.com/technology/drafts/vector-database-anti-patterns-for-reliable-rag.html#article","url":"https://www.dataknobs.com/technology/drafts/vector-database-anti-patterns-for-reliable-rag.html","headline":"Vector Database Anti-Patterns for Reliable RAG","description":"Eight vector database anti-patterns explained: hybrid search, chunking, tenant isolation, embedding versions, freshness, retrieval quality, and RAG costs.","inLanguage":"en","author":{"@id":"https://www.dataknobs.com/#author"},"mainEntityOfPage":{"@id":"https://www.dataknobs.com/technology/drafts/vector-database-anti-patterns-for-reliable-rag.html#webpage"},"about":"AI Architecture and RAG","isAccessibleForFree":true,"image":["https://d18xoaprxtbsb1.cloudfront.net/slides/vector-database/vector-db-anti-patterns/images/Slide1000/slide-1.png"]},{"@type":"FAQPage","@id":"https://www.dataknobs.com/technology/drafts/vector-database-anti-patterns-for-reliable-rag.html#faq","url":"https://www.dataknobs.com/technology/drafts/vector-database-anti-patterns-for-reliable-rag.html","mainEntity":[{"@type":"Question","name":"Should vector search replace keyword search?","acceptedAnswer":{"@type":"Answer","text":"Usually not. Keyword search works well for exact terms and identifiers, while vector search captures semantic similarity. Test hybrid retrieval for workloads that include both types of questions."}},{"@type":"Question","name":"Is filtering after vector retrieval safe for tenant isolation?","acceptedAnswer":{"@type":"Answer","text":"Do not treat a postfilter as the sole security boundary. Apply tenant scoping before content enters model context, recheck authorization, and confirm the search engine’s actual filter behavior."}},{"@type":"Question","name":"Can embeddings from two models share one index?","acceptedAnswer":{"@type":"Answer","text":"Not as directly comparable vectors unless the systems were specifically designed and validated for a shared space. Version the embedding pipeline and test migrations."}},{"@type":"Question","name":"Does a high cosine similarity mean a source is correct?","acceptedAnswer":{"@type":"Answer","text":"No. Similarity does not establish factual correctness, authorization, timeliness or evidentiary support. Those need separate checks."}},{"@type":"Question","name":"What should I measure before changing a vector database?","acceptedAnswer":{"@type":"Answer","text":"Measure recall, ranking quality, security isolation, freshness, grounded-answer quality, end-to-end latency and cost on representative queries. A database switch should solve a measured problem."}}]}]}</script><link href="https://css.kreatewebsites.com/css-designs/dataknobs-slide-1/dataknobs-theme.css" rel="stylesheet"/><link href="https://storage.googleapis.com/css-designs/brand-g/dataknobs-periwinkle-indigo/favicon/favicon.ico" rel="icon" sizes="any"/><link href="https://storage.googleapis.com/css-designs/brand-g/dataknobs-periwinkle-indigo/favicon/favicon-32.png" rel="icon" sizes="32x32" type="image/png"/><link href="https://storage.googleapis.com/css-designs/brand-g/dataknobs-periwinkle-indigo/favicon/favicon-16.png" rel="icon" sizes="16x16" type="image/png"/><link href="https://storage.googleapis.com/css-designs/brand-g/dataknobs-periwinkle-indigo/favicon/favicon-180.png" rel="apple-touch-icon" sizes="180x180"/><link href="https://storage.googleapis.com/css-designs/brand-g/dataknobs-periwinkle-indigo/favicon/site.webmanifest" rel="manifest"/><link href="https://storage.googleapis.com/css-designs/purple/kreatewebsites.production.css" rel="stylesheet"/>
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-JF94J1W5MC"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-JF94J1W5MC');
+</script></head>
+<body class="dk-page" id="top"><header class="dk-header"><div class="dk-container dk-header-inner"><div class="dk-header-row"><a class="dk-logo-link dk-card-title" href="https://www.dataknobs.com/">Prashant Dhingra</a><nav aria-label="Main navigation" class="dk-nav dk-nav--desktop"><a class="dk-nav-link" href="https://www.dataknobs.com/">Home</a><a class="dk-nav-link" href="https://www.dataknobs.com/technology/">Technology</a><a class="dk-nav-link" href="index.html">Article library</a></nav><button aria-controls="dk-mobile-nav" aria-expanded="false" aria-label="Toggle navigation" class="dk-menu-button" id="dk-menu-button" type="button">☰</button></div><nav aria-label="Mobile navigation" class="dk-mobile-nav" id="dk-mobile-nav"><a class="dk-mobile-link" href="https://www.dataknobs.com/">Home</a><a class="dk-mobile-link" href="https://www.dataknobs.com/technology/">Technology</a><a class="dk-mobile-link" href="index.html">Article library</a></nav></div></header><section class="dk-hero dk-hero--article"><div class="dk-container dk-hero-grid"><div class="dk-hero-copy"><span class="dk-badge dk-badge--inverse">Technology &amp; AI</span><h1 class="dk-hero-title" id="article-title">Vector Database Anti-Patterns for Reliable RAG</h1><p class="dk-hero-lead">Avoid retrieval failures caused by vector-only search, unsafe filtering, stale documents and weak evaluation.</p><div class="dk-topic-meta"><span class="dk-topic-meta-item">By Prashant Dhingra</span><span class="dk-topic-meta-item">6 source slides</span></div></div></div></section><main class="dk-article-shell"><span id="main-content"></span><div class="dk-container dk-article-layout"><article class="dk-article-content" id="article"><div class="dk-prose"><div class="dk-breadcrumb-inner"><a href="index.html">Batch 15</a><span>/</span><span>AI Architecture and RAG</span></div>
+<div class="dk-callout">Eight <a href="https://www.dataknobs.com/vector-database/">vector database</a> anti-patterns explained: hybrid search, chunking, tenant isolation, embedding versions, freshness, retrieval quality, and RAG costs.</div>
+<div class="dk-callout"><strong>Central takeaway</strong><p>A vector index is a retrieval component, not a source of truth or an authorization boundary. Evaluate evidence quality and access control end to end.</p></div>
+<p>A <strong>vector database anti-pattern</strong> is a design decision that seems to simplify semantic retrieval but undermines relevance, security, correctness, operations, or cost as the system scales. The core error is treating embedding similarity as a complete knowledge-retrieval system. A vector index can efficiently locate nearby representations, but it cannot determine what a user is permitted to read, whether a source is up to date, or whether a result substantiates a generated answer.</p>
+<p>Modern search platforms combine vector search, keyword search and structured filtering. The <a href="https://learn.microsoft.com/en-us/azure/search/search-query-overview">Azure AI Search query overview</a> It clearly differentiates full-text, vector, and hybrid query paths. These are complementary approaches. This standalone tutorial is paired with six original presentation-slide URLs, whose images were unavailable for visual review. The explanations that follow are <strong>editorial engineering guidance</strong>, not assertions about unseen slides.</p>
+<h2 class="dk-article-heading" id="anti-pattern-1-using-vectors-for-every-query">Anti-pattern 1: using vectors for every query</h2>
+<p>Semantic similarity is useful for paraphrases, concept search, and flexible natural-language matching. It cannot replace exact searches for an invoice ID, medication code, product SKU, error message, legal citation, or ticker symbol. An embedding might place “INC-2047” near text about a similar incident without finding the record whose actual ID is <code>INC-2047</code>.</p>
+<p>Use a query router that accounts for exact identifiers, dates, numerical constraints, and natural-language intent. Exact queries can rely on a database key or keyword index. Natural-language requests can combine keyword and vector retrieval, with optional candidate reranking. A query about a particular product policy might need <strong>both</strong> the exact policy number and semantic passages explaining its exceptions.</p>
+<p>Compare BM25 (lexical retrieval), ANN or exact vector search (semantic retrieval), and a hybrid approach. Don’t assume the hybrid will always perform best: evaluate each on your own test set and tune its rank fusion or reranker. The <a href="https://learn.microsoft.com/en-us/azure/search/hybrid-search-how-to-query">Azure hybrid search documentation</a> describes how keyword and vector candidates can be combined in one request.</p>
+<div id="source-slides"><figure class="dk-slide-frame" id="slide-1"><a href="https://d18xoaprxtbsb1.cloudfront.net/slides/vector-database/vector-db-anti-patterns/images/Slide1000/slide-1.png" rel="noopener noreferrer" target="_blank" title="Open original slide 1"><img alt="Unverified source slide 1 of 6 from the Vector Db Anti Patterns presentation" class="dk-slide-image" decoding="async" height="563" loading="lazy" sizes="(max-width:600px) 100vw, (max-width:1100px) 50vw, 390px" src="https://d18xoaprxtbsb1.cloudfront.net/slides/vector-database/vector-db-anti-patterns/images/Slide1000/slide-1.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/vector-database/vector-db-anti-patterns/images/Slide600/slide-1.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/vector-database/vector-db-anti-patterns/images/Slide900/slide-1.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/vector-database/vector-db-anti-patterns/images/Slide1000/slide-1.png 1000w" width="1000"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 1 of 6</figcaption></figure></div><h2 class="dk-article-heading" id="anti-pattern-2-chunking-every-document-into-equal-arbitrary-slices">Anti-pattern 2: chunking every document into equal arbitrary slices</h2>
+<p>A fixed character limit can detach a policy exception from its heading, separate a table row from its column labels, or merge unrelated sections. If the model retrieves only the exception, it may confidently generalize a condition meant to apply to a specific jurisdiction or product.</p>
+<p>Use layout-aware chunking for structured documents. Retain headings, page numbers, table references, sentence boundaries, and source offsets. An invoice might be represented more effectively as typed fields; a user guide might need hierarchical section chunks; a legal contract might require clause-level identifiers. Choose chunk size based on retrieval tests instead of adopting a universal token count.</p>
+<p>Record both <code>chunk_id</code> and <code>document_id</code>A retrieval layer should be able to expand to adjacent passages or fetch the original source when more context is needed to understand the meaning. Overlap can improve coverage, but too much overlap produces near-duplicate results and wastes model context.</p>
+<h2 class="dk-article-heading" id="anti-pattern-3-treating-metadata-filters-as-optional-ui-decoration">Anti-pattern 3: treating metadata filters as optional UI decoration</h2>
+<p>In a multi-tenant RAG system, a relevant document belonging to another customer remains unauthorized. Tenant, user, project, data classification, source version, and visibility rules must be enforced at the retrieval boundary. Filtering the text after the model has received it is too late.</p>
+<p>Different vector platforms implement filters at different stages. <a href="https://learn.microsoft.com/en-us/azure/search/vector-search-filters">Microsoft's vector-filter documentation</a> distinguishes <code>preFilter</code>, <code>postFilter</code>, and preview <code>strictPostFilter</code>, involving important tradeoffs between recall and latency. A postfilter may return fewer candidates than requested if matching documents were left out of the initial nearest-neighbor set. Semantics vary by platform, so never assume all products use the same filtering algorithms.</p>
+<p>A safe application should verify user authorization independently, build a server-side filter, and reject any returned document that breaches the resource policy. The filter provides an additional layer of defense; it does not replace the authoritative authorization service. If a product cannot provide the filtering guarantees the threat model requires, reconsider the architecture instead of trying to compensate with a prompt instruction.</p>
+<pre><code>Authenticated principal -&gt; authorized resource scope
+                            |
+Keyword + vector retrieval with scope filter
+                            |
+Server-side recheck of candidate permissions
+                            |
+Rerank / source expansion / evidence assembly
+                            |
+Grounded answer or documented abstention
+</code></pre>
+<p>For strong assurance, test whether a query from tenant A can expose any tenant B text, including through logs, caches, reranker inputs, or citations. A final answer that does not happen to quote an unauthorized record is not proof that the retrieval pipeline is secure.</p>
+<div><figure class="dk-slide-frame" id="slide-2"><a href="https://d18xoaprxtbsb1.cloudfront.net/slides/vector-database/vector-db-anti-patterns/images/Slide1000/slide-2.png" rel="noopener noreferrer" target="_blank" title="Open original slide 2"><img alt="Unverified source slide 2 of 6 from the Vector Db Anti Patterns presentation" class="dk-slide-image" decoding="async" height="563" loading="lazy" sizes="(max-width:600px) 100vw, (max-width:1100px) 50vw, 390px" src="https://d18xoaprxtbsb1.cloudfront.net/slides/vector-database/vector-db-anti-patterns/images/Slide1000/slide-2.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/vector-database/vector-db-anti-patterns/images/Slide600/slide-2.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/vector-database/vector-db-anti-patterns/images/Slide900/slide-2.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/vector-database/vector-db-anti-patterns/images/Slide1000/slide-2.png 1000w" width="1000"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 2 of 6</figcaption></figure></div><h2 class="dk-article-heading" id="anti-pattern-4-storing-embeddings-without-source-versions">Anti-pattern 4: storing embeddings without source versions</h2>
+<p>Embeddings are derived artifacts. To auditors, a vector is meaningless unless they can identify the document, model, extraction method, time interval, and content version that produced it. If an upstream policy changes while the index retains the old text, the system may answer using outdated guidance.</p>
+<p>Use stable document identities and versioned chunk IDs. A useful lineage record stores <code>source_uri</code>, <code>source_revision</code>, <code>content_hash</code>, <code>extractor_version</code>, <code>chunker_version</code>, <code>embedding_model</code>, <code>embedding_dimensions</code>, <code>index_version</code>, <code>effective_from</code> and <code>effective_to</code> when applicable. Many of these fields should be filterable and testable.</p>
+<p>A robust ingest workflow should be <strong>idempotent</strong>Reprocessing an unchanged document must not create duplicate chunks. When a document is deleted, revoked, or loses authorization, the system must remove or suppress its indexed representations and invalidate caches. Maintain an explicit tombstone or deletion ledger to prevent an indexing failure from silently restoring obsolete content.</p>
+<h2 class="dk-article-heading" id="anti-pattern-5-mixing-incompatible-embedding-spaces">Anti-pattern 5: mixing incompatible embedding spaces</h2>
+<p>Vectors produced by different embedding models, model versions, or preprocessing pipelines should not be compared as though they occupy the same semantic coordinate system. Matching vector dimensions alone do not ensure that their meanings are compatible. A 1,536-dimensional vector from one model cannot be used interchangeably with a 1,536-dimensional vector from another.</p>
+<p>A model migration requires two indexed populations or a carefully coordinated replacement of derived vectors. Track which model generated the query vector and which generated each stored vector. Re-embed historical chunks, assess retrieval quality, and shift traffic through a controlled rollout; retire the old index only afterward. Index configuration should also specify the similarity metric, normalization behavior, distance thresholds, and ANN parameters.</p>
+<p>The underlying source data is the authoritative system of record. Do not preserve a legacy vector index if doing so risks losing authoritative content or violating legal or retention requirements.</p>
+<div><figure class="dk-slide-frame" id="slide-3"><a href="https://d18xoaprxtbsb1.cloudfront.net/slides/vector-database/vector-db-anti-patterns/images/Slide1000/slide-3.png" rel="noopener noreferrer" target="_blank" title="Open original slide 3"><img alt="Unverified source slide 3 of 6 from the Vector Db Anti Patterns presentation" class="dk-slide-image" decoding="async" height="563" loading="lazy" sizes="(max-width:600px) 100vw, (max-width:1100px) 50vw, 390px" src="https://d18xoaprxtbsb1.cloudfront.net/slides/vector-database/vector-db-anti-patterns/images/Slide1000/slide-3.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/vector-database/vector-db-anti-patterns/images/Slide600/slide-3.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/vector-database/vector-db-anti-patterns/images/Slide900/slide-3.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/vector-database/vector-db-anti-patterns/images/Slide1000/slide-3.png 1000w" width="1000"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 3 of 6</figcaption></figure></div><h2 class="dk-article-heading" id="anti-pattern-6-trusting-a-similarity-threshold-as-an-answer-confidence-score">Anti-pattern 6: trusting a similarity threshold as an answer-confidence score</h2>
+<p>Similarity measures how close two vectors are under a particular mathematical metric. A score of <code>0.82</code> is <strong>not</strong> an 82% likelihood that the text answers the question. Scores vary by model, metric, query wording, index settings, and result distribution. Fixed global thresholds often fail with new document types or languages.</p>
+<p>Use a separate <strong>answerability evaluation</strong> which determines whether the retrieved evidence truly supports the proposed claim. A reranker may improve the ordering, but it is not a verification oracle. Citation validation should ensure that every cited source exists, is authorized, corresponds to the selected version, and contains the information needed to support the claim.</p>
+<p>A useful evaluation set distinguishes questions that are answerable, partially answerable, deliberately unanswerable, and disallowed by policy. An assistant that responds to every question may score well on retrieval relevance yet still make dangerous errors when evidence is missing.</p>
+<div><figure class="dk-slide-frame" id="slide-4"><a href="https://d18xoaprxtbsb1.cloudfront.net/slides/vector-database/vector-db-anti-patterns/images/Slide1000/slide-4.png" rel="noopener noreferrer" target="_blank" title="Open original slide 4"><img alt="Unverified source slide 4 of 6 from the Vector Db Anti Patterns presentation" class="dk-slide-image" decoding="async" height="563" loading="lazy" sizes="(max-width:600px) 100vw, (max-width:1100px) 50vw, 390px" src="https://d18xoaprxtbsb1.cloudfront.net/slides/vector-database/vector-db-anti-patterns/images/Slide1000/slide-4.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/vector-database/vector-db-anti-patterns/images/Slide600/slide-4.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/vector-database/vector-db-anti-patterns/images/Slide900/slide-4.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/vector-database/vector-db-anti-patterns/images/Slide1000/slide-4.png 1000w" width="1000"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 4 of 6</figcaption></figure></div><h2 class="dk-article-heading" id="anti-pattern-7-optimizing-nearest-neighbor-latency-while-ignoring-the-whole-request">Anti-pattern 7: optimizing nearest-neighbor latency while ignoring the whole request</h2>
+<p>A fast vector search can be part of a slow, expensive RAG request. End-to-end latency covers authentication, query normalization, embedding generation, filters, search, reranking, source hydration, generation, and verification. Track user-visible p50/p95 latency and cost per verified answer instead of touting index query time alone.</p>
+<p>Many implementations retrieve dozens of chunks that are nearly identical in meaning. Deduplicate by document and section, enforce diversity constraints, limit context according to answer quality, and expand the source only when necessary. A smaller set of high-quality passages often performs better than lengthy context filled with duplicate or conflicting fragments.</p>
+<p>Qdrant's <a href="https://qdrant.tech/documentation/search-design/vector-search-filtering/">filter design guidance</a> stresses indexing metadata fields used in filters, since an unindexed payload can significantly affect query planning and search costs. This is another reason to benchmark the <strong>combined workload</strong>, not just the distance calculation.</p>
+<h2 class="dk-article-heading" id="anti-pattern-8-failing-to-establish-a-retrieval-evaluation-set">Anti-pattern 8: failing to establish a retrieval evaluation set</h2>
+<p>Without query-document pairs that have been judged, teams cannot tell whether a failure stems from chunking, the embedding model, or prompt generation. Create a representative dataset covering short factual searches, paraphrases, rare names, exact IDs, negations, multi-hop questions, outdated policies, unauthorized resources, and requests with no answer in the corpus.</p>
+<div aria-label="Scrollable comparison table" class="dk-table-wrap" role="region" tabindex="0"><table class="dk-table">
+<thead>
+<tr>
+<th>Evaluation layer</th>
+<th>Metric or test</th>
+<th>Failure it reveals</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ingestion</td>
+<td>Extracted fields, coverage, source offsets</td>
+<td>Content missing before search</td>
+</tr>
+<tr>
+<td>Retrieval</td>
+<td>Recall@k, nDCG@k, lexical-match coverage</td>
+<td>Relevant source absent or misranked</td>
+</tr>
+<tr>
+<td>Security</td>
+<td>Cross-tenant leak tests and filter scope</td>
+<td>Unauthorized candidate exposure</td>
+</tr>
+<tr>
+<td>Freshness</td>
+<td>Time from source update to index update</td>
+<td>Stale or revoked information</td>
+</tr>
+<tr>
+<td>Grounding</td>
+<td>Supported claim rate and citation validation</td>
+<td>Fluent but unsupported responses</td>
+</tr>
+<tr>
+<td>Operations</td>
+<td>p95 latency, index size, cost and retry rates</td>
+<td>Economically unstable deployment</td>
+</tr>
+</tbody>
+</table></div>
+<p>For retrieval metrics, <code>Recall@k</code> asks whether known relevant documents appear in the candidate set. <code>nDCG@k</code> rewards placing highly relevant documents near the top. Document-level and chunk-level scores may tell different stories; track both when the application cites specific passages.</p>
+<div><figure class="dk-slide-frame" id="slide-5"><a href="https://d18xoaprxtbsb1.cloudfront.net/slides/vector-database/vector-db-anti-patterns/images/Slide1000/slide-5.png" rel="noopener noreferrer" target="_blank" title="Open original slide 5"><img alt="Unverified source slide 5 of 6 from the Vector Db Anti Patterns presentation" class="dk-slide-image" decoding="async" height="563" loading="lazy" sizes="(max-width:600px) 100vw, (max-width:1100px) 50vw, 390px" src="https://d18xoaprxtbsb1.cloudfront.net/slides/vector-database/vector-db-anti-patterns/images/Slide1000/slide-5.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/vector-database/vector-db-anti-patterns/images/Slide600/slide-5.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/vector-database/vector-db-anti-patterns/images/Slide900/slide-5.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/vector-database/vector-db-anti-patterns/images/Slide1000/slide-5.png 1000w" width="1000"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 5 of 6</figcaption></figure></div><h2 class="dk-article-heading" id="worked-example-a-multi-tenant-policy-assistant">Worked example: a multi-tenant policy assistant</h2>
+<p>Imagine a SaaS product that stores 60,000 policy documents across 100 customers. Each policy contains a tenant ID, effective date, jurisdiction, and revision. A customer asks, “What is our travel reimbursement limit this quarter?” A simple vector-only search might retrieve a semantically similar policy belonging to another tenant or from an earlier year.</p>
+<p>The safer workflow authenticates the tenant and user, determines the current policy period, retrieves hybrid candidates limited to authorized tenants and jurisdictions, checks document freshness and policy visibility, expands the relevant section, and generates a response citing the exact revision. If the current cap is missing or conflicting, the assistant states that the evidence is insufficient and sends the question for review.</p>
+<p>Those numbers and the example are fictional; they demonstrate a design review, <strong>not</strong> a measured benchmark or an observed production failure. The same method applies to earnings transcripts, customer FAQs, product catalogs and employee knowledge bases.</p>
+<h2 class="dk-article-heading" id="a-practical-remediation-checklist">A practical remediation checklist</h2>
+<p>Catalogue your document sources, model versions, chunking rules and access filters. Verify that every retrieved text fragment is traceable to its authoritative source. Test exact-ID and semantic queries independently, then assess a hybrid baseline. Track stale-source deletions and cross-tenant access tests. Measure source recall and grounded answers against a stable dataset before tuning ANN hyperparameters. Finally, treat reindexing, retention and rollback as first-class operational requirements.</p>
+<p>The strongest RAG architecture does not start with the newest vector database. It starts with a <strong>source model, authorization model, retrieval contract and evaluation plan</strong> that tell the index what it is allowed to return.</p>
+<div><figure class="dk-slide-frame" id="slide-6"><a href="https://d18xoaprxtbsb1.cloudfront.net/slides/vector-database/vector-db-anti-patterns/images/Slide1000/slide-6.png" rel="noopener noreferrer" target="_blank" title="Open original slide 6"><img alt="Unverified source slide 6 of 6 from the Vector Db Anti Patterns presentation" class="dk-slide-image" decoding="async" height="563" loading="lazy" sizes="(max-width:600px) 100vw, (max-width:1100px) 50vw, 390px" src="https://d18xoaprxtbsb1.cloudfront.net/slides/vector-database/vector-db-anti-patterns/images/Slide1000/slide-6.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/vector-database/vector-db-anti-patterns/images/Slide600/slide-6.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/vector-database/vector-db-anti-patterns/images/Slide900/slide-6.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/vector-database/vector-db-anti-patterns/images/Slide1000/slide-6.png 1000w" width="1000"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 6 of 6</figcaption></figure></div><h2 class="dk-article-heading" id="frequently-asked-questions">Frequently asked questions</h2>
+<h3 class="dk-card-title" id="should-vector-search-replace-keyword-search">Should vector search replace keyword search?</h3>
+<p>Usually not. Keyword search works well for exact terms and identifiers, while vector search captures semantic similarity. Test hybrid retrieval for workloads that include both types of questions.</p>
+<h3 class="dk-card-title" id="is-filtering-after-vector-retrieval-safe-for-tenant-isolation">Is filtering after vector retrieval safe for tenant isolation?</h3>
+<p>Do not treat a postfilter as the sole security boundary. Apply tenant scoping before content enters model context, recheck authorization, and confirm the search engine’s actual filter behavior.</p>
+<h3 class="dk-card-title" id="can-embeddings-from-two-models-share-one-index">Can embeddings from two models share one index?</h3>
+<p>Not as directly comparable vectors unless the systems were specifically designed and validated for a shared space. Version the embedding pipeline and test migrations.</p>
+<h3 class="dk-card-title" id="does-a-high-cosine-similarity-mean-a-source-is-correct">Does a high cosine similarity mean a source is correct?</h3>
+<p>No. Similarity does not establish factual correctness, authorization, timeliness or evidentiary support. Those need separate checks.</p>
+<h3 class="dk-card-title" id="what-should-i-measure-before-changing-a-vector-database">What should I measure before changing a vector database?</h3>
+<p>Measure recall, ranking quality, security isolation, freshness, grounded-answer quality, end-to-end latency and cost on representative queries. A database switch should solve a measured problem.</p>
+<h2 class="dk-article-heading" id="references">References</h2>
+<ul>
+<li><a href="https://learn.microsoft.com/en-us/azure/search/search-query-overview">Microsoft Learn: Query types in Azure AI Search</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/search/hybrid-search-how-to-query">Microsoft Learn: Hybrid search queries</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/search/vector-search-filters">Microsoft Learn: Vector query filters</a></li>
+<li><a href="https://qdrant.tech/documentation/search-design/vector-search-filtering/">Qdrant: Filtering in vector search</a></li>
+</ul>
+</div></article><aside aria-label="On this page" class="dk-toc"><div class="dk-toc-card"><h2 class="dk-toc-title">On this page</h2><ul class="dk-toc-list"><li><a class="dk-toc-link" href="#anti-pattern-1-using-vectors-for-every-query">Anti-pattern 1: using vectors for every query</a></li><li><a class="dk-toc-link" href="#anti-pattern-2-chunking-every-document-into-equal-arbitrary-slices">Anti-pattern 2: chunking every document into equal arbitrary slices</a></li><li><a class="dk-toc-link" href="#anti-pattern-3-treating-metadata-filters-as-optional-ui-decoration">Anti-pattern 3: treating metadata filters as optional UI decoration</a></li><li><a class="dk-toc-link" href="#anti-pattern-4-storing-embeddings-without-source-versions">Anti-pattern 4: storing embeddings without source versions</a></li><li><a class="dk-toc-link" href="#anti-pattern-5-mixing-incompatible-embedding-spaces">Anti-pattern 5: mixing incompatible embedding spaces</a></li><li><a class="dk-toc-link" href="#anti-pattern-6-trusting-a-similarity-threshold-as-an-answer-confidence-score">Anti-pattern 6: trusting a similarity threshold as an answer-confidence score</a></li><li><a class="dk-toc-link" href="#anti-pattern-7-optimizing-nearest-neighbor-latency-while-ignoring-the-whole-request">Anti-pattern 7: optimizing nearest-neighbor latency while ignoring the whole request</a></li><li><a class="dk-toc-link" href="#anti-pattern-8-failing-to-establish-a-retrieval-evaluation-set">Anti-pattern 8: failing to establish a retrieval evaluation set</a></li><li><a class="dk-toc-link" href="#worked-example-a-multi-tenant-policy-assistant">Worked example: a multi-tenant policy assistant</a></li><li><a class="dk-toc-link" href="#a-practical-remediation-checklist">A practical remediation checklist</a></li><li><a class="dk-toc-link" href="#frequently-asked-questions">Frequently asked questions</a></li><li><a class="dk-toc-link" href="#references">References</a></li><li><a class="dk-toc-link" href="#source-slides">Original slide references</a></li></ul></div></aside></div></main><footer class="bg-gray-800 text-gray-300">
+<div class="container mx-auto px-6 py-12 lg:px-8">
+<div class="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
+<div>
+<h5 class="text-lg font-semibold text-white mb-4">Company</h5>
+<ul class="space-y-2">
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/about-dataknobs/">About Us</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/value-proposition/">Value Proposition</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/use-cases/">Use Cases Built</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/">Products and Capabilities</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-products/stocks-ai-assistant/">Stocks AI Assistant</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/about-dataknobs/leadership/">Founder</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/dataknobs-engagement-model.html">Dataknobs Engagement Model</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/blog/">Blog</a></li>
+</ul>
+</div>
+<div>
+<h5 class="text-lg font-semibold text-white mb-4">Products</h5>
+<ul class="space-y-2">
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/kreate/">Kreate</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/kontrols/">Kontrols</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/knobs/">Knobs</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/knobs/EKIP/">Knobs Platform</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-products/designing-knobs-for-data-products.html">Data Product Knobs</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/dataknobs-for-cxo.html">Data Product for CxO</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-products/how-dataknobs-build-data-products.html">How DataKnobs Build Data Products</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/use-cases/">Case Studies</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://stocks-agent.dataknobs.com/">Stocks AI Agent for trading</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/knobs/examples-reference/">Knobs Example</a></li>
+</ul>
+</div>
+<div>
+<h5 class="text-lg font-semibold text-white mb-4">Slides Tutorials</h5>
+<ul class="space-y-2">
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/generative-ai-101-slides.html">GenAI Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/ai-assistants/tutorials.html">AI Assistant AI Tutorial</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/agent-ai/tutorials.html">Agent AI Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/agentic-ai/agent-engineering-guide.html">Agent AI Engineering Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/agentic-ai/">Agentic AI Course</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/vector-database/">Vector DB Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/10-llms/">LLM Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-products/">Data Product Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-products/guide.html">Data Product Guide</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-products/tutorial.html">Data Product Tutorial</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/10-llms/rag/">RAG Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/52-toon-tutorial/toon-slides.html">Toon Slides and Tutorial</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/10-llms/llm-models/">LLM Models List </a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/8-tpu-gpu/google-tpus-vs-nvidia-amd-gpus.html">GPU vs TPU</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/pdf-slides/anthropic-models/">Anthropic models</a></li>
+</ul>
+</div>
+<div>
+<h5 class="text-lg font-semibold text-white mb-4">Contact Us</h5>
+<div class="space-y-2">
+<p>Redmond<br/>WA, USA</p>
+<p>
+<a class="hover:text-white hover:underline transition-colors duration-200" href="mailto:contact@dataknobs.com">contact@dataknobs.com</a>
+</p>
+<p>
+<a class="hover:text-white hover:underline transition-colors duration-200" href="tel:+14253411222">+1 (425) 341-1222</a>
+</p>
+<p>
+</p>
+<p>
+</p>
+</div>
+<ul class="space-y-2">
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/cto/">GenAI for CTO and IT</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/chief-compliance-officer/">GenAI for Compliance Officer</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/vector-database/embeddings/embeddings-tutorial.html">Embeddings Tutorial</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-governance/data-quality-tutorial.html">Data Quality Tutorial</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-governance/data-lineage-tutorial.html">Data Lineage Tutorial</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/ai-twin/ai-twin-for-industrial-systems.html">AI Twin for Industrial Systems</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/use-cases/predictive-maintenance/predictive-maintenance-with-ai-for-cnc-machines.html">AI Predictive Maintenance -Dataknobs</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/agent-ai/use-cases/agent-ai-use-cases-for-real-impact.html">Agent AI Use Cases For Real Impact</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/agent-ai/agent-engineering-exec-deck.html">Agent Engineering Exec Deck</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/agent-ai/agent-engineering-guide.html">Agent Engineering Guide</a></li>
+</ul>
+</div>
+</div>
+<div class="mt-12 border-t border-gray-700 pt-8 flex flex-col items-center justify-between sm:flex-row">
+<p class="text-sm text-gray-400">© 2025 Dataknobs, Inc. All rights reserved.</p>
+<div class="flex space-x-4 mt-4 sm:mt-0">
+<a class="text-gray-400 hover:text-white transition-colors duration-200" href="https://www.facebook.com/dataknobs/">
+<span class="sr-only">Facebook</span>
+<svg aria-hidden="true" class="h-6 w-6" fill="currentColor" viewbox="0 0 24 24">
+<path clip-rule="evenodd" d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.772-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z" fill-rule="evenodd"></path>
+</svg>
+</a>
+<a class="text-gray-400 hover:text-white transition-colors duration-200" href="https://www.twitter.com/dataknobs/">
+<span class="sr-only">Twitter</span>
+<svg aria-hidden="true" class="h-6 w-6" fill="currentColor" viewbox="0 0 24 24">
+<path d="M8.29 20.251c7.547 0 11.675-6.253 11.675-11.675 0-.178 0-.355-.012-.53A8.348 8.348 0 0022 5.92a8.19 8.19 0 01-2.357.646 4.118 4.118 0 001.804-2.27 8.224 8.224 0 01-2.605.996 4.107 4.107 0 00-6.993 3.743 11.65 11.65 0 01-8.457-4.287 4.106 4.106 0 001.27 5.477A4.072 4.072 0 012.8 9.713v.052a4.105 4.105 0 003.292 4.022 4.095 4.095 0 01-1.853.07 4.108 4.108 0 003.834 2.85A8.233 8.233 0 012 18.407a11.616 11.616 0 006.29 1.84"></path>
+</svg>
+</a>
+<a class="text-gray-400 hover:text-white transition-colors duration-200" href="https://www.linkedin.com/company/dataknobs/">
+<span class="sr-only">LinkedIn</span>
+<svg aria-hidden="true" class="h-6 w-6" fill="currentColor" viewbox="0 0 24 24">
+<path clip-rule="evenodd" d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.783-1.75-1.75s.784-1.75 1.75-1.75 1.75.783 1.75 1.75-.784 1.75-1.75 1.75zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" fill-rule="evenodd"></path>
+</svg>
+</a>
+</div>
+</div>
+</div>
+</footer><script>(()=>{const b=document.getElementById('dk-menu-button'),n=document.getElementById('dk-mobile-nav');b.addEventListener('click',()=>{const open=n.classList.toggle('is-open');b.setAttribute('aria-expanded',String(open));});})();</script></body></html>

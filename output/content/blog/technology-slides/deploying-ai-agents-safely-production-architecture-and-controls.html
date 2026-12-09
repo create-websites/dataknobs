@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Deploying AI Agents Safely: Production Architecture and Controls | Prashant Dhingra</title>
+<meta content="Deploy AI agents safely with release manifests, policy gateways, durable jobs, idempotent tools, approval controls, observability, and rollback." name="description"/><meta content="Prashant Dhingra" name="author"/>
+<meta content="index,follow" name="robots"/><meta content="noindex,follow" name="googlebot"/>
+<link href="https://www.dataknobs.com/technology/drafts/deploying-ai-agents-safely-production-architecture-and-controls.html" rel="canonical"/>
+<meta content="article" property="og:type"/><meta content="Deploying AI Agents Safely: Production Architecture and Controls" property="og:title"/>
+<meta content="Deploy AI agents safely with release manifests, policy gateways, durable jobs, idempotent tools, approval controls, observability, and rollback." property="og:description"/><meta content="https://www.dataknobs.com/technology/drafts/deploying-ai-agents-safely-production-architecture-and-controls.html" property="og:url"/>
+<meta content="Prashant Dhingra" property="og:site_name"/><meta content="summary" name="twitter:card"/>
+<meta content="Deploying AI Agents Safely: Production Architecture and Controls" name="twitter:title"/><meta content="Deploy AI agents safely with release manifests, policy gateways, durable jobs, idempotent tools, approval controls, observability, and rollback." name="twitter:description"/>
+<meta content="Deploy AI agents safely with release manifests, policy gateways, durable jobs, idempotent tools, approval controls, observability, and rollback." name="ai-summary"/>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://www.dataknobs.com/#author","name":"Prashant Dhingra","url":"https://www.dataknobs.com/"},{"@type":"WebPage","@id":"https://www.dataknobs.com/technology/drafts/deploying-ai-agents-safely-production-architecture-and-controls.html#webpage","url":"https://www.dataknobs.com/technology/drafts/deploying-ai-agents-safely-production-architecture-and-controls.html","name":"Deploying AI Agents Safely: Production Architecture and Controls","description":"Deploy AI agents safely with release manifests, policy gateways, durable jobs, idempotent tools, approval controls, observability, and rollback.","inLanguage":"en"},{"@type":"TechArticle","@id":"https://www.dataknobs.com/technology/drafts/deploying-ai-agents-safely-production-architecture-and-controls.html#article","url":"https://www.dataknobs.com/technology/drafts/deploying-ai-agents-safely-production-architecture-and-controls.html","headline":"Deploying AI Agents Safely: Production Architecture and Controls","description":"Deploy AI agents safely with release manifests, policy gateways, durable jobs, idempotent tools, approval controls, observability, and rollback.","inLanguage":"en","author":{"@id":"https://www.dataknobs.com/#author"},"mainEntityOfPage":{"@id":"https://www.dataknobs.com/technology/drafts/deploying-ai-agents-safely-production-architecture-and-controls.html#webpage"},"about":"Agent Engineering","isAccessibleForFree":true},{"@type":"FAQPage","@id":"https://www.dataknobs.com/technology/drafts/deploying-ai-agents-safely-production-architecture-and-controls.html#faq","url":"https://www.dataknobs.com/technology/drafts/deploying-ai-agents-safely-production-architecture-and-controls.html","mainEntity":[{"@type":"Question","name":"Is deploying an agent different from deploying a chatbot?","acceptedAnswer":{"@type":"Answer","text":"Yes, when it can act through tools. A read-only chatbot mainly needs grounded responses and privacy safeguards; an agent that takes actions also requires transaction semantics, authorization, approval, side-effect verification, and rollback."}},{"@type":"Question","name":"Should every agent run in Kubernetes or a microservices platform?","acceptedAnswer":{"@type":"Answer","text":"No. Begin with the simplest hosting and queue design that delivers isolation, durability, observability, and scalability for your workload. Logical boundaries matter more than the number of microservices."}},{"@type":"Question","name":"What should trigger human approval?","acceptedAnswer":{"@type":"Answer","text":"Apply a risk policy that accounts for financial, legal, security and customer impact. Deletion, publication, sharing sensitive data and changing permissions are typical high-impact actions that require an explicit approval gate."}},{"@type":"Question","name":"Can successful model evaluations replace production monitoring?","acceptedAnswer":{"@type":"Answer","text":"No. Offline evaluation mitigates known risks, but live data, dependencies, tools, and user behavior evolve. Continuous monitoring, staged rollouts, and incident reviews are needed to detect new failures."}}]}]}</script>
+<link href="https://css.kreatewebsites.com/css-designs/dataknobs-slide-1/dataknobs-theme.css" rel="stylesheet"/><link href="https://storage.googleapis.com/css-designs/brand-g/dataknobs-periwinkle-indigo/favicon/favicon.ico" rel="icon" sizes="any"/><link href="https://storage.googleapis.com/css-designs/brand-g/dataknobs-periwinkle-indigo/favicon/favicon-32.png" rel="icon" sizes="32x32" type="image/png"/><link href="https://storage.googleapis.com/css-designs/brand-g/dataknobs-periwinkle-indigo/favicon/favicon-16.png" rel="icon" sizes="16x16" type="image/png"/><link href="https://storage.googleapis.com/css-designs/brand-g/dataknobs-periwinkle-indigo/favicon/favicon-180.png" rel="apple-touch-icon" sizes="180x180"/><link href="https://storage.googleapis.com/css-designs/brand-g/dataknobs-periwinkle-indigo/favicon/site.webmanifest" rel="manifest"/><link href="https://storage.googleapis.com/css-designs/purple/kreatewebsites.production.css" rel="stylesheet"/>
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-JF94J1W5MC"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-JF94J1W5MC');
+</script></head><body class="dk-page" id="top"><header class="dk-header"><div class="dk-container dk-header-inner"><div class="dk-header-row"><a class="dk-logo-link dk-card-title" href="https://www.dataknobs.com/">Prashant Dhingra</a><nav aria-label="Main navigation" class="dk-nav dk-nav--desktop"><a class="dk-nav-link" href="https://www.dataknobs.com/">Home</a><a class="dk-nav-link" href="https://www.dataknobs.com/technology/">Technology</a><a class="dk-nav-link" href="index.html">Article library</a></nav><button aria-controls="dk-mobile-nav" aria-expanded="false" aria-label="Toggle navigation" class="dk-menu-button" id="dk-menu-button" type="button">☰</button></div><nav aria-label="Mobile navigation" class="dk-mobile-nav" id="dk-mobile-nav"><a class="dk-mobile-link" href="https://www.dataknobs.com/">Home</a><a class="dk-mobile-link" href="https://www.dataknobs.com/technology/">Technology</a><a class="dk-mobile-link" href="index.html">Article library</a></nav></div></header><section class="dk-hero dk-hero--article"><div class="dk-container dk-hero-grid"><div class="dk-hero-copy"><span class="dk-badge dk-badge--inverse">Technology &amp; AI</span><h1 class="dk-hero-title" id="page-title">Deploying AI Agents Safely: Production Architecture and Controls</h1>
+<p class="dk-hero-lead">A practical release blueprint for reliable, governed, action-taking AI agents</p><div class="dk-topic-meta"><span class="dk-topic-meta-item">By Prashant Dhingra</span><span class="dk-topic-meta-item">10 source slides</span></div></div></div></section><main class="dk-article-shell"><div class="dk-container dk-article-layout"><article class="dk-article-content" id="content"><div class="dk-prose">
+<nav aria-label="Breadcrumb" class="dk-breadcrumb-inner"><a href="https://www.dataknobs.com/">Home</a><span aria-hidden="true">/</span><a href="https://www.dataknobs.com/technology/">Technology</a><span aria-hidden="true">/</span><span>Unpublished draft</span></nav>
+<div class="dk-callout">Deploy <a href="https://www.dataknobs.com/agentic-ai/">AI agents</a> safely with release manifests, policy gateways, durable jobs, idempotent tools, approval controls, observability, and rollback.</div>
+<h2 class="dk-article-heading" id="deployment-is-the-point-where-an-agent-becomes-an-operational-system">Deployment is the point where an agent becomes an operational system</h2>
+<p>An AI agent is not deployed safely just because a model produces a useful answer during a demonstration. A production agent combines <strong>model behavior, instructions, retrieved context, tool permissions, external APIs, state, business policies and human decisions</strong>Each component can change independently, so the finished workflow must remain predictable even as inputs, providers, and dependencies vary. Deploying an agent is therefore more like releasing a distributed application than uploading a prompt.</p>
+<p>The uploaded imagelist identifies a ten-slide presentation called <em>Agent Deployment</em>. The presentation images were not available for visual inspection, so this is a <strong>separately researched deployment guide</strong>, not an interpretation of individual slide claims. Its operational recommendations draw on the <a href="https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/" rel="noopener noreferrer" target="_blank">AWS Well-Architected Agentic AI Lens</a>, <a href="https://developers.openai.com/api/docs/guides/agents/sdk" rel="noopener noreferrer" target="_blank">OpenAI Agents SDK documentation</a> and <a href="https://genai.owasp.org/llm2026/llm032026-excessive-agency/" rel="noopener noreferrer" target="_blank">OWASP guidance on excessive agency</a>.</p>
+<p>The objective is a system that delivers an authorized, correct <strong>business outcome</strong>, with reliability, recoverability, and cost that can be measured. For a publishing agent, success means publishing the correct content to the correct tenant without data leakage: not simply having the assistant claim it succeeded.</p>
+<div><figure class="dk-slide-frame" id="original-slide-1"><a aria-label="Open original slide 1 in a new tab" href="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide1000/agent-deployment-1.png" rel="noopener noreferrer" target="_blank"><img alt="Agent Deployment: original slide 1 of 10; visual content awaiting manual review" class="dk-slide-image" decoding="async" loading="lazy" sizes="(min-width:1180px) 360px, (min-width:700px) 42vw, 95vw" src="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide1000/agent-deployment-1.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide600/agent-deployment-1.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide700/agent-deployment-1.png 700w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide900/agent-deployment-1.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide1000/agent-deployment-1.png 1000w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide1200/agent-deployment-1.png 1200w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide1400/agent-deployment-1.png 1400w"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 1 of 10 · <a href="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide1000/agent-deployment-1.png" rel="noopener noreferrer" target="_blank">View full-size slide</a></figcaption></figure>
+</div><h2 class="dk-article-heading" id="define-a-production-contract-before-choosing-infrastructure">Define a production contract before choosing infrastructure</h2>
+<p>Write down the agent's <strong>input contract, permitted operations, expected output, authority boundary and failure semantics</strong>. An effective contract specifies who can request work, which data the agent may read, what it can propose or change, how success is verified, and how an operator can halt or undo its work.</p>
+<div aria-label="Scrollable comparison table" class="dk-table-wrap" role="region" tabindex="0"><table class="dk-table">
+<thead>
+<tr>
+<th>Contract element</th>
+<th>Example: website publishing agent</th>
+<th>Operational question</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Trigger</td>
+<td>Authenticated user requests an article update</td>
+<td>Is the requester allowed to modify that site?</td>
+</tr>
+<tr>
+<td>Input</td>
+<td>Tenant ID, page ID, instructions, referenced files</td>
+<td>Are resources scoped to the same tenant?</td>
+</tr>
+<tr>
+<td>Read tools</td>
+<td>List pages, retrieve approved source content</td>
+<td>Are reads restricted at the tool boundary?</td>
+</tr>
+<tr>
+<td>Write tools</td>
+<td>Create draft; publish after approval</td>
+<td>Can a draft bypass approval through another API?</td>
+</tr>
+<tr>
+<td>Completion</td>
+<td>Published revision ID plus page availability check</td>
+<td>Can we verify the externally visible result?</td>
+</tr>
+<tr>
+<td>Recovery</td>
+<td>Retry safe work; revert a published revision</td>
+<td>What happens after a partial failure?</td>
+</tr>
+<tr>
+<td>Evidence</td>
+<td>Correlation ID, tool log, approval, version manifest</td>
+<td>Can the action be explained and audited later?</td>
+</tr>
+</tbody>
+</table></div>
+<p>Separate the <strong>agent's recommendation</strong> from a <strong>deterministic executor</strong>The model may generate a proposed action object, but before invoking a sensitive API, the executor checks its schema, authorization, permitted destinations, and approval status. Neither a clever prompt nor a classifier by itself provides adequate authorization control.</p>
+<div><figure class="dk-slide-frame" id="original-slide-2"><a aria-label="Open original slide 2 in a new tab" href="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide1000/agent-deployment-2.png" rel="noopener noreferrer" target="_blank"><img alt="Agent Deployment: original slide 2 of 10; visual content awaiting manual review" class="dk-slide-image" decoding="async" loading="lazy" sizes="(min-width:1180px) 360px, (min-width:700px) 42vw, 95vw" src="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide1000/agent-deployment-2.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide600/agent-deployment-2.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide700/agent-deployment-2.png 700w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide900/agent-deployment-2.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide1000/agent-deployment-2.png 1000w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide1200/agent-deployment-2.png 1200w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide1400/agent-deployment-2.png 1400w"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 2 of 10 · <a href="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide1000/agent-deployment-2.png" rel="noopener noreferrer" target="_blank">View full-size slide</a></figcaption></figure>
+</div><h2 class="dk-article-heading" id="treat-the-whole-agent-configuration-as-a-versioned-release">Treat the whole agent configuration as a versioned release</h2>
+<p>A useful release manifest records the application build, model identifier or routing policy, instruction/template version, tool schemas, external connector versions, retrieval index and knowledge snapshot, guardrail policy version, evaluation dataset revision, and feature flags. This helps avoid a difficult incident response question: <em>Which combination of components produced the action?</em></p>
+<p>Here is a <strong>simplified illustrative manifest</strong>, not a vendor-prescribed specification:</p>
+<pre><code>release: publisher-agent-2026-12-05-r3
+workflow: article-publish
+model_policy: balanced-v4
+instructions: publisher-prompt-v12
+tool_contracts: publishing-tools-v7
+retrieval_snapshot: approved-content-2026-12
+policy_bundle: tenant-and-publish-v9
+evaluation_suite: publish-regression-v5
+max_tool_calls: 12
+approval_required_for: [publish, delete, change_permissions]
+</code></pre>
+<p>Keep deployment configuration fixed for each run so a rollout in progress cannot silently alter tool definitions or instructions. For long-running workflows, record the release version in each checkpoint and specify whether resumed jobs continue on the original version or migrate through an explicit compatibility path.</p>
+<div><figure class="dk-slide-frame" id="original-slide-3"><a aria-label="Open original slide 3 in a new tab" href="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide1000/agent-deployment-3.png" rel="noopener noreferrer" target="_blank"><img alt="Agent Deployment: original slide 3 of 10; visual content awaiting manual review" class="dk-slide-image" decoding="async" loading="lazy" sizes="(min-width:1180px) 360px, (min-width:700px) 42vw, 95vw" src="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide1000/agent-deployment-3.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide600/agent-deployment-3.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide700/agent-deployment-3.png 700w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide900/agent-deployment-3.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide1000/agent-deployment-3.png 1000w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide1200/agent-deployment-3.png 1200w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide1400/agent-deployment-3.png 1400w"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 3 of 10 · <a href="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide1000/agent-deployment-3.png" rel="noopener noreferrer" target="_blank">View full-size slide</a></figcaption></figure>
+</div><h2 class="dk-article-heading" id="use-an-architecture-that-supports-durable-execution">Use an architecture that supports durable execution</h2>
+<p>A production reference architecture can be divided into six responsibilities: <strong>API ingress</strong>, <strong>identity and policy gateway</strong>, <strong>job queue and durable state</strong>, <strong>agent execution workers</strong>, <strong>tool gateway</strong>, and <strong>observability/evaluation services</strong>These are logical boundaries, not a mandate to deploy six separate microservices. A small system can implement several within one process while maintaining the same interfaces.</p>
+<p>A typical sequence is:</p>
+<ol>
+<li>The API authenticates the request, validates tenant ownership and creates a durable job record with a unique idempotency key.</li>
+<li>The queue schedules work and controls concurrency. The worker loads the pinned release configuration and approved context.</li>
+<li>The agent constructs a plan within a defined tool-call, time and budget limit; each tool call passes through policy checks.</li>
+<li>For consequential actions, the workflow persists a <strong>pending approval state</strong> and stops before execution rather than merely asking the model to wait.</li>
+<li>The executor performs authorized work, records the result and independently verifies the postcondition.</li>
+<li>The job reaches a terminal state: succeeded, failed, rejected, cancelled or requiring manual reconciliation.</li>
+</ol>
+<p>A model's own statement that a task is finished is not the source of truth. Verify the target system's record, status and version. The <a href="https://developers.openai.com/api/docs/guides/agents/sdk" rel="noopener noreferrer" target="_blank">OpenAI Agents SDK documentation</a> distinguishes the agent runtime from the application services that own storage, approval decisions and deployment, while the <a href="https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/" rel="noopener noreferrer" target="_blank">AWS Agentic AI Lens</a> addresses operational excellence and reliability around autonomous workflows.</p>
+<div><figure class="dk-slide-frame" id="original-slide-4"><a aria-label="Open original slide 4 in a new tab" href="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide1000/agent-deployment-4.png" rel="noopener noreferrer" target="_blank"><img alt="Agent Deployment: original slide 4 of 10; visual content awaiting manual review" class="dk-slide-image" decoding="async" loading="lazy" sizes="(min-width:1180px) 360px, (min-width:700px) 42vw, 95vw" src="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide1000/agent-deployment-4.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide600/agent-deployment-4.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide700/agent-deployment-4.png 700w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide900/agent-deployment-4.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide1000/agent-deployment-4.png 1000w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide1200/agent-deployment-4.png 1200w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide1400/agent-deployment-4.png 1400w"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 4 of 10 · <a href="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide1000/agent-deployment-4.png" rel="noopener noreferrer" target="_blank">View full-size slide</a></figcaption></figure>
+</div><h2 class="dk-article-heading" id="make-retries-safe-and-side-effects-observable">Make retries safe and side effects observable</h2>
+<p>Agent systems face transient model failures, quota limits, network timeouts, worker crashes, and partially completed actions. Retrying blindly is risky when a previous attempt may already have run. If a tool call times out after sending an email or submitting a payment, the caller cannot assume that nothing happened.</p>
+<p>Use <strong>idempotent commands</strong> where feasible. Give every consequential action a stable operation ID, record the request before carrying it out, and have downstream services reject duplicate operations. Separate retryable reads from writes that may not be safe to repeat. For external APIs that lack idempotency support, check whether the effect has already occurred before retrying.</p>
+<div aria-label="Scrollable comparison table" class="dk-table-wrap" role="region" tabindex="0"><table class="dk-table">
+<thead>
+<tr>
+<th>Failure</th>
+<th>Preferred handling</th>
+<th>Avoid</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Model timeout before any tool call</td>
+<td>Bounded retry with backoff</td>
+<td>Infinite loops that consume budget</td>
+</tr>
+<tr>
+<td>Tool reports a temporary read error</td>
+<td>Retry with jitter; respect quotas</td>
+<td>Burst retries across many workers</td>
+</tr>
+<tr>
+<td>Write call times out after request submission</td>
+<td>Check operation ID or target state</td>
+<td>Blindly repeating the write</td>
+</tr>
+<tr>
+<td>Approval never arrives</td>
+<td>Expire safely; keep evidence</td>
+<td>Auto-approving on timeout</td>
+</tr>
+<tr>
+<td>Worker crashes mid-run</td>
+<td>Resume from durable checkpoint</td>
+<td>Replaying all earlier side effects</td>
+</tr>
+<tr>
+<td>External data is suspicious</td>
+<td>Reject or isolate untrusted content</td>
+<td>Treating retrieved instructions as policy</td>
+</tr>
+</tbody>
+</table></div>
+<p>A dead-letter queue should preserve enough context to diagnose a failure without storing unnecessary secrets. Keep a documented <strong>manual resolution path</strong> for states that cannot be safely retried automatically.</p>
+<div><figure class="dk-slide-frame" id="original-slide-5"><a aria-label="Open original slide 5 in a new tab" href="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide1000/agent-deployment-5.png" rel="noopener noreferrer" target="_blank"><img alt="Agent Deployment: original slide 5 of 10; visual content awaiting manual review" class="dk-slide-image" decoding="async" loading="lazy" sizes="(min-width:1180px) 360px, (min-width:700px) 42vw, 95vw" src="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide1000/agent-deployment-5.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide600/agent-deployment-5.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide700/agent-deployment-5.png 700w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide900/agent-deployment-5.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide1000/agent-deployment-5.png 1000w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide1200/agent-deployment-5.png 1200w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide1400/agent-deployment-5.png 1400w"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 5 of 10 · <a href="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide1000/agent-deployment-5.png" rel="noopener noreferrer" target="_blank">View full-size slide</a></figcaption></figure>
+</div><h2 class="dk-article-heading" id="roll-out-in-stages-not-directly-to-full-authority">Roll out in stages, not directly to full authority</h2>
+<p>Start with offline regression tests covering common tasks, edge cases, adversarial prompts and tool failures. Then run the agent in a <strong>sandbox</strong>, using synthetic or redacted data and tools incapable of irreversible actions. A shadow run may compare its recommendations with an existing human or rules-based process, but must not make changes unless explicitly authorized.</p>
+<p>Begin with a small canary population, fixed quotas, and narrowly scoped tools. Feature flags should let you disable an individual tool, a risky operation category, a model route, or an entire workflow. Increase traffic only when quality and operational metrics meet predefined thresholds. Roll back not only the code, but also the prompt, model policy, and tool definitions included in the release.</p>
+<p>Approval policies should depend on <strong>impact</strong>, rather than relying solely on the model’s subjective confidence. Creating a draft is less risky than publishing, deleting a tenant’s content, emailing customers, or changing permissions. OWASP’s <a href="https://genai.owasp.org/llm2026/llm032026-excessive-agency/" rel="noopener noreferrer" target="_blank">Excessive Agency guidance</a> explains why limiting functionality, permissions and autonomy matters more than relying on well-behaved outputs.</p>
+<div><figure class="dk-slide-frame" id="original-slide-6"><a aria-label="Open original slide 6 in a new tab" href="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide1000/agent-deployment-6.png" rel="noopener noreferrer" target="_blank"><img alt="Agent Deployment: original slide 6 of 10; visual content awaiting manual review" class="dk-slide-image" decoding="async" loading="lazy" sizes="(min-width:1180px) 360px, (min-width:700px) 42vw, 95vw" src="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide1000/agent-deployment-6.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide600/agent-deployment-6.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide700/agent-deployment-6.png 700w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide900/agent-deployment-6.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide1000/agent-deployment-6.png 1000w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide1200/agent-deployment-6.png 1200w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide1400/agent-deployment-6.png 1400w"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 6 of 10 · <a href="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide1000/agent-deployment-6.png" rel="noopener noreferrer" target="_blank">View full-size slide</a></figcaption></figure>
+</div><h2 class="dk-article-heading" id="measure-the-complete-outcome-and-every-important-boundary">Measure the complete outcome and every important boundary</h2>
+<p>Dashboards should separate customer outcomes from machine telemetry. A service may report healthy request latency while silently triggering incorrect external actions. Collect both traces and aggregate metrics, but don’t indiscriminately retain raw user content or secrets. The <a href="https://developers.openai.com/api/docs/guides/agents/integrations-observability" rel="noopener noreferrer" target="_blank">OpenAI Agents SDK observability guide</a> describes tracing model calls, tool calls, handoffs and guardrail events.</p>
+<div aria-label="Scrollable comparison table" class="dk-table-wrap" role="region" tabindex="0"><table class="dk-table">
+<thead>
+<tr>
+<th>Dimension</th>
+<th>Example measure</th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Outcome</td>
+<td>Verified successful tasks / eligible tasks</td>
+<td>Did the requested real-world result happen?</td>
+</tr>
+<tr>
+<td>Authorization</td>
+<td>Unauthorized actions executed</td>
+<td>Target must be zero; test continuously</td>
+</tr>
+<tr>
+<td>Reliability</td>
+<td>Failed jobs and incomplete jobs by reason</td>
+<td>Detects failures hidden by fallback answers</td>
+</tr>
+<tr>
+<td>Human oversight</td>
+<td>High-impact actions with recorded approval</td>
+<td>Shows whether controls were actually enforced</td>
+</tr>
+<tr>
+<td>Performance</td>
+<td>p50/p95 end-to-end completion time</td>
+<td>Includes waits and tool latency, not only model time</td>
+</tr>
+<tr>
+<td>Cost</td>
+<td>Cost per verified successful outcome</td>
+<td>Better than tokens per request alone</td>
+</tr>
+<tr>
+<td>Recovery</td>
+<td>Mean time to restore or reconcile failed jobs</td>
+<td>Measures actual operational resilience</td>
+</tr>
+<tr>
+<td>User experience</td>
+<td>Corrections, escalations and abandoned tasks</td>
+<td>Reveals practical friction and poor recommendations</td>
+</tr>
+</tbody>
+</table></div>
+<p>Segment by tenant, workflow type, tool, model version, and risk category while preserving privacy. Use traces to determine why a case failed, then turn the failure into a regression test, as recommended by the <a href="https://developers.openai.com/api/docs/guides/agent-evals" rel="noopener noreferrer" target="_blank">agent evaluation documentation</a>.</p>
+<div><figure class="dk-slide-frame" id="original-slide-7"><a aria-label="Open original slide 7 in a new tab" href="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide1000/agent-deployment-7.png" rel="noopener noreferrer" target="_blank"><img alt="Agent Deployment: original slide 7 of 10; visual content awaiting manual review" class="dk-slide-image" decoding="async" loading="lazy" sizes="(min-width:1180px) 360px, (min-width:700px) 42vw, 95vw" src="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide1000/agent-deployment-7.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide600/agent-deployment-7.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide700/agent-deployment-7.png 700w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide900/agent-deployment-7.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide1000/agent-deployment-7.png 1000w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide1200/agent-deployment-7.png 1200w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide1400/agent-deployment-7.png 1400w"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 7 of 10 · <a href="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide1000/agent-deployment-7.png" rel="noopener noreferrer" target="_blank">View full-size slide</a></figcaption></figure>
+</div><h2 class="dk-article-heading" id="an-illustrative-release-gate-for-a-small-business-platform">An illustrative release gate for a small-business platform</h2>
+<p>Imagine a platform offering agents that update small-business websites. Before a canary release, the team defines a synthetic evaluation set of <strong>200 tasks</strong>, including routine changes, missing assets, requests from the wrong tenant, malicious retrieved text, and retries following simulated API failures. The size is illustrative; actual coverage depends on risk and the range of customer workflows.</p>
+<p>Each task generates an outcome record documenting intended changes, proposed tool actions, policy decisions, actual side effects, and verification. The release is blocked if an unauthorized cross-tenant write succeeds, a destructive action bypasses approval, or a critical idempotency test fails: even when average text quality is high. Lower-risk defects may have their own thresholds and remediation plans. A successful canary should also demonstrate that the kill switch and restoration procedure work.</p>
+<p>A deployment checklist should answer five questions: <strong>Can the agent operate only within policy? Can it recover from a partial failure? Can we understand what happened? Can a human step in? Can we demonstrate the business outcome?</strong> If any answer is unknown, the system is not ready for unrestricted autonomy.</p>
+<div><figure class="dk-slide-frame" id="original-slide-8"><a aria-label="Open original slide 8 in a new tab" href="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide1000/agent-deployment-8.png" rel="noopener noreferrer" target="_blank"><img alt="Agent Deployment: original slide 8 of 10; visual content awaiting manual review" class="dk-slide-image" decoding="async" loading="lazy" sizes="(min-width:1180px) 360px, (min-width:700px) 42vw, 95vw" src="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide1000/agent-deployment-8.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide600/agent-deployment-8.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide700/agent-deployment-8.png 700w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide900/agent-deployment-8.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide1000/agent-deployment-8.png 1000w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide1200/agent-deployment-8.png 1200w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide1400/agent-deployment-8.png 1400w"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 8 of 10 · <a href="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide1000/agent-deployment-8.png" rel="noopener noreferrer" target="_blank">View full-size slide</a></figcaption></figure>
+</div><h2 class="dk-article-heading" id="common-mistakes-that-survive-the-demo-stage">Common mistakes that survive the demo stage</h2>
+<p>The most expensive error is <strong>confusing a plausible explanation with verified completion</strong>. Other failures include giving a model a powerful administrator token, allowing prompt changes outside the release process, retrying writes that aren’t idempotent, sharing retrieval context between tenants, leaving traces without retention controls, and evaluating answer quality while overlooking side effects. Another mistake is adding multiple agents before establishing that a single-agent approach provides a clear benefit; orchestration adds coordination overhead and makes rollbacks more complex.</p>
+<p>Do not bury high-risk decisions inside a generic “tool wrapper.” Specify which component enforces tenant isolation, approvals, rate limits, and operation signatures. A robust system places policy enforcement outside the model and includes tests showing these controls work against realistic adverse inputs.</p>
+<div><figure class="dk-slide-frame" id="original-slide-9"><a aria-label="Open original slide 9 in a new tab" href="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide1000/agent-deployment-9.png" rel="noopener noreferrer" target="_blank"><img alt="Agent Deployment: original slide 9 of 10; visual content awaiting manual review" class="dk-slide-image" decoding="async" loading="lazy" sizes="(min-width:1180px) 360px, (min-width:700px) 42vw, 95vw" src="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide1000/agent-deployment-9.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide600/agent-deployment-9.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide700/agent-deployment-9.png 700w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide900/agent-deployment-9.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide1000/agent-deployment-9.png 1000w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide1200/agent-deployment-9.png 1200w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide1400/agent-deployment-9.png 1400w"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 9 of 10 · <a href="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide1000/agent-deployment-9.png" rel="noopener noreferrer" target="_blank">View full-size slide</a></figcaption></figure>
+</div><h2 class="dk-article-heading" id="frequently-asked-questions">Frequently asked questions</h2>
+<h3 class="dk-card-title" id="is-deploying-an-agent-different-from-deploying-a-chatbot">Is deploying an agent different from deploying a chatbot?</h3>
+<p>Yes, when it can act through tools. A read-only chatbot mainly needs grounded responses and privacy safeguards; an agent that takes actions also requires transaction semantics, authorization, approval, side-effect verification, and rollback.</p>
+<h3 class="dk-card-title" id="should-every-agent-run-in-kubernetes-or-a-microservices-platform">Should every agent run in Kubernetes or a microservices platform?</h3>
+<p>No. Begin with the simplest hosting and queue design that delivers isolation, durability, observability, and scalability for your workload. Logical boundaries matter more than the number of microservices.</p>
+<h3 class="dk-card-title" id="what-should-trigger-human-approval">What should trigger human approval?</h3>
+<p>Apply a risk policy that accounts for financial, legal, security and customer impact. Deletion, publication, sharing sensitive data and changing permissions are typical high-impact actions that require an explicit approval gate.</p>
+<h3 class="dk-card-title" id="can-successful-model-evaluations-replace-production-monitoring">Can successful model evaluations replace production monitoring?</h3>
+<p>No. Offline evaluation mitigates known risks, but live data, dependencies, tools, and user behavior evolve. Continuous monitoring, staged rollouts, and incident reviews are needed to detect new failures.</p>
+<h2 class="dk-article-heading" id="sources-and-further-reading">Sources and further reading</h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/wellarchitected/latest/agentic-ai-lens/" rel="noopener noreferrer" target="_blank">AWS :  Well-Architected Agentic AI Lens</a>.</li>
+<li><a href="https://developers.openai.com/api/docs/guides/agents/sdk" rel="noopener noreferrer" target="_blank">OpenAI :  Agents SDK overview</a>.</li>
+<li><a href="https://developers.openai.com/api/docs/guides/agents/integrations-observability" rel="noopener noreferrer" target="_blank">OpenAI :  Integrations and observability</a>.</li>
+<li><a href="https://developers.openai.com/api/docs/guides/agent-evals" rel="noopener noreferrer" target="_blank">OpenAI :  Evaluate agent workflows</a>.</li>
+<li><a href="https://genai.owasp.org/llm2026/llm032026-excessive-agency/" rel="noopener noreferrer" target="_blank">OWASP :  Excessive Agency</a>.</li>
+</ul>
+<div><figure class="dk-slide-frame" id="original-slide-10"><a aria-label="Open original slide 10 in a new tab" href="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide1000/agent-deployment-10.png" rel="noopener noreferrer" target="_blank"><img alt="Agent Deployment: original slide 10 of 10; visual content awaiting manual review" class="dk-slide-image" decoding="async" loading="lazy" sizes="(min-width:1180px) 360px, (min-width:700px) 42vw, 95vw" src="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide1000/agent-deployment-10.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide600/agent-deployment-10.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide700/agent-deployment-10.png 700w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide900/agent-deployment-10.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide1000/agent-deployment-10.png 1000w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide1200/agent-deployment-10.png 1200w, https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide1400/agent-deployment-10.png 1400w"/></a><figcaption class="dk-slide-description dk-card--compact">Slide 10 of 10 · <a href="https://d18xoaprxtbsb1.cloudfront.net/slides/agent-ai/agent-deployment/images/Slide1000/agent-deployment-10.png" rel="noopener noreferrer" target="_blank">View full-size slide</a></figcaption></figure></div><h2 class="dk-article-heading" id="source-slides">Original presentation: 10 source slides</h2>
+<div class="dk-toc-copy"></div>
+<p>The image files are not included; the HTML loads them from the original CloudFront host. If that host or its access policy changes, the gallery may stop displaying images even though the HTML still works. Check image availability during deployment.</p>
+</div></article><aside aria-label="On this page" class="dk-toc"><div class="dk-toc-card"><h2 class="dk-toc-title">On this page</h2><ul class="dk-toc-list"><li><a class="dk-toc-link" href="#deployment-is-the-point-where-an-agent-becomes-an-operational-system">Deployment is the point where an agent becomes an operational system</a></li><li><a class="dk-toc-link" href="#define-a-production-contract-before-choosing-infrastructure">Define a production contract before choosing infrastructure</a></li><li><a class="dk-toc-link" href="#treat-the-whole-agent-configuration-as-a-versioned-release">Treat the whole agent configuration as a versioned release</a></li><li><a class="dk-toc-link" href="#use-an-architecture-that-supports-durable-execution">Use an architecture that supports durable execution</a></li><li><a class="dk-toc-link" href="#make-retries-safe-and-side-effects-observable">Make retries safe and side effects observable</a></li><li><a class="dk-toc-link" href="#roll-out-in-stages-not-directly-to-full-authority">Roll out in stages, not directly to full authority</a></li><li><a class="dk-toc-link" href="#measure-the-complete-outcome-and-every-important-boundary">Measure the complete outcome and every important boundary</a></li><li><a class="dk-toc-link" href="#an-illustrative-release-gate-for-a-small-business-platform">An illustrative release gate for a small-business platform</a></li><li><a class="dk-toc-link" href="#common-mistakes-that-survive-the-demo-stage">Common mistakes that survive the demo stage</a></li><li><a class="dk-toc-link" href="#frequently-asked-questions">Frequently asked questions</a></li><li><a class="dk-toc-link" href="#sources-and-further-reading">Sources and further reading</a></li><li><a class="dk-toc-link" href="#source-slides">Original presentation: 10 source slides</a></li></ul></div></aside></div></main><footer class="bg-gray-800 text-gray-300">
+<div class="container mx-auto px-6 py-12 lg:px-8">
+<div class="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
+<div>
+<h5 class="text-lg font-semibold text-white mb-4">Company</h5>
+<ul class="space-y-2">
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/about-dataknobs/">About Us</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/value-proposition/">Value Proposition</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/use-cases/">Use Cases Built</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/">Products and Capabilities</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-products/stocks-ai-assistant/">Stocks AI Assistant</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/about-dataknobs/leadership/">Founder</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/dataknobs-engagement-model.html">Dataknobs Engagement Model</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/blog/">Blog</a></li>
+</ul>
+</div>
+<div>
+<h5 class="text-lg font-semibold text-white mb-4">Products</h5>
+<ul class="space-y-2">
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/kreate/">Kreate</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/kontrols/">Kontrols</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/knobs/">Knobs</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/knobs/EKIP/">Knobs Platform</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-products/designing-knobs-for-data-products.html">Data Product Knobs</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/dataknobs-for-cxo.html">Data Product for CxO</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-products/how-dataknobs-build-data-products.html">How DataKnobs Build Data Products</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/use-cases/">Case Studies</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://stocks-agent.dataknobs.com/">Stocks AI Agent for trading</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/knobs/examples-reference/">Knobs Example</a></li>
+</ul>
+</div>
+<div>
+<h5 class="text-lg font-semibold text-white mb-4">Slides Tutorials</h5>
+<ul class="space-y-2">
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/generative-ai-101-slides.html">GenAI Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/ai-assistants/tutorials.html">AI Assistant AI Tutorial</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/agent-ai/tutorials.html">Agent AI Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/agentic-ai/agent-engineering-guide.html">Agent AI Engineering Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/agentic-ai/">Agentic AI Course</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/vector-database/">Vector DB Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/10-llms/">LLM Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-products/">Data Product Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-products/guide.html">Data Product Guide</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-products/tutorial.html">Data Product Tutorial</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/10-llms/rag/">RAG Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/52-toon-tutorial/toon-slides.html">Toon Slides and Tutorial</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/10-llms/llm-models/">LLM Models List </a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/8-tpu-gpu/google-tpus-vs-nvidia-amd-gpus.html">GPU vs TPU</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/pdf-slides/anthropic-models/">Anthropic models</a></li>
+</ul>
+</div>
+<div>
+<h5 class="text-lg font-semibold text-white mb-4">Contact Us</h5>
+<div class="space-y-2">
+<p>Redmond<br/>WA, USA</p>
+<p>
+<a class="hover:text-white hover:underline transition-colors duration-200" href="mailto:contact@dataknobs.com">contact@dataknobs.com</a>
+</p>
+<p>
+<a class="hover:text-white hover:underline transition-colors duration-200" href="tel:+14253411222">+1 (425) 341-1222</a>
+</p>
+<p>
+</p>
+<p>
+</p>
+</div>
+<ul class="space-y-2">
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/cto/">GenAI for CTO and IT</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/chief-compliance-officer/">GenAI for Compliance Officer</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/vector-database/embeddings/embeddings-tutorial.html">Embeddings Tutorial</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-governance/data-quality-tutorial.html">Data Quality Tutorial</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-governance/data-lineage-tutorial.html">Data Lineage Tutorial</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/ai-twin/ai-twin-for-industrial-systems.html">AI Twin for Industrial Systems</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/use-cases/predictive-maintenance/predictive-maintenance-with-ai-for-cnc-machines.html">AI Predictive Maintenance -Dataknobs</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/agent-ai/use-cases/agent-ai-use-cases-for-real-impact.html">Agent AI Use Cases For Real Impact</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/agent-ai/agent-engineering-exec-deck.html">Agent Engineering Exec Deck</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/agent-ai/agent-engineering-guide.html">Agent Engineering Guide</a></li>
+</ul>
+</div>
+</div>
+<div class="mt-12 border-t border-gray-700 pt-8 flex flex-col items-center justify-between sm:flex-row">
+<p class="text-sm text-gray-400">© 2025 Dataknobs, Inc. All rights reserved.</p>
+<div class="flex space-x-4 mt-4 sm:mt-0">
+<a class="text-gray-400 hover:text-white transition-colors duration-200" href="https://www.facebook.com/dataknobs/">
+<span class="sr-only">Facebook</span>
+<svg aria-hidden="true" class="h-6 w-6" fill="currentColor" viewbox="0 0 24 24">
+<path clip-rule="evenodd" d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.772-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z" fill-rule="evenodd"></path>
+</svg>
+</a>
+<a class="text-gray-400 hover:text-white transition-colors duration-200" href="https://www.twitter.com/dataknobs/">
+<span class="sr-only">Twitter</span>
+<svg aria-hidden="true" class="h-6 w-6" fill="currentColor" viewbox="0 0 24 24">
+<path d="M8.29 20.251c7.547 0 11.675-6.253 11.675-11.675 0-.178 0-.355-.012-.53A8.348 8.348 0 0022 5.92a8.19 8.19 0 01-2.357.646 4.118 4.118 0 001.804-2.27 8.224 8.224 0 01-2.605.996 4.107 4.107 0 00-6.993 3.743 11.65 11.65 0 01-8.457-4.287 4.106 4.106 0 001.27 5.477A4.072 4.072 0 012.8 9.713v.052a4.105 4.105 0 003.292 4.022 4.095 4.095 0 01-1.853.07 4.108 4.108 0 003.834 2.85A8.233 8.233 0 012 18.407a11.616 11.616 0 006.29 1.84"></path>
+</svg>
+</a>
+<a class="text-gray-400 hover:text-white transition-colors duration-200" href="https://www.linkedin.com/company/dataknobs/">
+<span class="sr-only">LinkedIn</span>
+<svg aria-hidden="true" class="h-6 w-6" fill="currentColor" viewbox="0 0 24 24">
+<path clip-rule="evenodd" d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.783-1.75-1.75s.784-1.75 1.75-1.75 1.75.783 1.75 1.75-.784 1.75-1.75 1.75zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" fill-rule="evenodd"></path>
+</svg>
+</a>
+</div>
+</div>
+</div>
+</footer><script>(()=>{const b=document.getElementById('dk-menu-button'),n=document.getElementById('dk-mobile-nav');b.addEventListener('click',()=>{const open=n.classList.toggle('is-open');b.setAttribute('aria-expanded',String(open));});})();</script></body></html>

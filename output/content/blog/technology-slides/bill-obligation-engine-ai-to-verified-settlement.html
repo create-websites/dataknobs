@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>Bill Obligation Engine: AI to Verified Settlement | Prashant Dhingra</title>
+<meta content="Design a bill obligation engine with invoice extraction, policy validation, duplicate prevention, human approvals, payment controls, and ledger reconciliation." name="description"/><meta content="Prashant Dhingra" name="author"/>
+<meta content="index,follow" name="robots"/><meta content="noindex,follow" name="googlebot"/>
+<link href="https://www.dataknobs.com/technology/drafts/bill-obligation-engine-ai-to-verified-settlement.html" rel="canonical"/><meta content="article" property="og:type"/>
+<meta content="Bill Obligation Engine: AI to Verified Settlement" property="og:title"/><meta content="Design a bill obligation engine with invoice extraction, policy validation, duplicate prevention, human approvals, payment controls, and ledger reconciliation." property="og:description"/>
+<meta content="https://www.dataknobs.com/technology/drafts/bill-obligation-engine-ai-to-verified-settlement.html" property="og:url"/><meta content="Prashant Dhingra" property="og:site_name"/>
+<meta content="summary" name="twitter:card"/><meta content="Bill Obligation Engine: AI to Verified Settlement" name="twitter:title"/><meta content="Design a bill obligation engine with invoice extraction, policy validation, duplicate prevention, human approvals, payment controls, and ledger reconciliation." name="twitter:description"/>
+<meta content="Design a bill obligation engine with invoice extraction, policy validation, duplicate prevention, human approvals, payment controls, and ledger reconciliation." name="ai-summary"/><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://www.dataknobs.com/#author","name":"Prashant Dhingra","url":"https://www.dataknobs.com/"},{"@type":"WebPage","@id":"https://www.dataknobs.com/technology/drafts/bill-obligation-engine-ai-to-verified-settlement.html#webpage","url":"https://www.dataknobs.com/technology/drafts/bill-obligation-engine-ai-to-verified-settlement.html","name":"Bill Obligation Engine: AI to Verified Settlement","description":"Design a bill obligation engine with invoice extraction, policy validation, duplicate prevention, human approvals, payment controls, and ledger reconciliation.","inLanguage":"en"},{"@type":"TechArticle","@id":"https://www.dataknobs.com/technology/drafts/bill-obligation-engine-ai-to-verified-settlement.html#article","url":"https://www.dataknobs.com/technology/drafts/bill-obligation-engine-ai-to-verified-settlement.html","headline":"Bill Obligation Engine: AI to Verified Settlement","description":"Design a bill obligation engine with invoice extraction, policy validation, duplicate prevention, human approvals, payment controls, and ledger reconciliation.","inLanguage":"en","author":{"@id":"https://www.dataknobs.com/#author"},"mainEntityOfPage":{"@id":"https://www.dataknobs.com/technology/drafts/bill-obligation-engine-ai-to-verified-settlement.html#webpage"},"about":"AI Use Cases","isAccessibleForFree":true},{"@type":"FAQPage","@id":"https://www.dataknobs.com/technology/drafts/bill-obligation-engine-ai-to-verified-settlement.html#faq","url":"https://www.dataknobs.com/technology/drafts/bill-obligation-engine-ai-to-verified-settlement.html","mainEntity":[{"@type":"Question","name":"Can an LLM approve invoices automatically?","acceptedAnswer":{"@type":"Answer","text":"A model can help parse, match, and explain an invoice. Approval to assume a liability or release funds should follow explicit business policy and, when required, come from a human approver: not from model-generated prose."}},{"@type":"Question","name":"What is the difference between extracting a bill and creating an obligation?","acceptedAnswer":{"@type":"Answer","text":"Extraction creates candidate fields from a document. A validated obligation requires checks against supplier identity, contracts, arithmetic, duplicates and applicable approval rules."}},{"@type":"Question","name":"Why keep payment and reconciliation as separate states?","acceptedAnswer":{"@type":"Answer","text":"A payment may be submitted, rejected, settled, or posted incorrectly. Keeping these stages distinct prevents a system from reporting success before the authorized financial records confirm it."}},{"@type":"Question","name":"Does the engine need to use AI for every step?","acceptedAnswer":{"@type":"Answer","text":"No. Deterministic rules are generally better suited to arithmetic, date calculations, authorization, duplicate keys, and ledger posting. AI is most useful for unstructured documents and ambiguous explanations, with controlled human review still available."}}]}]}</script>
+<link href="https://css.kreatewebsites.com/css-designs/dataknobs-slide-1/dataknobs-theme.css" rel="stylesheet"/><link href="https://storage.googleapis.com/css-designs/brand-g/dataknobs-periwinkle-indigo/favicon/favicon.ico" rel="icon" sizes="any"/><link href="https://storage.googleapis.com/css-designs/brand-g/dataknobs-periwinkle-indigo/favicon/favicon-32.png" rel="icon" sizes="32x32" type="image/png"/><link href="https://storage.googleapis.com/css-designs/brand-g/dataknobs-periwinkle-indigo/favicon/favicon-16.png" rel="icon" sizes="16x16" type="image/png"/><link href="https://storage.googleapis.com/css-designs/brand-g/dataknobs-periwinkle-indigo/favicon/favicon-180.png" rel="apple-touch-icon" sizes="180x180"/><link href="https://storage.googleapis.com/css-designs/brand-g/dataknobs-periwinkle-indigo/favicon/site.webmanifest" rel="manifest"/><link href="https://storage.googleapis.com/css-designs/purple/kreatewebsites.production.css" rel="stylesheet"/>
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-JF94J1W5MC"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-JF94J1W5MC');
+</script></head>
+<body class="dk-page" id="top"><header class="dk-header"><div class="dk-container dk-header-inner"><div class="dk-header-row"><a class="dk-logo-link dk-card-title" href="https://www.dataknobs.com/">Prashant Dhingra</a><nav aria-label="Main navigation" class="dk-nav dk-nav--desktop"><a class="dk-nav-link" href="https://www.dataknobs.com/">Home</a><a class="dk-nav-link" href="https://www.dataknobs.com/technology/">Technology</a><a class="dk-nav-link" href="index.html">Article library</a></nav><button aria-controls="dk-mobile-nav" aria-expanded="false" aria-label="Toggle navigation" class="dk-menu-button" id="dk-menu-button" type="button">☰</button></div><nav aria-label="Mobile navigation" class="dk-mobile-nav" id="dk-mobile-nav"><a class="dk-mobile-link" href="https://www.dataknobs.com/">Home</a><a class="dk-mobile-link" href="https://www.dataknobs.com/technology/">Technology</a><a class="dk-mobile-link" href="index.html">Article library</a></nav></div></header><section class="dk-hero dk-hero--article"><div class="dk-container dk-hero-grid"><div class="dk-hero-copy"><span class="dk-badge dk-badge--inverse">Technology &amp; AI</span><h1 class="dk-hero-title" id="page-title">Bill Obligation Engine: AI to Verified Settlement</h1>
+<p class="dk-hero-lead">Turn unstructured bills into auditable obligations without giving AI payment authority</p><div class="dk-topic-meta"><span class="dk-topic-meta-item">By Prashant Dhingra</span><span class="dk-topic-meta-item">27 source slides</span></div></div></div></section><main class="dk-article-shell"><div class="dk-container dk-article-layout"><article class="dk-article-content" id="content"><div class="dk-prose">
+<nav aria-label="Breadcrumb" class="dk-breadcrumb-inner"><a href="https://www.dataknobs.com/">Home</a><span aria-hidden="true">/</span><a href="https://www.dataknobs.com/technology/">Technology</a><span aria-hidden="true">/</span><span>Unpublished draft</span></nav>
+<div class="dk-callout">Design a bill obligation engine with invoice extraction, policy validation, duplicate prevention, human approvals, payment controls, and ledger reconciliation.</div>
+<p>A <strong>bill obligation engine</strong> Turns invoices and recurring financial commitments into structured, traceable actions: what is owed, to whom, under which contract, by when, with whose approval, and what evidence confirms the obligation was settled. The engine is more than a document-extraction model or payment scheduler. It is a controlled workflow linking source documents, payable records, policy decisions, human review, and financial reconciliation.</p>
+<p><a href="https://www.dataknobs.com/generativeai/">Generative AI</a> can help interpret irregular supplier documents, identify payment terms, and explain discrepancies. It should not independently approve payments or determine that a liability has been settled. The accounting or payable system must remain the source of truth, with controls for duplicate invoices, payment entitlements, disputed amounts, and ledger reconciliation.</p>
+<p class="dk-callout">Design a bill obligation engine with invoice extraction, policy validation, duplicate prevention, human approvals, payment controls, and ledger reconciliation.</p>
+<h2 class="dk-article-heading" id="from-a-document-to-an-enforceable-obligation">From a document to an enforceable obligation</h2>
+<p>An invoice supports a claim, but does not necessarily prove a valid liability or authorize payment. The supplier may have billed the wrong legal entity, cited an unapproved purchase, duplicated an earlier invoice, or issued a credit that offsets the amount. The system must therefore distinguish. <strong>document</strong>, <strong>claim</strong>, <strong>validated obligation</strong>, <strong>approval</strong> and <strong>settlement</strong>.</p>
+<p>A payable obligation typically includes an obligation ID; supplier identity and verified payment destination; customer legal entity; invoice number and source hash; issue, service-period, and due dates; currency; line items; amounts and taxes; contract or purchase-order references; dispute flags; approval state; and evidence pointers. Each field should identify its source and indicate whether it was extracted, computed, matched, or manually confirmed.</p>
+<div aria-label="Scrollable comparison table" class="dk-table-wrap" role="region" tabindex="0"><table class="dk-table">
+<thead>
+<tr>
+<th>Object</th>
+<th>Its job</th>
+<th>Why it must be separate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source document</td>
+<td>Preserve what the vendor sent</td>
+<td>Needed for audit and re-extraction</td>
+</tr>
+<tr>
+<td>Extracted claim</td>
+<td>Capture candidate fields and provenance</td>
+<td>Model/OCR output can be wrong</td>
+</tr>
+<tr>
+<td>Validated obligation</td>
+<td>Represent the amount the business accepts as owed</td>
+<td>Requires deterministic and/or human checks</td>
+</tr>
+<tr>
+<td>Approval record</td>
+<td>Record who authorized a financial decision</td>
+<td>Authority cannot come from an <a href="https://www.dataknobs.com/generativeai/10-llms/">LLM</a> assertion</td>
+</tr>
+<tr>
+<td>Payment instruction</td>
+<td>Request settlement through an authorized channel</td>
+<td>Execution needs its own security controls</td>
+</tr>
+<tr>
+<td>Payment and ledger evidence</td>
+<td>Confirm bank or accounting outcome</td>
+<td>Initiation is not the same as settlement</td>
+</tr>
+</tbody>
+</table></div>
+<p>This separation also accommodates recurring obligations that arise before an invoice is received, such as rent, estimated utility charges, or a contracted SaaS subscription. The system can anticipate these events while keeping actual liability and settlement tied to evidence.</p>
+<div><figure class="dk-slide-frame" id="original-slide-1">
+<a aria-label="Open original slide 1 in new tab" href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-1.png" rel="noopener noreferrer" target="_blank">
+<img alt="Bill Obligation Engine: source slide 1 of 27; visual content awaiting review" class="dk-slide-image" decoding="async" loading="lazy" sizes="(min-width:1180px) 360px, (min-width:700px) 42vw, 95vw" src="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-1.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide600/slide-1.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide700/slide-1.png 700w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide900/slide-1.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-1.png 1000w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1200/slide-1.png 1200w" width="1000"/></a>
+<figcaption class="dk-slide-description dk-card--compact">Slide 1 of 27 · <a href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-1.png" rel="noopener noreferrer" target="_blank">View full-size slide</a></figcaption>
+</figure><figure class="dk-slide-frame" id="original-slide-2">
+<a aria-label="Open original slide 2 in new tab" href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-2.png" rel="noopener noreferrer" target="_blank">
+<img alt="Bill Obligation Engine: source slide 2 of 27; visual content awaiting review" class="dk-slide-image" decoding="async" loading="lazy" sizes="(min-width:1180px) 360px, (min-width:700px) 42vw, 95vw" src="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-2.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide600/slide-2.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide700/slide-2.png 700w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide900/slide-2.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-2.png 1000w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1200/slide-2.png 1200w" width="1000"/></a>
+<figcaption class="dk-slide-description dk-card--compact">Slide 2 of 27 · <a href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-2.png" rel="noopener noreferrer" target="_blank">View full-size slide</a></figcaption>
+</figure><figure class="dk-slide-frame" id="original-slide-3">
+<a aria-label="Open original slide 3 in new tab" href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-3.png" rel="noopener noreferrer" target="_blank">
+<img alt="Bill Obligation Engine: source slide 3 of 27; visual content awaiting review" class="dk-slide-image" decoding="async" loading="lazy" sizes="(min-width:1180px) 360px, (min-width:700px) 42vw, 95vw" src="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-3.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide600/slide-3.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide700/slide-3.png 700w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide900/slide-3.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-3.png 1000w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1200/slide-3.png 1200w" width="1000"/></a>
+<figcaption class="dk-slide-description dk-card--compact">Slide 3 of 27 · <a href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-3.png" rel="noopener noreferrer" target="_blank">View full-size slide</a></figcaption>
+</figure></div><h2 class="dk-article-heading" id="a-reference-architecture-for-the-obligation-pipeline">A reference architecture for the obligation pipeline</h2>
+<p>An effective pipeline is <strong>ingest → classify → extract → normalize → validate → match → route → approve → schedule → execute → reconcile → archive</strong>These stages should not all be assigned to a single conversational agent. Deterministic components enforce schemas, dates, arithmetic, supplier identities, permissions, and payment conditions, while AI components resolve ambiguity in source documents and explain exceptions.</p>
+<ol>
+<li><strong>Ingest securely.</strong> Accept submissions through vendor portals, email attachments, scans, or signed integrations. Retain the original bytes, filename, receipt timestamp, sender metadata, and a content hash. Scan attachments, and never automatically trust payment-change instructions received by email.</li>
+<li><strong>Classify and extract.</strong> Use OCR and structured data extraction to capture the vendor name, invoice number, currency, dates, line amounts, and payment terms. Provide confidence scores and field-level source locations when available, and record the model and prompt versions.</li>
+<li><strong>Normalize.</strong> Resolve vendor aliases to a known supplier ID; normalize dates and currencies without discarding the original values. Preserve tax and rounding rules by jurisdiction.</li>
+<li><strong>Validate.</strong> Apply deterministic arithmetic checks, required-field checks, vendor entitlement and duplicate detection. Quarantine uncertain amounts or unfamiliar bank accounts.</li>
+<li><strong>Match and route.</strong> Match the invoice to contract, purchase order, delivery or receiving evidence where applicable. Assign an approval owner and resolve exceptions before settlement.</li>
+<li><strong>Execute and reconcile.</strong> Only approved, valid instructions flow to a payment service. Confirm eventual settlement and ledger posting through authorized systems.</li>
+</ol>
+<p>The architecture is compatible with event-driven designs for financial systems. <a href="https://docs.aws.amazon.com/solutions/building-payment-systems-using-event-driven-architecture-on-aws/">AWS's payment-system guidance</a> It identifies persistent records, duplicate prevention, rules engines, and reliable downstream posting as key concerns. These design principles apply here as well, even if payment execution relies on a different provider.</p>
+<div><figure class="dk-slide-frame" id="original-slide-4">
+<a aria-label="Open original slide 4 in new tab" href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-4.png" rel="noopener noreferrer" target="_blank">
+<img alt="Bill Obligation Engine: source slide 4 of 27; visual content awaiting review" class="dk-slide-image" decoding="async" loading="lazy" sizes="(min-width:1180px) 360px, (min-width:700px) 42vw, 95vw" src="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-4.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide600/slide-4.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide700/slide-4.png 700w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide900/slide-4.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-4.png 1000w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1200/slide-4.png 1200w" width="1000"/></a>
+<figcaption class="dk-slide-description dk-card--compact">Slide 4 of 27 · <a href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-4.png" rel="noopener noreferrer" target="_blank">View full-size slide</a></figcaption>
+</figure><figure class="dk-slide-frame" id="original-slide-5">
+<a aria-label="Open original slide 5 in new tab" href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-5.png" rel="noopener noreferrer" target="_blank">
+<img alt="Bill Obligation Engine: source slide 5 of 27; visual content awaiting review" class="dk-slide-image" decoding="async" loading="lazy" sizes="(min-width:1180px) 360px, (min-width:700px) 42vw, 95vw" src="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-5.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide600/slide-5.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide700/slide-5.png 700w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide900/slide-5.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-5.png 1000w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1200/slide-5.png 1200w" width="1000"/></a>
+<figcaption class="dk-slide-description dk-card--compact">Slide 5 of 27 · <a href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-5.png" rel="noopener noreferrer" target="_blank">View full-size slide</a></figcaption>
+</figure><figure class="dk-slide-frame" id="original-slide-6">
+<a aria-label="Open original slide 6 in new tab" href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-6.png" rel="noopener noreferrer" target="_blank">
+<img alt="Bill Obligation Engine: source slide 6 of 27; visual content awaiting review" class="dk-slide-image" decoding="async" loading="lazy" sizes="(min-width:1180px) 360px, (min-width:700px) 42vw, 95vw" src="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-6.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide600/slide-6.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide700/slide-6.png 700w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide900/slide-6.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-6.png 1000w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1200/slide-6.png 1200w" width="1000"/></a>
+<figcaption class="dk-slide-description dk-card--compact">Slide 6 of 27 · <a href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-6.png" rel="noopener noreferrer" target="_blank">View full-size slide</a></figcaption>
+</figure></div><h2 class="dk-article-heading" id="extract-claims-with-evidence-not-just-confidence-scores">Extract claims with evidence, not just confidence scores</h2>
+<p>A model can interpret a scanned invoice more flexibly than a fixed template, yet a polished JSON extraction may still contain an incorrect amount. Request a typed schema along with supporting source evidence. For each field, provenance might include a page number, bounding box, quoted text, or document reference. Check that the evidence truly supports the extracted value.</p>
+<p>An illustrative extraction result: <strong>not a production dataset or measured accuracy result</strong>: might look like this:</p>
+<pre><code>{
+  "document_id": "doc_example_104",
+  "supplier_candidate": "Example Utilities",
+  "invoice_number": "EU-2041",
+  "currency": "USD",
+  "issue_date": "2026-11-30",
+  "due_date": "2026-12-30",
+  "subtotal": "420.00",
+  "tax": "0.00",
+  "total": "420.00",
+  "extraction_confidence": 0.91,
+  "source_evidence": [{"field": "total", "page": 1}],
+  "review_status": "pending_validation"
+}
+</code></pre>
+<p>The 0.91 confidence score is hypothetical and should not be interpreted as a calibrated probability. More importantly, it says nothing about whether the invoice is legitimate: the arithmetic may be correct while the bank account is fraudulent. Keep separate confidence or status fields for extraction, supplier matching, and obligation acceptance.</p>
+<p>If amounts are unreadable, do not infer them from typical historical charges or present them as actual invoice values. A forecast may help identify anomalies, but it must be labeled as a forecast and kept separate from the claim.</p>
+<div><figure class="dk-slide-frame" id="original-slide-7">
+<a aria-label="Open original slide 7 in new tab" href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-7.png" rel="noopener noreferrer" target="_blank">
+<img alt="Bill Obligation Engine: source slide 7 of 27; visual content awaiting review" class="dk-slide-image" decoding="async" loading="lazy" sizes="(min-width:1180px) 360px, (min-width:700px) 42vw, 95vw" src="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-7.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide600/slide-7.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide700/slide-7.png 700w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide900/slide-7.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-7.png 1000w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1200/slide-7.png 1200w" width="1000"/></a>
+<figcaption class="dk-slide-description dk-card--compact">Slide 7 of 27 · <a href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-7.png" rel="noopener noreferrer" target="_blank">View full-size slide</a></figcaption>
+</figure><figure class="dk-slide-frame" id="original-slide-8">
+<a aria-label="Open original slide 8 in new tab" href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-8.png" rel="noopener noreferrer" target="_blank">
+<img alt="Bill Obligation Engine: source slide 8 of 27; visual content awaiting review" class="dk-slide-image" decoding="async" loading="lazy" sizes="(min-width:1180px) 360px, (min-width:700px) 42vw, 95vw" src="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-8.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide600/slide-8.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide700/slide-8.png 700w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide900/slide-8.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-8.png 1000w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1200/slide-8.png 1200w" width="1000"/></a>
+<figcaption class="dk-slide-description dk-card--compact">Slide 8 of 27 · <a href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-8.png" rel="noopener noreferrer" target="_blank">View full-size slide</a></figcaption>
+</figure><figure class="dk-slide-frame" id="original-slide-9">
+<a aria-label="Open original slide 9 in new tab" href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-9.png" rel="noopener noreferrer" target="_blank">
+<img alt="Bill Obligation Engine: source slide 9 of 27; visual content awaiting review" class="dk-slide-image" decoding="async" loading="lazy" sizes="(min-width:1180px) 360px, (min-width:700px) 42vw, 95vw" src="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-9.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide600/slide-9.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide700/slide-9.png 700w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide900/slide-9.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-9.png 1000w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1200/slide-9.png 1200w" width="1000"/></a>
+<figcaption class="dk-slide-description dk-card--compact">Slide 9 of 27 · <a href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-9.png" rel="noopener noreferrer" target="_blank">View full-size slide</a></figcaption>
+</figure></div><h2 class="dk-article-heading" id="prevent-duplicate-and-fraudulent-obligations">Prevent duplicate and fraudulent obligations</h2>
+<p>Duplicate detection requires more than matching invoice numbers. Vendors can reuse numbers across legal entities; OCR may confuse <code>O</code> and <code>0</code>; a supplier may submit the same invoice through both email and the portal. Combine exact and approximate matching signals, including supplier ID, legal entity, invoice number, currency, source hash, amount, service period, and purchase order. Send near-matches for review instead of automatically rejecting every similar invoice.</p>
+<p>Changes to payment details are a high-risk exception. A message saying “our bank account changed today” should trigger a separate supplier-verification process and never be accepted simply because the document looks official. Verify through a known, independent contact channel and use dual control where appropriate. The agent may summarize the discrepancy but must not approve a new beneficiary.</p>
+<p>An invoice may also be invalid if it conflicts with purchase-order terms or receiving records. Specify matching tolerances clearly. Acceptable quantity or price variances are determined by the contract and business policy, not a model’s general intuition.</p>
+<div><figure class="dk-slide-frame" id="original-slide-10">
+<a aria-label="Open original slide 10 in new tab" href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-10.png" rel="noopener noreferrer" target="_blank">
+<img alt="Bill Obligation Engine: source slide 10 of 27; visual content awaiting review" class="dk-slide-image" decoding="async" loading="lazy" sizes="(min-width:1180px) 360px, (min-width:700px) 42vw, 95vw" src="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-10.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide600/slide-10.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide700/slide-10.png 700w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide900/slide-10.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-10.png 1000w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1200/slide-10.png 1200w" width="1000"/></a>
+<figcaption class="dk-slide-description dk-card--compact">Slide 10 of 27 · <a href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-10.png" rel="noopener noreferrer" target="_blank">View full-size slide</a></figcaption>
+</figure><figure class="dk-slide-frame" id="original-slide-11">
+<a aria-label="Open original slide 11 in new tab" href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-11.png" rel="noopener noreferrer" target="_blank">
+<img alt="Bill Obligation Engine: source slide 11 of 27; visual content awaiting review" class="dk-slide-image" decoding="async" loading="lazy" sizes="(min-width:1180px) 360px, (min-width:700px) 42vw, 95vw" src="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-11.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide600/slide-11.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide700/slide-11.png 700w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide900/slide-11.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-11.png 1000w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1200/slide-11.png 1200w" width="1000"/></a>
+<figcaption class="dk-slide-description dk-card--compact">Slide 11 of 27 · <a href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-11.png" rel="noopener noreferrer" target="_blank">View full-size slide</a></figcaption>
+</figure></div><h2 class="dk-article-heading" id="represent-an-obligation-as-a-stateful-record">Represent an obligation as a stateful record</h2>
+<p>A state machine makes audits and automation predictable. A possible lifecycle is <strong>captured → extracted → validation_pending → validated → approval_pending → approved → scheduled → payment_submitted → settled → reconciled</strong>. Alternatives include <strong>needs_information</strong>, <strong>disputed</strong>, <strong>rejected</strong>, <strong>cancelled</strong>, <strong>partially_settled</strong>, and <strong>refunded_or_credited</strong>. Avoid collapsing these into a single <code>paid</code> boolean.</p>
+<p>Each transition must record a timestamp, actor, evidence reference, and reason. Some transitions require approval by two people, updated supplier details, or a budget check. A model-generated explanation may accompany a decision, but cannot authorize the state change.</p>
+<p>Record amounts as exact decimal values and retain their currency. When a foreign-currency bill is paid in another currency, track the contractual obligation, the exchange-rate source used, the settlement amount, fees, and translation difference as separate accounting facts. Never silently replace the original invoice total.</p>
+<div><figure class="dk-slide-frame" id="original-slide-12">
+<a aria-label="Open original slide 12 in new tab" href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-12.png" rel="noopener noreferrer" target="_blank">
+<img alt="Bill Obligation Engine: source slide 12 of 27; visual content awaiting review" class="dk-slide-image" decoding="async" loading="lazy" sizes="(min-width:1180px) 360px, (min-width:700px) 42vw, 95vw" src="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-12.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide600/slide-12.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide700/slide-12.png 700w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide900/slide-12.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-12.png 1000w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1200/slide-12.png 1200w" width="1000"/></a>
+<figcaption class="dk-slide-description dk-card--compact">Slide 12 of 27 · <a href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-12.png" rel="noopener noreferrer" target="_blank">View full-size slide</a></figcaption>
+</figure><figure class="dk-slide-frame" id="original-slide-13">
+<a aria-label="Open original slide 13 in new tab" href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-13.png" rel="noopener noreferrer" target="_blank">
+<img alt="Bill Obligation Engine: source slide 13 of 27; visual content awaiting review" class="dk-slide-image" decoding="async" loading="lazy" sizes="(min-width:1180px) 360px, (min-width:700px) 42vw, 95vw" src="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-13.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide600/slide-13.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide700/slide-13.png 700w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide900/slide-13.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-13.png 1000w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1200/slide-13.png 1200w" width="1000"/></a>
+<figcaption class="dk-slide-description dk-card--compact">Slide 13 of 27 · <a href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-13.png" rel="noopener noreferrer" target="_blank">View full-size slide</a></figcaption>
+</figure><figure class="dk-slide-frame" id="original-slide-14">
+<a aria-label="Open original slide 14 in new tab" href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-14.png" rel="noopener noreferrer" target="_blank">
+<img alt="Bill Obligation Engine: source slide 14 of 27; visual content awaiting review" class="dk-slide-image" decoding="async" loading="lazy" sizes="(min-width:1180px) 360px, (min-width:700px) 42vw, 95vw" src="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-14.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide600/slide-14.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide700/slide-14.png 700w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide900/slide-14.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-14.png 1000w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1200/slide-14.png 1200w" width="1000"/></a>
+<figcaption class="dk-slide-description dk-card--compact">Slide 14 of 27 · <a href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-14.png" rel="noopener noreferrer" target="_blank">View full-size slide</a></figcaption>
+</figure></div><h2 class="dk-article-heading" id="build-strong-payment-and-approval-boundaries">Build strong payment and approval boundaries</h2>
+<p>The AI component may recommend a payment date using the stated terms, available discounts, or a recurring schedule, but the payment service must enforce business authorization, separation of duties, and transaction limits. For higher-risk amounts or new beneficiaries, require explicit human approval and show the source evidence supporting the proposed action.</p>
+<p>Submitting a payment does not mean it has settled. A bank or payment processor may accept a request initially and reject it later. Store a stable idempotency key to avoid duplicate execution on retries, then reconcile against authoritative status events or bank statements. Distinguish <strong>scheduled</strong>, <strong>submitted</strong>, <strong>cleared</strong> and <strong>posted to the ledger</strong>.</p>
+<p>A useful event schema is <code>event_id</code>, <code>obligation_id</code>, <code>version</code>, <code>event_type</code>, <code>occurred_at</code>, <code>actor_id</code>, <code>policy_version</code>, <code>source_refs</code> and <code>correlation_id</code>. Downstream consumers must process repeated events safely. If a reconciliation job fails after posting to the ledger, replaying it must not create an additional journal entry.</p>
+<div><figure class="dk-slide-frame" id="original-slide-15">
+<a aria-label="Open original slide 15 in new tab" href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-15.png" rel="noopener noreferrer" target="_blank">
+<img alt="Bill Obligation Engine: source slide 15 of 27; visual content awaiting review" class="dk-slide-image" decoding="async" loading="lazy" sizes="(min-width:1180px) 360px, (min-width:700px) 42vw, 95vw" src="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-15.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide600/slide-15.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide700/slide-15.png 700w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide900/slide-15.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-15.png 1000w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1200/slide-15.png 1200w" width="1000"/></a>
+<figcaption class="dk-slide-description dk-card--compact">Slide 15 of 27 · <a href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-15.png" rel="noopener noreferrer" target="_blank">View full-size slide</a></figcaption>
+</figure><figure class="dk-slide-frame" id="original-slide-16">
+<a aria-label="Open original slide 16 in new tab" href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-16.png" rel="noopener noreferrer" target="_blank">
+<img alt="Bill Obligation Engine: source slide 16 of 27; visual content awaiting review" class="dk-slide-image" decoding="async" loading="lazy" sizes="(min-width:1180px) 360px, (min-width:700px) 42vw, 95vw" src="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-16.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide600/slide-16.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide700/slide-16.png 700w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide900/slide-16.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-16.png 1000w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1200/slide-16.png 1200w" width="1000"/></a>
+<figcaption class="dk-slide-description dk-card--compact">Slide 16 of 27 · <a href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-16.png" rel="noopener noreferrer" target="_blank">View full-size slide</a></figcaption>
+</figure><figure class="dk-slide-frame" id="original-slide-17">
+<a aria-label="Open original slide 17 in new tab" href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-17.png" rel="noopener noreferrer" target="_blank">
+<img alt="Bill Obligation Engine: source slide 17 of 27; visual content awaiting review" class="dk-slide-image" decoding="async" loading="lazy" sizes="(min-width:1180px) 360px, (min-width:700px) 42vw, 95vw" src="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-17.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide600/slide-17.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide700/slide-17.png 700w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide900/slide-17.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-17.png 1000w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1200/slide-17.png 1200w" width="1000"/></a>
+<figcaption class="dk-slide-description dk-card--compact">Slide 17 of 27 · <a href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-17.png" rel="noopener noreferrer" target="_blank">View full-size slide</a></figcaption>
+</figure></div><h2 class="dk-article-heading" id="handle-due-dates-cash-forecasts-and-exceptions">Handle due dates, cash forecasts and exceptions</h2>
+<p>A planning layer can calculate obligations coming due in 7, 30 or 90 days and group them by business unit, vendor and currency. It should distinguish confirmed, approved amounts from estimated recurring amounts and disputed liabilities. A forecast supports liquidity management only when its confidence and coverage are visible.</p>
+<p>Due dates often depend on contract terms, when the invoice is received, business calendars, early-payment discounts, or disputes. Retain both the original contractual rule and the calculated date. If the source says “net 30,” calculate the date deterministically using the agreed anchor date and applicable calendar rule; don’t ask the model to interpret it anew for each invoice.</p>
+<p>Exception queues may cover unrecognized suppliers, missing purchase orders, new bank details, unexpected tax, duplicate service periods, disputed charges, missing receiving evidence, credit memos, and partial payments. Assign queue owners and aging thresholds, and alert people with the smallest relevant excerpt from the document.</p>
+<div><figure class="dk-slide-frame" id="original-slide-18">
+<a aria-label="Open original slide 18 in new tab" href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-18.png" rel="noopener noreferrer" target="_blank">
+<img alt="Bill Obligation Engine: source slide 18 of 27; visual content awaiting review" class="dk-slide-image" decoding="async" loading="lazy" sizes="(min-width:1180px) 360px, (min-width:700px) 42vw, 95vw" src="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-18.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide600/slide-18.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide700/slide-18.png 700w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide900/slide-18.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-18.png 1000w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1200/slide-18.png 1200w" width="1000"/></a>
+<figcaption class="dk-slide-description dk-card--compact">Slide 18 of 27 · <a href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-18.png" rel="noopener noreferrer" target="_blank">View full-size slide</a></figcaption>
+</figure><figure class="dk-slide-frame" id="original-slide-19">
+<a aria-label="Open original slide 19 in new tab" href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-19.png" rel="noopener noreferrer" target="_blank">
+<img alt="Bill Obligation Engine: source slide 19 of 27; visual content awaiting review" class="dk-slide-image" decoding="async" loading="lazy" sizes="(min-width:1180px) 360px, (min-width:700px) 42vw, 95vw" src="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-19.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide600/slide-19.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide700/slide-19.png 700w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide900/slide-19.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-19.png 1000w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1200/slide-19.png 1200w" width="1000"/></a>
+<figcaption class="dk-slide-description dk-card--compact">Slide 19 of 27 · <a href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-19.png" rel="noopener noreferrer" target="_blank">View full-size slide</a></figcaption>
+</figure></div><h2 class="dk-article-heading" id="worked-example-a-recurring-facilities-invoice">Worked example: a recurring facilities invoice</h2>
+<p>Suppose a property operator receives a monthly cleaning invoice for a fixed service plus occasional extra work. The parser extracts the $1,250 total, identifying a recurring base charge of $1,000 and an additional service line of $250. A matching engine determines that the current contract permits the base fee but requires a work order for extra services. It validates the $1,000 portion and sends the $250 item for review.</p>
+<p>If the additional work is approved, the full obligation proceeds to payment scheduling in accordance with the business’s authorization policy. If it is rejected, the operator asks for a corrected invoice or a credit. The agent provides a concise explanation citing the specific invoice line and applicable contract clause, while a human or approved rule determines liability. The payment record is marked settled only after confirmation from the payment system, and reconciled only once it has been matched to the ledger.</p>
+<p>All amounts and events in this example are <strong>illustrative</strong>. They are not facts extracted from the presentation or a real company's payable records.</p>
+<div><figure class="dk-slide-frame" id="original-slide-20">
+<a aria-label="Open original slide 20 in new tab" href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-20.png" rel="noopener noreferrer" target="_blank">
+<img alt="Bill Obligation Engine: source slide 20 of 27; visual content awaiting review" class="dk-slide-image" decoding="async" loading="lazy" sizes="(min-width:1180px) 360px, (min-width:700px) 42vw, 95vw" src="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-20.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide600/slide-20.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide700/slide-20.png 700w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide900/slide-20.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-20.png 1000w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1200/slide-20.png 1200w" width="1000"/></a>
+<figcaption class="dk-slide-description dk-card--compact">Slide 20 of 27 · <a href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-20.png" rel="noopener noreferrer" target="_blank">View full-size slide</a></figcaption>
+</figure><figure class="dk-slide-frame" id="original-slide-21">
+<a aria-label="Open original slide 21 in new tab" href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-21.png" rel="noopener noreferrer" target="_blank">
+<img alt="Bill Obligation Engine: source slide 21 of 27; visual content awaiting review" class="dk-slide-image" decoding="async" loading="lazy" sizes="(min-width:1180px) 360px, (min-width:700px) 42vw, 95vw" src="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-21.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide600/slide-21.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide700/slide-21.png 700w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide900/slide-21.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-21.png 1000w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1200/slide-21.png 1200w" width="1000"/></a>
+<figcaption class="dk-slide-description dk-card--compact">Slide 21 of 27 · <a href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-21.png" rel="noopener noreferrer" target="_blank">View full-size slide</a></figcaption>
+</figure><figure class="dk-slide-frame" id="original-slide-22">
+<a aria-label="Open original slide 22 in new tab" href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-22.png" rel="noopener noreferrer" target="_blank">
+<img alt="Bill Obligation Engine: source slide 22 of 27; visual content awaiting review" class="dk-slide-image" decoding="async" loading="lazy" sizes="(min-width:1180px) 360px, (min-width:700px) 42vw, 95vw" src="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-22.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide600/slide-22.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide700/slide-22.png 700w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide900/slide-22.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-22.png 1000w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1200/slide-22.png 1200w" width="1000"/></a>
+<figcaption class="dk-slide-description dk-card--compact">Slide 22 of 27 · <a href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-22.png" rel="noopener noreferrer" target="_blank">View full-size slide</a></figcaption>
+</figure></div><h2 class="dk-article-heading" id="evaluate-extraction-and-business-outcomes-separately">Evaluate extraction and business outcomes separately</h2>
+<p>Model accuracy is just one component of the system. Evaluate a held-out set of diverse invoices, including handwritten documents, multi-page attachments, line-item discounts, international date formats, malformed PDFs, and credit memos. Measure precision and recall for each field, the quality of evidence grounding, and whether uncertainty appropriately triggers review.</p>
+<div aria-label="Scrollable comparison table" class="dk-table-wrap" role="region" tabindex="0"><table class="dk-table">
+<thead>
+<tr>
+<th>Evaluation layer</th>
+<th>Example metric</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Document extraction</td>
+<td>Exact-match amount and currency accuracy</td>
+<td>Catches transcription and normalization errors</td>
+</tr>
+<tr>
+<td>Validation</td>
+<td>Invalid claims blocked before approval</td>
+<td>Prevents false liabilities</td>
+</tr>
+<tr>
+<td>Matching</td>
+<td>Duplicate detection recall and false-positive rate</td>
+<td>Balances overpayment and review burden</td>
+</tr>
+<tr>
+<td>Workflow</td>
+<td>Approval lead time, exception aging</td>
+<td>Keeps legitimate obligations moving</td>
+</tr>
+<tr>
+<td>Payment</td>
+<td>Duplicate payments, rejected transfers</td>
+<td>Measures operational and financial harm</td>
+</tr>
+<tr>
+<td>Reconciliation</td>
+<td>Percentage of settled items matched to ledger</td>
+<td>Establishes trustworthy completion</td>
+</tr>
+<tr>
+<td>Business</td>
+<td>On-time payment rate, avoided late fees</td>
+<td>Measures practical outcome without hiding risk</td>
+</tr>
+</tbody>
+</table></div>
+<p>Avoid optimizing extraction accuracy while ignoring duplicate payments or supplier fraud. Financial controls must be judged against <strong>the completed obligation lifecycle</strong>, not just the percentage of parsed invoices that look reasonable.</p>
+<div><figure class="dk-slide-frame" id="original-slide-23">
+<a aria-label="Open original slide 23 in new tab" href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-23.png" rel="noopener noreferrer" target="_blank">
+<img alt="Bill Obligation Engine: source slide 23 of 27; visual content awaiting review" class="dk-slide-image" decoding="async" loading="lazy" sizes="(min-width:1180px) 360px, (min-width:700px) 42vw, 95vw" src="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-23.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide600/slide-23.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide700/slide-23.png 700w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide900/slide-23.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-23.png 1000w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1200/slide-23.png 1200w" width="1000"/></a>
+<figcaption class="dk-slide-description dk-card--compact">Slide 23 of 27 · <a href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-23.png" rel="noopener noreferrer" target="_blank">View full-size slide</a></figcaption>
+</figure><figure class="dk-slide-frame" id="original-slide-24">
+<a aria-label="Open original slide 24 in new tab" href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-24.png" rel="noopener noreferrer" target="_blank">
+<img alt="Bill Obligation Engine: source slide 24 of 27; visual content awaiting review" class="dk-slide-image" decoding="async" loading="lazy" sizes="(min-width:1180px) 360px, (min-width:700px) 42vw, 95vw" src="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-24.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide600/slide-24.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide700/slide-24.png 700w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide900/slide-24.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-24.png 1000w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1200/slide-24.png 1200w" width="1000"/></a>
+<figcaption class="dk-slide-description dk-card--compact">Slide 24 of 27 · <a href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-24.png" rel="noopener noreferrer" target="_blank">View full-size slide</a></figcaption>
+</figure><figure class="dk-slide-frame" id="original-slide-25">
+<a aria-label="Open original slide 25 in new tab" href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-25.png" rel="noopener noreferrer" target="_blank">
+<img alt="Bill Obligation Engine: source slide 25 of 27; visual content awaiting review" class="dk-slide-image" decoding="async" loading="lazy" sizes="(min-width:1180px) 360px, (min-width:700px) 42vw, 95vw" src="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-25.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide600/slide-25.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide700/slide-25.png 700w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide900/slide-25.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-25.png 1000w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1200/slide-25.png 1200w" width="1000"/></a>
+<figcaption class="dk-slide-description dk-card--compact">Slide 25 of 27 · <a href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-25.png" rel="noopener noreferrer" target="_blank">View full-size slide</a></figcaption>
+</figure></div><h2 class="dk-article-heading" id="roll-out-with-a-controlled-operating-model">Roll out with a controlled operating model</h2>
+<p>Begin with read-only ingestion and extraction alongside the current payable process. Measure field accuracy and review effort across several vendor types. Next, introduce deterministic validation and exception routing, then integrate approvals. Enable payment submission only after independent authorization, idempotency, reconciliation, and incident recovery have been tested.</p>
+<p>Keep a human reviewer involved when payment details are unexpected, claims are disputed or low-confidence, or changes are material. Establish change controls for models, extraction prompts, supplier rules, tolerances, and approved banking information. Retain the original evidence and each relevant decision version so future audits can reconstruct events.</p>
+<div><figure class="dk-slide-frame" id="original-slide-26">
+<a aria-label="Open original slide 26 in new tab" href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-26.png" rel="noopener noreferrer" target="_blank">
+<img alt="Bill Obligation Engine: source slide 26 of 27; visual content awaiting review" class="dk-slide-image" decoding="async" loading="lazy" sizes="(min-width:1180px) 360px, (min-width:700px) 42vw, 95vw" src="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-26.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide600/slide-26.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide700/slide-26.png 700w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide900/slide-26.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-26.png 1000w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1200/slide-26.png 1200w" width="1000"/></a>
+<figcaption class="dk-slide-description dk-card--compact">Slide 26 of 27 · <a href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-26.png" rel="noopener noreferrer" target="_blank">View full-size slide</a></figcaption>
+</figure><figure class="dk-slide-frame" id="original-slide-27">
+<a aria-label="Open original slide 27 in new tab" href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-27.png" rel="noopener noreferrer" target="_blank">
+<img alt="Bill Obligation Engine: source slide 27 of 27; visual content awaiting review" class="dk-slide-image" decoding="async" loading="lazy" sizes="(min-width:1180px) 360px, (min-width:700px) 42vw, 95vw" src="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-27.png" srcset="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide600/slide-27.png 600w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide700/slide-27.png 700w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide900/slide-27.png 900w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-27.png 1000w, https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1200/slide-27.png 1200w" width="1000"/></a>
+<figcaption class="dk-slide-description dk-card--compact">Slide 27 of 27 · <a href="https://d18xoaprxtbsb1.cloudfront.net/slides/ai-use-cases/bill-obligation-engine/images/Slide1000/slide-27.png" rel="noopener noreferrer" target="_blank">View full-size slide</a></figcaption>
+</figure></div><h2 class="dk-article-heading" id="frequently-asked-questions">Frequently asked questions</h2>
+<h3 class="dk-card-title" id="can-an-llm-approve-invoices-automatically">Can an LLM approve invoices automatically?</h3>
+<p>A model can help parse, match, and explain an invoice. Approval to assume a liability or release funds should follow explicit business policy and, when required, come from a human approver: not from model-generated prose.</p>
+<h3 class="dk-card-title" id="what-is-the-difference-between-extracting-a-bill-and-creating-an-obligation">What is the difference between extracting a bill and creating an obligation?</h3>
+<p>Extraction creates candidate fields from a document. A validated obligation requires checks against supplier identity, contracts, arithmetic, duplicates and applicable approval rules.</p>
+<h3 class="dk-card-title" id="why-keep-payment-and-reconciliation-as-separate-states">Why keep payment and reconciliation as separate states?</h3>
+<p>A payment may be submitted, rejected, settled, or posted incorrectly. Keeping these stages distinct prevents a system from reporting success before the authorized financial records confirm it.</p>
+<h3 class="dk-card-title" id="does-the-engine-need-to-use-ai-for-every-step">Does the engine need to use AI for every step?</h3>
+<p>No. Deterministic rules are generally better suited to arithmetic, date calculations, authorization, duplicate keys, and ledger posting. AI is most useful for unstructured documents and ambiguous explanations, with controlled human review still available.</p>
+<h2 class="dk-article-heading" id="primary-references-and-further-reading">Primary references and further reading</h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/solutions/building-payment-systems-using-event-driven-architecture-on-aws/">AWS: Guidance for Building Payment Systems Using Event-Driven Architecture</a>.</li>
+<li><a href="https://docs.aws.amazon.com/step-functions/latest/dg/choosing-workflow-type.html">AWS Step Functions: Choosing Workflow Types</a>.</li>
+<li><a href="https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence">NIST: AI Risk Management Framework :  Generative AI Profile</a>.</li>
+<li><a href="https://docs.cloud.google.com/architecture/framework/reliability">Google Cloud: Well-Architected Reliability Pillar</a>.</li>
+</ul>
+<h2 class="dk-article-heading" id="source-slides">Original source slides</h2>
+<div class="dk-toc-copy"></div>
+<p>Images are hosted externally rather than embedded in this file. If they don’t load, use the “Open full resolution” links and check the CloudFront origin or permissions. This article was researched independently and is not a verbatim transcription of the slides.</p>
+</div></article><aside aria-label="On this page" class="dk-toc"><div class="dk-toc-card"><h2 class="dk-toc-title">On this page</h2><ul class="dk-toc-list"><li><a class="dk-toc-link" href="#from-a-document-to-an-enforceable-obligation">From a document to an enforceable obligation</a></li><li><a class="dk-toc-link" href="#a-reference-architecture-for-the-obligation-pipeline">A reference architecture for the obligation pipeline</a></li><li><a class="dk-toc-link" href="#extract-claims-with-evidence-not-just-confidence-scores">Extract claims with evidence, not just confidence scores</a></li><li><a class="dk-toc-link" href="#prevent-duplicate-and-fraudulent-obligations">Prevent duplicate and fraudulent obligations</a></li><li><a class="dk-toc-link" href="#represent-an-obligation-as-a-stateful-record">Represent an obligation as a stateful record</a></li><li><a class="dk-toc-link" href="#build-strong-payment-and-approval-boundaries">Build strong payment and approval boundaries</a></li><li><a class="dk-toc-link" href="#handle-due-dates-cash-forecasts-and-exceptions">Handle due dates, cash forecasts and exceptions</a></li><li><a class="dk-toc-link" href="#worked-example-a-recurring-facilities-invoice">Worked example: a recurring facilities invoice</a></li><li><a class="dk-toc-link" href="#evaluate-extraction-and-business-outcomes-separately">Evaluate extraction and business outcomes separately</a></li><li><a class="dk-toc-link" href="#roll-out-with-a-controlled-operating-model">Roll out with a controlled operating model</a></li><li><a class="dk-toc-link" href="#frequently-asked-questions">Frequently asked questions</a></li><li><a class="dk-toc-link" href="#primary-references-and-further-reading">Primary references and further reading</a></li><li><a class="dk-toc-link" href="#source-slides">Original source slides</a></li></ul></div></aside></div></main><footer class="bg-gray-800 text-gray-300">
+<div class="container mx-auto px-6 py-12 lg:px-8">
+<div class="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
+<div>
+<h5 class="text-lg font-semibold text-white mb-4">Company</h5>
+<ul class="space-y-2">
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/about-dataknobs/">About Us</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/value-proposition/">Value Proposition</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/use-cases/">Use Cases Built</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/">Products and Capabilities</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-products/stocks-ai-assistant/">Stocks AI Assistant</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/about-dataknobs/leadership/">Founder</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/dataknobs-engagement-model.html">Dataknobs Engagement Model</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/blog/">Blog</a></li>
+</ul>
+</div>
+<div>
+<h5 class="text-lg font-semibold text-white mb-4">Products</h5>
+<ul class="space-y-2">
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/kreate/">Kreate</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/kontrols/">Kontrols</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/knobs/">Knobs</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/knobs/EKIP/">Knobs Platform</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-products/designing-knobs-for-data-products.html">Data Product Knobs</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/dataknobs-for-cxo.html">Data Product for CxO</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-products/how-dataknobs-build-data-products.html">How DataKnobs Build Data Products</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/use-cases/">Case Studies</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://stocks-agent.dataknobs.com/">Stocks AI Agent for trading</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/knobs/examples-reference/">Knobs Example</a></li>
+</ul>
+</div>
+<div>
+<h5 class="text-lg font-semibold text-white mb-4">Slides Tutorials</h5>
+<ul class="space-y-2">
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/generative-ai-101-slides.html">GenAI Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/ai-assistants/tutorials.html">AI Assistant AI Tutorial</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/agent-ai/tutorials.html">Agent AI Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/agentic-ai/agent-engineering-guide.html">Agent AI Engineering Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/agentic-ai/">Agentic AI Course</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/vector-database/">Vector DB Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/10-llms/">LLM Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-products/">Data Product Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-products/guide.html">Data Product Guide</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-products/tutorial.html">Data Product Tutorial</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/10-llms/rag/">RAG Slides</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/52-toon-tutorial/toon-slides.html">Toon Slides and Tutorial</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/10-llms/llm-models/">LLM Models List </a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/8-tpu-gpu/google-tpus-vs-nvidia-amd-gpus.html">GPU vs TPU</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/pdf-slides/anthropic-models/">Anthropic models</a></li>
+</ul>
+</div>
+<div>
+<h5 class="text-lg font-semibold text-white mb-4">Contact Us</h5>
+<div class="space-y-2">
+<p>Redmond<br/>WA, USA</p>
+<p>
+<a class="hover:text-white hover:underline transition-colors duration-200" href="mailto:contact@dataknobs.com">contact@dataknobs.com</a>
+</p>
+<p>
+<a class="hover:text-white hover:underline transition-colors duration-200" href="tel:+14253411222">+1 (425) 341-1222</a>
+</p>
+<p>
+</p>
+<p>
+</p>
+</div>
+<ul class="space-y-2">
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/cto/">GenAI for CTO and IT</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/generativeai/chief-compliance-officer/">GenAI for Compliance Officer</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/vector-database/embeddings/embeddings-tutorial.html">Embeddings Tutorial</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-governance/data-quality-tutorial.html">Data Quality Tutorial</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/data-governance/data-lineage-tutorial.html">Data Lineage Tutorial</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/products/ai-twin/ai-twin-for-industrial-systems.html">AI Twin for Industrial Systems</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/use-cases/predictive-maintenance/predictive-maintenance-with-ai-for-cnc-machines.html">AI Predictive Maintenance -Dataknobs</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/agent-ai/use-cases/agent-ai-use-cases-for-real-impact.html">Agent AI Use Cases For Real Impact</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/agent-ai/agent-engineering-exec-deck.html">Agent Engineering Exec Deck</a></li>
+<li><a class="hover:text-white hover:underline transition-colors duration-200" href="https://www.dataknobs.com/agent-ai/agent-engineering-guide.html">Agent Engineering Guide</a></li>
+</ul>
+</div>
+</div>
+<div class="mt-12 border-t border-gray-700 pt-8 flex flex-col items-center justify-between sm:flex-row">
+<p class="text-sm text-gray-400">© 2025 Dataknobs, Inc. All rights reserved.</p>
+<div class="flex space-x-4 mt-4 sm:mt-0">
+<a class="text-gray-400 hover:text-white transition-colors duration-200" href="https://www.facebook.com/dataknobs/">
+<span class="sr-only">Facebook</span>
+<svg aria-hidden="true" class="h-6 w-6" fill="currentColor" viewbox="0 0 24 24">
+<path clip-rule="evenodd" d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.772-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z" fill-rule="evenodd"></path>
+</svg>
+</a>
+<a class="text-gray-400 hover:text-white transition-colors duration-200" href="https://www.twitter.com/dataknobs/">
+<span class="sr-only">Twitter</span>
+<svg aria-hidden="true" class="h-6 w-6" fill="currentColor" viewbox="0 0 24 24">
+<path d="M8.29 20.251c7.547 0 11.675-6.253 11.675-11.675 0-.178 0-.355-.012-.53A8.348 8.348 0 0022 5.92a8.19 8.19 0 01-2.357.646 4.118 4.118 0 001.804-2.27 8.224 8.224 0 01-2.605.996 4.107 4.107 0 00-6.993 3.743 11.65 11.65 0 01-8.457-4.287 4.106 4.106 0 001.27 5.477A4.072 4.072 0 012.8 9.713v.052a4.105 4.105 0 003.292 4.022 4.095 4.095 0 01-1.853.07 4.108 4.108 0 003.834 2.85A8.233 8.233 0 012 18.407a11.616 11.616 0 006.29 1.84"></path>
+</svg>
+</a>
+<a class="text-gray-400 hover:text-white transition-colors duration-200" href="https://www.linkedin.com/company/dataknobs/">
+<span class="sr-only">LinkedIn</span>
+<svg aria-hidden="true" class="h-6 w-6" fill="currentColor" viewbox="0 0 24 24">
+<path clip-rule="evenodd" d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.783-1.75-1.75s.784-1.75 1.75-1.75 1.75.783 1.75 1.75-.784 1.75-1.75 1.75zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" fill-rule="evenodd"></path>
+</svg>
+</a>
+</div>
+</div>
+</div>
+</footer><script>(()=>{const b=document.getElementById('dk-menu-button'),n=document.getElementById('dk-mobile-nav');b.addEventListener('click',()=>{const open=n.classList.toggle('is-open');b.setAttribute('aria-expanded',String(open));});})();</script></body></html>
